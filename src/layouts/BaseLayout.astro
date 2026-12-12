@@ -297,9 +297,11 @@ const warmupConfig = {
 		}
 	}
 
-	/* Banner text loops pause while the text is hidden or the page is leaving; unlayered to beat component styles */
-	:is(.enable-banner:not(.is-home), html[data-leaving])
-		.banner-text-overlay
+	/* Banner text loops pause while the text is hidden, offscreen, or the page is leaving; unlayered to beat component styles */
+	:is(
+		:is(.enable-banner:not(.is-home), html[data-leaving]) .banner-text-overlay,
+		.banner-text-overlay[data-offscreen]
+	)
 		:is(.quote-float, .quote-float-delayed, .typewriter-cursor) {
 		animation-play-state: paused;
 	}

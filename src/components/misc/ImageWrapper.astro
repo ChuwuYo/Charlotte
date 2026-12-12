@@ -74,7 +74,7 @@ const imageStyle = img
 	: `object-position: ${position}`;
 // Fade the bar out, then stop its infinite animation once it is invisible
 const hideBar =
-	"const bar = this.parentElement.querySelector('.loading-bar'); bar.style.opacity='0'; setTimeout(() => { bar.firstElementChild.style.animation='none'; }, 1000);";
+	"const bar = this.parentElement.querySelector('.loading-bar'); bar.style.opacity='0'; setTimeout(() => { bar.firstElementChild.style.animation='none'; }, 500);";
 const onloadScript = `this.style.opacity='1'; ${hideBar} this.parentElement.querySelector('.error-icon').style.opacity='0';`;
 const onerrorScript = `${hideBar} this.parentElement.querySelector('.error-icon').style.opacity='1';`;
 ---
