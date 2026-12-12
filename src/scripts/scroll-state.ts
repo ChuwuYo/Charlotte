@@ -3,23 +3,26 @@
 // A 1px sentinel is passed once it is above the viewport
 const above = (rect: DOMRectReadOnly) => rect.bottom < 0;
 
-// Crossings come from the observer; after a navigation the new page is read once
-function onPassed(sentinel: Element | null, cb: (passed: boolean) => void) {
-	if (!sentinel) return;
-	new IntersectionObserver(([entry]) =>
-		cb(above(entry.boundingClientRect)),
-	).observe(sentinel);
-	document.addEventListener("router:scrolled", () =>
-		cb(above(sentinel.getBoundingClientRect())),
-	);
-}
-
 export function initScrollState(): void {
 	const root = document.documentElement;
 	const navbar = document.getElementById("navbar-wrapper");
 	const backToTop = document.getElementById("back-to-top-btn");
 	const toc = document.getElementById("toc-wrapper");
 	const hasBanner = root.classList.contains("enable-banner");
+
+	const checks: Array<{ sentinel: Element; cb: (passed: boolean) => void }> =
+		[];
+	// Crossings come from the observer; after a navigation all sentinels are read in one batch
+	const onPassed = (
+		sentinel: Element | null,
+		cb: (passed: boolean) => void,
+	) => {
+		if (!sentinel) return;
+		new IntersectionObserver(([entry]) =>
+			cb(above(entry.boundingClientRect)),
+		).observe(sentinel);
+		checks.push({ sentinel, cb });
+	};
 
 	// Past the banner: back-to-top, side TOC, collapsible TOC button
 	onPassed(document.getElementById("sentinel-banner"), (passed) => {
@@ -34,4 +37,13 @@ export function initScrollState(): void {
 		onPassed(document.getElementById("sentinel-navbar"), (passed) =>
 			navbar?.classList.toggle("navbar-hidden", passed),
 		);
+
+	// Batch all geometry reads before any DOM writes to avoid forced reflows
+	document.addEventListener("router:scrolled", () => {
+		const results = checks.map(({ sentinel, cb }) => ({
+			passed: above(sentinel.getBoundingClientRect()),
+			cb,
+		}));
+		for (const { passed, cb } of results) cb(passed);
+	});
 }

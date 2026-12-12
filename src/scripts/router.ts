@@ -74,7 +74,7 @@ function cancelFrameMove() {
 // Banner transitions run while the attribute is set (copied onto the new root);
 // the timer releases the hold of the navigation that started it
 function markFrameMove(duration: number, release: () => void) {
-	root.dataset.frameMove = "";
+	if (!root.hasAttribute("data-frame-move")) root.dataset.frameMove = "";
 	clearTimeout(frameTimer);
 	frameTimer = window.setTimeout(() => {
 		delete root.dataset.frameMove;
@@ -310,13 +310,32 @@ export function initRouter(): void {
 		const state = traverse ? history.state : undefined;
 		target = { scrollX: state?.scrollX ?? 0, scrollY: state?.scrollY ?? 0 };
 		const motion = !reducedMotion();
-		if (motion) root.dataset.leaving = enter;
+		let leaveTimer = 0;
+		const clearLeaveTimer = () => {
+			if (!leaveTimer) return;
+			clearTimeout(leaveTimer);
+			leaveTimer = 0;
+		};
+		if (motion) {
+			if (enter) {
+				root.dataset.leaving = enter;
+			} else {
+				// Delay dimming on non-directional navigations so prefetched clicks
+				// don't trigger a throwaway opacity layer and flicker before swap
+				leaveTimer = window.setTimeout(() => {
+					leaveTimer = 0;
+					if (e.signal.aborted || e.defaultPrevented) return;
+					root.dataset.leaving = "";
+				}, 100);
+			}
+		}
 		// This navigation's navbar hold. An aborted navigation never swaps, so
 		// nothing else clears its leave state or releases its hold
 		let release: (() => void) | undefined;
 		e.signal.addEventListener(
 			"abort",
 			() => {
+				clearLeaveTimer();
 				delete root.dataset.leaving;
 				release?.();
 			},
@@ -339,6 +358,7 @@ export function initRouter(): void {
 				css,
 				leave,
 			]);
+			clearLeaveTimer();
 			// Aborted or fell back while loading: no swap follows, so clean up
 			if (e.signal.aborted || e.defaultPrevented) {
 				delete root.dataset.leaving;
@@ -363,6 +383,10 @@ export function initRouter(): void {
 				!document.getElementById(id) === !e.newDocument.getElementById(id),
 		);
 		if (!sameFrame || !document.getElementById("main")) return;
+		// Custom FLIP + CSS fade handles same-frame navigations; skip the browser's
+		// ViewTransition snapshot/pseudo-element phase so Frames 0-3 aren't frozen
+		e.viewTransition.ready.catch(() => {});
+		e.viewTransition.skipTransition();
 		let entrance = enter;
 		// History restores land instantly; the frame only moves when landing near the top
 		if (!reducedMotion() && !e.to.hash && target.scrollY < innerHeight / 2) {
@@ -387,8 +411,8 @@ export function initRouter(): void {
 		// Scroll-driven states settle before the frame is measured
 		document.dispatchEvent(new Event("router:scrolled"));
 		if (flip) {
-			markFrameMove(flip.duration, releaseNavbar);
 			moveFrame(flip.before, flip.from - scrollY, flip.travel, flip.duration);
+			markFrameMove(flip.duration, releaseNavbar);
 		} else {
 			releaseNavbar();
 		}

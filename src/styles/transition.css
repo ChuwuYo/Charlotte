@@ -28,7 +28,7 @@
 
 	@keyframes fade-in-soft {
 		from {
-			opacity: 0.25;
+			opacity: 0.35;
 		}
 	}
 
@@ -94,6 +94,14 @@
 		html[data-leaving="backwards"] :is(#content-wrapper, #main-after) {
 			translate: calc(var(--spacing) * 8) 0;
 			transition-property: opacity, translate;
+		}
+
+		/* Promote moving frame layers to the GPU compositor only while the FLIP transition runs */
+		html[data-frame-move] :is(#banner-wrapper, #banner, #main-grid, #sidebar-sticky) {
+			will-change: translate;
+		}
+		html[data-frame-move] :is(#content-wrapper, .banner-text-overlay) {
+			will-change: opacity;
 		}
 
 		/* Banner image and text follow the home/inner offset while navigating */
