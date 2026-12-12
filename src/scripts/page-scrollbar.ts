@@ -90,11 +90,19 @@ export function initPageScrollbar(): void {
 	// Frame moves are script animations (router FLIP) started by another
 	// after-swap listener; read them once every listener has run
 	document.addEventListener("astro:after-swap", () => {
-		schedule();
+		if (!root.hasAttribute("data-frame-move")) {
+			schedule();
+			return;
+		}
 		queueMicrotask(() => {
-			for (const id of FRAME)
-				for (const anim of document.getElementById(id)?.getAnimations() ?? [])
-					anim.finished.then(schedule, schedule);
+			const anims = FRAME.flatMap(
+				(id) => document.getElementById(id)?.getAnimations() ?? [],
+			);
+			if (!anims.length) {
+				schedule();
+				return;
+			}
+			for (const anim of anims) anim.finished.then(schedule, schedule);
 		});
 	});
 
