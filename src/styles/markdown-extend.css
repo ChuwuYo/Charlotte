@@ -91,23 +91,25 @@ a.card-github {
   text-decoration-thickness: 0px;
   text-decoration-line: none;
 }
-a.card-github:hover {
-  background-color: var(--btn-regular-bg-hover);
-}
-a.card-github:hover .gc-titlebar {
-  color: var(--btn-content);
-}
-a.card-github:hover .gc-stars,
-a.card-github:hover .gc-forks,
-a.card-github:hover .gc-license,
-a.card-github:hover .gc-description {
-  color: var(--tw-prose-headings);
-}
-a.card-github:hover .gc-stars:before,
-a.card-github:hover .gc-forks:before,
-a.card-github:hover .gc-license:before,
-a.card-github:hover .gc-description:before {
-  background-color: var(--tw-prose-headings);
+@media (hover: hover) and (pointer: fine) {
+  a.card-github:hover {
+    background-color: var(--btn-regular-bg-hover);
+  }
+  a.card-github:hover .gc-titlebar {
+    color: var(--btn-content);
+  }
+  a.card-github:hover .gc-stars,
+  a.card-github:hover .gc-forks,
+  a.card-github:hover .gc-license,
+  a.card-github:hover .gc-description {
+    color: var(--tw-prose-headings);
+  }
+  a.card-github:hover .gc-stars:before,
+  a.card-github:hover .gc-forks:before,
+  a.card-github:hover .gc-license:before,
+  a.card-github:hover .gc-description:before {
+    background-color: var(--tw-prose-headings);
+  }
 }
 a.card-github:active {
   background-color: var(--btn-regular-bg-active);
