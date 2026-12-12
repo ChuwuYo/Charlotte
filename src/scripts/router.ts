@@ -64,6 +64,9 @@ let frameAnims: Animation[] = [];
 let releaseNavbar = () => {};
 
 function cancelFrameMove() {
+	clearTimeout(frameTimer);
+	frameTimer = 0;
+	delete root.dataset.frameMove;
 	for (const anim of frameAnims) anim.cancel();
 	frameAnims = [];
 }
@@ -319,7 +322,8 @@ export function initRouter(): void {
 		} else if (motion) {
 			// Only dim non-directional loads if fetching actually takes noticeably long
 			pendingTimer = window.setTimeout(() => {
-				if (!e.signal.aborted) root.dataset.leaving = "pending";
+				if (!e.signal.aborted && !e.defaultPrevented)
+					root.dataset.leaving = "pending";
 			}, 120);
 		}
 		// This navigation's navbar hold. An aborted navigation never swaps, so
