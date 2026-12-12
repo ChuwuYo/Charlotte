@@ -54,7 +54,7 @@ const maxLevel = siteConfig.toc.depth;
                 }]}>{removeTailingHash(heading.text)}</div>
             </a>
     )}
-    <div style="opacity: 0" class:list={[{'hidden': headings.length == 0}, "active-indicator -z-10 absolute bg-[var(--btn-plain-bg-hover)] left-0 right-0 rounded-xl transition-[top,height,opacity] " +
+    <div style="opacity: 0" class:list={[{'hidden': headings.length == 0}, "active-indicator -z-10 absolute top-0 bg-[var(--btn-plain-bg-hover)] left-0 right-0 rounded-xl transition-opacity motion-safe:transition-[translate,height,opacity] " +
         "md:group-hover:bg-transparent border-2 border-[var(--btn-plain-bg-active)] md:group-hover:border-[var(--toc-btn-active)] border-dashed"]}></div>
 </table-of-contents>}
 

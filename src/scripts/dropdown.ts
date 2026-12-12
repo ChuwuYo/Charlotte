@@ -77,20 +77,7 @@ function initMobileDropdown(box: HTMLElement, all: HTMLElement[]): void {
 	const trigger = box.querySelector<HTMLButtonElement>(
 		"[data-mobile-dropdown-trigger]",
 	);
-	const content = box.querySelector<HTMLElement>(
-		"[data-mobile-dropdown-content]",
-	);
-	if (!trigger || !content) return;
-	trigger.setAttribute("aria-expanded", "false");
-	// Once expanded, the height follows the content (font swap, rotation)
-	content.addEventListener("transitionend", (e) => {
-		if (
-			e.target === content &&
-			e.propertyName === "max-height" &&
-			trigger.getAttribute("aria-expanded") === "true"
-		)
-			content.style.maxHeight = "none";
-	});
+	if (!trigger) return;
 
 	trigger.addEventListener("click", (e) => {
 		e.preventDefault();
@@ -102,18 +89,9 @@ function initMobileDropdown(box: HTMLElement, all: HTMLElement[]): void {
 }
 
 function setMobile(box: HTMLElement, open: boolean): void {
-	const trigger = box.querySelector("[data-mobile-dropdown-trigger]");
-	const content = box.querySelector<HTMLElement>(
-		"[data-mobile-dropdown-content]",
-	);
-	if (!trigger || !content) return;
-	trigger.setAttribute("aria-expanded", String(open));
-	if (!open && content.style.maxHeight === "none") {
-		// Collapse animates from the current height
-		content.style.maxHeight = `${content.scrollHeight}px`;
-		content.getBoundingClientRect();
-	}
-	content.style.maxHeight = open ? `${content.scrollHeight}px` : "0px";
+	box
+		.querySelector("[data-mobile-dropdown-trigger]")
+		?.setAttribute("aria-expanded", String(open));
 }
 
 export function initDropdowns(): void {
