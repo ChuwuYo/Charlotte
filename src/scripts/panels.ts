@@ -21,7 +21,12 @@ const PANELS: PanelConfig[] = [
 		id: "nav-menu-panel",
 		toggle: "nav-menu-switch",
 		keep: ["nav-menu-panel", "nav-menu-switch"],
-		focusReturn: () => document.getElementById("nav-menu-switch"),
+		focusReturn: () => {
+			const menuBtn = document.getElementById("nav-menu-switch");
+			return isVisible(menuBtn)
+				? menuBtn
+				: document.querySelector<HTMLElement>("#navbar a");
+		},
 	},
 	{
 		id: "search-panel",
@@ -86,6 +91,14 @@ export function initPanels(): void {
 	document.addEventListener("keydown", (e) => {
 		if (e.key === "Escape") closePanels(true);
 	});
+
+	// Close mobile menu when crossing md breakpoint where its trigger hides
+	const navMenu = PANELS.find((p) => p.id === "nav-menu-panel");
+	if (navMenu) {
+		matchMedia("(min-width: 768px)").addEventListener("change", (e) => {
+			if (e.matches) close(navMenu, true);
+		});
+	}
 
 	// Post page mode: search slides over the hidden buttons
 	const controls = document.querySelector<HTMLElement>(

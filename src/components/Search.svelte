@@ -34,12 +34,18 @@ let mobileInput: HTMLInputElement | undefined = $state();
 
 const panel = () => document.getElementById("search-panel");
 
+function setPanelOpen(open: boolean) {
+	const el = panel();
+	if (!el) return;
+	el.classList.toggle("float-panel-closed", !open);
+	switchBtn?.setAttribute("aria-expanded", String(open));
+}
+
 function togglePanel() {
 	const el = panel();
 	if (!el) return;
 	const open = el.classList.contains("float-panel-closed");
-	el.classList.toggle("float-panel-closed", !open);
-	switchBtn?.setAttribute("aria-expanded", String(open));
+	setPanelOpen(open);
 	if (open)
 		requestAnimationFrame(() => {
 			if (!el.classList.contains("float-panel-closed")) mobileInput?.focus();
@@ -48,7 +54,7 @@ function togglePanel() {
 
 // Desktop opens the panel only when there are results
 function setPanelVisibility(show: boolean, isDesktop: boolean) {
-	if (isDesktop) panel()?.classList.toggle("float-panel-closed", !show);
+	if (isDesktop) setPanelOpen(show);
 }
 
 // Drop responses from searches superseded by newer input

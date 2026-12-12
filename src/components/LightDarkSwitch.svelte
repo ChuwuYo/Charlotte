@@ -87,9 +87,7 @@ function hidePanel() {
 <div
     class="relative z-50"
     bind:this={wrapper}
-    onpointerleave={(e) => {
-        if (e.pointerType === "mouse") hidePanel();
-    }}
+    onmouseleave={hidePanel}
     onfocusout={(e) => {
         if (!wrapper.contains(e.relatedTarget as Node | null)) closePanel();
     }}
@@ -99,9 +97,7 @@ function hidePanel() {
         class="relative btn-plain scale-animation rounded-lg h-11 w-11 press"
         id="scheme-switch"
         onclick={toggleScheme}
-        onpointerenter={(e) => {
-            if (e.pointerType === "mouse") showPanel();
-        }}
+        onmouseenter={showPanel}
     >
         <div class="absolute" class:opacity-0={mode !== LIGHT_MODE}>
             <Icon icon={icons["material-symbols:wb-sunny-outline-rounded"]} class="icon-5"></Icon>
