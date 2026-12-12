@@ -45,7 +45,8 @@
 
 	@media (prefers-reduced-motion: no-preference) {
 		html:not([data-no-enter]) .onload-animation,
-		[data-enter] :is(.onload-animation, #toc) {
+		[data-enter] .onload-animation,
+		[data-enter] #toc {
 			animation: 300ms backwards fade-in-up;
 		}
 		html:not([data-no-enter]) #banner {
@@ -60,17 +61,29 @@
 			animation-name: fade-in-right;
 		}
 
-		/* While the frame slides, content only fades so the two motions do not oppose */
-		[data-enter="fade"] :is(.onload-animation, #toc) {
-			animation-name: fade-in;
+		/* While the frame slides, content fades as one unit instead of staggering inside an empty card */
+		[data-enter="fade"] :is(#content-wrapper, #toc),
+		#main-after[data-enter="fade"] {
+			animation: 180ms var(--ease-standard) backwards fade-in;
+		}
+		[data-enter="fade"] #content-wrapper .onload-animation,
+		#main-after[data-enter="fade"] .onload-animation,
+		[data-enter=""] #post-container > .onload-animation {
+			animation: none;
 		}
 
-		/* Leaving content fades out before the swap; transform and opacity only */
-		html[data-leaving] :is(#content-wrapper, .collapsible-toc-wrapper, #main-after, #toc) {
+		/* Slow non-directional loads dim gently without exposing a blank page background */
+		html[data-leaving="pending"] :is(#content-wrapper, .collapsible-toc-wrapper, #main-after, #toc) {
+			opacity: 0.6;
+			transition: opacity var(--duration-fast) var(--ease-standard);
+		}
+
+		/* Directional pagination fades and slides out before the swap */
+		html[data-leaving]:not([data-leaving="pending"]) :is(#content-wrapper, .collapsible-toc-wrapper, #main-after, #toc) {
 			opacity: 0;
 			transition: opacity var(--duration-fast) var(--ease-standard);
 		}
-		html[data-leaving] :is(#content-wrapper, #main-after) {
+		html[data-leaving]:not([data-leaving="pending"]) :is(#content-wrapper, #main-after) {
 			translate: 0 calc(var(--spacing) * 4);
 			transition-property: opacity, translate;
 		}

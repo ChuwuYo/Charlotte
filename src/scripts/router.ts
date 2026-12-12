@@ -59,8 +59,14 @@ const reducedMotion = () =>
 	matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 let frameTimer = 0;
+let frameAnims: Animation[] = [];
 // Held from the old page capture until the swap and the frame move finish
 let releaseNavbar = () => {};
+
+function cancelFrameMove() {
+	for (const anim of frameAnims) anim.cancel();
+	frameAnims = [];
+}
 
 // Banner transitions run while the attribute is set (copied onto the new root);
 // the timer releases the hold of the navigation that started it
@@ -104,8 +110,9 @@ function moveFrame(
 		return a === undefined || b === undefined ? 0 : a - b + skip;
 	};
 	const moves: [string, number][] = FRAME.map((id) => [id, offset(id)]);
-	// A stuck sidebar keeps its screen position
-	if (travel) moves.push([STICKY, offset(STICKY) - skip - offset("main-grid")]);
+	// A stuck sidebar keeps its screen position without ever sliding up into <Profile />
+	const stickyBy = offset(STICKY) - skip - offset("main-grid");
+	if (travel && stickyBy > 0) moves.push([STICKY, stickyBy]);
 	// Navbar: a stuck one stays put; a hidden one shows at once and enters with the page
 	const from = before[NAVBAR];
 	const to = after[NAVBAR];
@@ -119,14 +126,14 @@ function moveFrame(
 		return [{ el, by, own: getComputedStyle(el).translate }];
 	});
 	// Keyframes add to the element's own translate
-	for (const { el, by, own } of slides) {
+	frameAnims = slides.map(({ el, by, own }) => {
 		const [x, y] = own === "none" ? ["0px", "0px"] : [...own.split(" "), "0px"];
 		const base = Number.parseFloat(y);
-		el.animate(
+		return el.animate(
 			[{ translate: `${x} ${base + by}px` }, { translate: `${x} ${base}px` }],
 			{ duration, easing },
 		);
-	}
+	});
 }
 
 // client:only islands render nothing until hydrated; keep the old content height so the frame below does not jump
@@ -183,7 +190,26 @@ function swapRegions(doc: Document, enter: string) {
 	}
 	restoreFocus();
 	const main = document.getElementById("main");
-	if (main && islands.length) holdHeight(main, height, islands);
+	if (main) {
+		for (const img of main.querySelectorAll<HTMLImageElement>(
+			"img.image-content",
+		)) {
+			if (!img.complete || img.naturalWidth === 0) continue;
+			img.style.transition = "none";
+			img.style.opacity = "1";
+			const bar = img.parentElement?.querySelector<HTMLElement>(".loading-bar");
+			if (bar) {
+				bar.style.transition = "none";
+				bar.style.opacity = "0";
+				const inner = bar.firstElementChild as HTMLElement | null;
+				if (inner) inner.style.animation = "none";
+			}
+			requestAnimationFrame(() => {
+				img.style.transition = "";
+			});
+		}
+		if (islands.length) holdHeight(main, height, islands);
+	}
 }
 
 const linked = (sel: string) => !!document.querySelector(sel);
@@ -248,16 +274,22 @@ function preloadFromDocument(doc: Document | undefined) {
 	return Promise.all(hrefs.map((href) => href && preloadStyle(href)));
 }
 
-// Scroll travel animated on push: the frame's on-screen extent, at least one viewport
+// Scroll travel animated on push: clears visible frame geometry without over-scrolling on mobile
 function travelFor(scrolled: number) {
 	const ids = ["top-row", "banner-wrapper"];
 	if (matchMedia("(width >= 1024px)").matches) ids.push("sidebar");
 	const bottom = Math.max(
+		0,
 		...ids.map(
-			(id) => document.getElementById(id)?.getBoundingClientRect().bottom ?? 0,
+			(id) =>
+				(document.getElementById(id)?.getBoundingClientRect().bottom ??
+					-scrolled) + scrolled,
 		),
 	);
-	return Math.min(scrolled, Math.max(innerHeight, bottom + scrolled));
+	return Math.min(
+		scrolled,
+		Math.max(Math.round(innerHeight * 0.6), Math.ceil(bottom)),
+	);
 }
 
 export function initRouter(): void {
@@ -281,19 +313,30 @@ export function initRouter(): void {
 		const state = traverse ? history.state : undefined;
 		target = { scrollX: state?.scrollX ?? 0, scrollY: state?.scrollY ?? 0 };
 		const motion = !reducedMotion();
-		if (motion) root.dataset.leaving = enter;
+		let pendingTimer = 0;
+		if (motion && enter) {
+			root.dataset.leaving = enter;
+		} else if (motion) {
+			// Only dim non-directional loads if fetching actually takes noticeably long
+			pendingTimer = window.setTimeout(() => {
+				if (!e.signal.aborted) root.dataset.leaving = "pending";
+			}, 120);
+		}
 		// This navigation's navbar hold. An aborted navigation never swaps, so
 		// nothing else clears its leave state or releases its hold
 		let release: (() => void) | undefined;
 		e.signal.addEventListener(
 			"abort",
 			() => {
+				clearTimeout(pendingTimer);
 				delete root.dataset.leaving;
 				release?.();
 			},
 			{ once: true },
 		);
-		const leave = motion ? wait(ms("--duration-fast")) : undefined;
+		// Only hold for the exit slide on directional list pagination; prefetched
+		// navigations swap as soon as HTML and CSS are ready
+		const leave = motion && enter ? wait(ms("--duration-fast")) : undefined;
 		// HTML, CSS and modules load in parallel; the swap waits for HTML and CSS only
 		const { styles, scripts } = routeAssets(e.to.pathname);
 		const css = Promise.all(styles.map(preloadStyle));
@@ -301,12 +344,19 @@ export function initRouter(): void {
 		const load = e.loader;
 		e.loader = async () => {
 			await Promise.all([
-				load().then(() => preloadFromDocument(e.newDocument)),
+				load().then(() => {
+					if (e.signal.aborted || e.defaultPrevented) return;
+					return preloadFromDocument(e.newDocument);
+				}),
 				css,
 				leave,
 			]);
-			// Aborted while loading: no capture follows, so no hold
-			if (e.signal.aborted) return;
+			clearTimeout(pendingTimer);
+			// Aborted or fell back while loading: no swap follows, so clean up
+			if (e.signal.aborted || e.defaultPrevented) {
+				delete root.dataset.leaving;
+				return;
+			}
 			// The view transition captures the old page right after loading
 			releaseNavbar();
 			releaseNavbar = release = holdNavbar();
@@ -315,6 +365,7 @@ export function initRouter(): void {
 
 	document.addEventListener("astro:before-swap", (e) => {
 		flip = undefined;
+		cancelFrameMove();
 		const next = e.newDocument.documentElement;
 		next.classList.toggle("dark", root.classList.contains("dark"));
 		next.setAttribute("style", root.getAttribute("style") ?? "");
@@ -338,7 +389,6 @@ export function initRouter(): void {
 				travel: traverse ? 0 : travelFor(scrollY),
 				duration: ms(banner ? "--duration-frame" : "--duration-page"),
 			};
-			markFrameMove(flip.duration, releaseNavbar);
 			next.setAttribute("data-frame-move", "");
 			// A sliding frame carries the motion; content without a direction only fades
 			if (!enter && (banner || flip.travel > 0)) entrance = "fade";
@@ -349,9 +399,12 @@ export function initRouter(): void {
 	document.addEventListener("astro:after-swap", () => {
 		// Scroll-driven states settle before the frame is measured
 		document.dispatchEvent(new Event("router:scrolled"));
-		if (flip)
+		if (flip) {
+			markFrameMove(flip.duration, releaseNavbar);
 			moveFrame(flip.before, flip.from - scrollY, flip.travel, flip.duration);
-		else releaseNavbar();
+		} else {
+			releaseNavbar();
+		}
 		flip = undefined;
 	});
 }

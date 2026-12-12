@@ -5,7 +5,7 @@
 /* Image fade-in and cover zoom */
 .image-content {
 	transition:
-		opacity 500ms,
+		opacity 200ms var(--ease-standard),
 		scale 300ms var(--ease-out);
 }
 #post-cover img,

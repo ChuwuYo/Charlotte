@@ -89,7 +89,7 @@
 @theme static {
 	--duration-fast: 150ms;
 	--duration-page: 300ms;
-	--duration-frame: 700ms;
+	--duration-frame: 450ms;
 }
 
 @layer base {
