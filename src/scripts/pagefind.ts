@@ -1,16 +1,34 @@
-// Load Pagefind (production only) and announce readiness to the search UI
+import type { SearchResult } from "@/global";
 
-export async function initPagefind(): Promise<void> {
-	if (!import.meta.env.PROD) return;
-	try {
+export interface Pagefind {
+	search: (query: string) => Promise<{
+		results: Array<{
+			data: () => Promise<SearchResult>;
+		}>;
+	}>;
+}
+
+const RETRY_COOLDOWN_MS = 10_000;
+let pending: Promise<Pagefind | null> | undefined;
+let retryAt = 0;
+
+// Load Pagefind on first search intent (production only) and cache the instance
+export function loadPagefind(): Promise<Pagefind | null> {
+	if (!import.meta.env.PROD) return Promise.resolve(null);
+	if (!pending) {
+		if (Date.now() < retryAt) return Promise.resolve(null);
 		const url = `${import.meta.env.BASE_URL.replace(/\/$/, "")}/pagefind/pagefind.js`;
-		const pagefind = await import(/* @vite-ignore */ url);
-		await pagefind.options({ excerptLength: 20 });
-		window.pagefind = pagefind;
-		document.dispatchEvent(new CustomEvent("pagefindready"));
-	} catch (error) {
-		console.warn("Pagefind load failed:", error);
-		window.pagefind = { search: () => Promise.resolve({ results: [] }) };
-		document.dispatchEvent(new CustomEvent("pagefindloaderror"));
+		pending = import(/* @vite-ignore */ url)
+			.then(async (pagefind) => {
+				await pagefind.options({ excerptLength: 20 });
+				return pagefind as Pagefind;
+			})
+			.catch((error) => {
+				console.warn("Pagefind load failed:", error);
+				pending = undefined;
+				retryAt = Date.now() + RETRY_COOLDOWN_MS;
+				return null;
+			});
 	}
+	return pending;
 }

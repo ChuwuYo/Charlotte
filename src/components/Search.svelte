@@ -6,13 +6,13 @@ import type { IconMap } from "@utils/icon-data";
 import { url } from "@utils/url-utils.ts";
 import { onMount } from "svelte";
 import type { SearchResult } from "@/global";
+import { loadPagefind } from "@/scripts/pagefind";
 
 let { icons }: { icons: IconMap } = $props();
 
 let keywordDesktop = $state("");
 let keywordMobile = $state("");
 let result: SearchResult[] = $state([]);
-let initialized = false;
 
 // Dev server has no Pagefind index
 const fakeResult: SearchResult[] = [
@@ -29,10 +29,19 @@ const fakeResult: SearchResult[] = [
 	},
 ];
 
+let searchBar: HTMLDivElement | undefined = $state();
 let switchBtn: HTMLButtonElement | undefined = $state();
 let mobileInput: HTMLInputElement | undefined = $state();
 
 const panel = () => document.getElementById("search-panel");
+
+const warmPagefind = () => {
+	if (import.meta.env.PROD) void loadPagefind();
+};
+
+const warmOnHover = (e: PointerEvent) => {
+	if (e.pointerType !== "touch") warmPagefind();
+};
 
 function setPanelOpen(open: boolean) {
 	const el = panel();
@@ -46,18 +55,26 @@ function togglePanel() {
 	if (!el) return;
 	const open = el.classList.contains("float-panel-closed");
 	setPanelOpen(open);
-	if (open)
+	if (open) {
+		warmPagefind();
 		requestAnimationFrame(() => {
 			if (!el.classList.contains("float-panel-closed")) mobileInput?.focus();
 		});
+	}
 }
 
-// Desktop opens the panel only when there are results
+// Desktop opens the panel only when there are results and search still has focus
 function setPanelVisibility(show: boolean, isDesktop: boolean) {
-	if (isDesktop) setPanelOpen(show);
+	if (!isDesktop) return;
+	if (show) {
+		const active = document.activeElement;
+		if (!active || (!searchBar?.contains(active) && !panel()?.contains(active)))
+			return;
+	}
+	setPanelOpen(show);
 }
 
-// Drop responses from searches superseded by newer input
+// Drop responses from searches superseded by newer input, dismiss, or navigation
 let seq = 0;
 
 async function search(keyword: string, isDesktop: boolean) {
@@ -67,19 +84,23 @@ async function search(keyword: string, isDesktop: boolean) {
 		result = [];
 		return;
 	}
-	if (!initialized) return;
 	try {
 		if (import.meta.env.DEV) {
 			result = fakeResult;
-		} else if (window.pagefind) {
-			const response = await window.pagefind.search(keyword);
+		} else {
+			const pagefind = await loadPagefind();
+			if (id !== seq) return;
+			if (!pagefind) {
+				result = [];
+				setPanelVisibility(false, isDesktop);
+				return;
+			}
+			const response = await pagefind.search(keyword);
 			const data = await Promise.all(
 				response.results.map((item) => item.data()),
 			);
 			if (id !== seq) return;
 			result = data;
-		} else {
-			result = [];
 		}
 		setPanelVisibility(result.length > 0, isDesktop);
 	} catch (error) {
@@ -92,34 +113,25 @@ async function search(keyword: string, isDesktop: boolean) {
 
 onMount(() => {
 	const panelEl = panel();
-	const onPanelClose = () => switchBtn?.setAttribute("aria-expanded", "false");
-	panelEl?.addEventListener("panel:close", onPanelClose);
-
-	// Runs on load, load error, or timeout; a later load reruns the pending query
-	let timer: ReturnType<typeof setTimeout> | undefined;
-	const ready = () => {
-		clearTimeout(timer);
-		initialized = true;
-		// 补搜就绪前的输入
-		if (keywordDesktop) search(keywordDesktop, true);
-		else if (keywordMobile) search(keywordMobile, false);
+	const onPanelClose = () => {
+		++seq;
+		switchBtn?.setAttribute("aria-expanded", "false");
 	};
-	if (import.meta.env.DEV || window.pagefind) {
-		ready();
-	} else {
-		document.addEventListener("pagefindready", ready, { once: true });
-		document.addEventListener("pagefindloaderror", ready, { once: true });
-		timer = setTimeout(ready, 2000);
-	}
+	const onNavigate = () => {
+		++seq;
+	};
+	panelEl?.addEventListener("panel:close", onPanelClose);
+	document.addEventListener("astro:before-preparation", onNavigate);
 	return () => {
-		clearTimeout(timer);
+		++seq;
 		panelEl?.removeEventListener("panel:close", onPanelClose);
+		document.removeEventListener("astro:before-preparation", onNavigate);
 	};
 });
 </script>
 
 <!-- search bar for desktop view -->
-<div id="search-bar" class="search-container hidden lg:flex items-center h-11 mr-2 rounded-lg
+<div bind:this={searchBar} id="search-bar" onpointerenter={warmOnHover} onfocusin={warmPagefind} class="search-container hidden lg:flex items-center h-11 mr-2 rounded-lg
       bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
 ">
@@ -131,7 +143,7 @@ onMount(() => {
 </div>
 
 <!-- toggle btn for phone/tablet view -->
-<button bind:this={switchBtn} onclick={togglePanel} aria-label="Search Panel" aria-controls="search-panel" aria-expanded="false" id="search-switch"
+<button bind:this={switchBtn} onclick={togglePanel} onpointerenter={warmOnHover} onfocus={warmPagefind} aria-label="Search Panel" aria-controls="search-panel" aria-expanded="false" id="search-switch"
         class="btn-plain scale-animation lg:!hidden rounded-lg w-11 h-11 press">
     <Icon icon={icons["material-symbols:search"]} class="icon-5"></Icon>
 </button>
