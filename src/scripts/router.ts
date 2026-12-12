@@ -322,7 +322,9 @@ export function initRouter(): void {
 			},
 			{ once: true },
 		);
-		const leave = motion ? wait(ms("--duration-fast")) : undefined;
+		// Only pause for exit slide on directional list pagination; article/page
+		// navigations start the 700ms scroll recovery immediately without stalling
+		const leave = motion && enter ? wait(ms("--duration-fast")) : undefined;
 		// HTML, CSS and modules load in parallel; the swap waits for HTML and CSS only
 		const { styles, scripts } = routeAssets(e.to.pathname);
 		const css = Promise.all(styles.map(preloadStyle));
