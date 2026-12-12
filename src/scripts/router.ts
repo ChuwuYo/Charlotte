@@ -60,23 +60,13 @@ const reducedMotion = () =>
 
 let frameTimer = 0;
 let frameAnims: Animation[] = [];
-let exitLayer: { el: HTMLElement; anim: Animation } | undefined;
 // Held from the old page capture until the swap and the frame move finish
 let releaseNavbar = () => {};
-
-function clearExitLayer() {
-	if (!exitLayer) return;
-	const { el, anim } = exitLayer;
-	exitLayer = undefined;
-	anim.cancel();
-	el.remove();
-}
 
 function cancelFrameMove() {
 	clearTimeout(frameTimer);
 	frameTimer = 0;
 	delete root.dataset.frameMove;
-	clearExitLayer();
 	for (const anim of frameAnims) anim.cancel();
 	frameAnims = [];
 }
@@ -115,7 +105,7 @@ function moveFrame(
 	duration: number,
 ) {
 	const after = measure();
-	const easing = getComputedStyle(root).getPropertyValue("--ease-frame");
+	const easing = getComputedStyle(root).getPropertyValue("--ease-standard");
 	const skip = scrolled - Math.max(-travel, Math.min(travel, scrolled));
 	const offset = (id: string) => {
 		const a = before[id];
@@ -180,47 +170,13 @@ function swapRootAttributes(doc: Document) {
 	}
 }
 
-function detachExitContent(enter: string) {
-	if (reducedMotion() || (enter !== "fade" && enter !== "")) return undefined;
-	const el = document.getElementById("content-wrapper");
-	if (!el) return undefined;
-	const opacity = Number.parseFloat(getComputedStyle(el).opacity) || 1;
-	el.remove();
-	el.classList.remove("onload-animation");
-	el.classList.add("route-crossfade-out");
-	el.setAttribute("aria-hidden", "true");
-	el.inert = true;
-	for (const node of [el, ...el.querySelectorAll("[id]")])
-		node.removeAttribute("id");
-	return { el, opacity };
-}
-
-function mountExitContent(
-	main: HTMLElement,
-	exit: { el: HTMLElement; opacity: number },
-	skip: number,
-) {
-	clearExitLayer();
-	exit.el.style.top = `${-skip}px`;
-	main.append(exit.el);
-	const easing = getComputedStyle(root).getPropertyValue("--ease-frame");
-	const anim = exit.el.animate(
-		[
-			{ opacity: exit.opacity, filter: "blur(0px)" },
-			{ opacity: 0, filter: "blur(3px)" },
-		],
-		{ duration: 220, easing, fill: "forwards" },
-	);
-	exitLayer = { el: exit.el, anim };
-	const cleanup = () => {
-		if (exitLayer?.anim === anim) exitLayer = undefined;
-		exit.el.remove();
-	};
-	anim.addEventListener("finish", cleanup, { once: true });
-	anim.addEventListener("cancel", cleanup, { once: true });
-}
-
-function swapRegions(doc: Document, enter: string, getExitSkip: () => number) {
+function swapRegions(doc: Document, enter: string) {
+	swapFunctions.deselectScripts(doc);
+	swapRootAttributes(doc);
+	swapFunctions.swapHeadElements(doc);
+	for (const el of document.querySelectorAll(".astro-route-announcer"))
+		el.remove();
+	const restoreFocus = swapFunctions.saveFocus();
 	const islands = REGIONS.flatMap((id) => [
 		...(doc
 			.getElementById(id)
@@ -229,13 +185,6 @@ function swapRegions(doc: Document, enter: string, getExitSkip: () => number) {
 	const height = islands.length
 		? (document.getElementById("main")?.offsetHeight ?? 0)
 		: 0;
-	const exit = detachExitContent(enter);
-	swapFunctions.deselectScripts(doc);
-	swapRootAttributes(doc);
-	swapFunctions.swapHeadElements(doc);
-	for (const el of document.querySelectorAll(".astro-route-announcer"))
-		el.remove();
-	const restoreFocus = swapFunctions.saveFocus();
 	for (const id of REGIONS) {
 		const next = doc.getElementById(id);
 		if (!next) continue;
@@ -262,7 +211,6 @@ function swapRegions(doc: Document, enter: string, getExitSkip: () => number) {
 				img.style.transition = "";
 			});
 		}
-		if (exit) mountExitContent(main, exit, getExitSkip());
 		if (islands.length) holdHeight(main, height, islands);
 	}
 }
@@ -329,22 +277,16 @@ function preloadFromDocument(doc: Document | undefined) {
 	return Promise.all(hrefs.map((href) => href && preloadStyle(href)));
 }
 
-// Scroll travel animated on push: clears visible frame geometry without over-scrolling on mobile
+// Scroll travel animated on push: the frame's on-screen extent, at least one viewport
 function travelFor(scrolled: number) {
 	const ids = ["top-row", "banner-wrapper"];
 	if (matchMedia("(width >= 1024px)").matches) ids.push("sidebar");
 	const bottom = Math.max(
-		0,
 		...ids.map(
-			(id) =>
-				(document.getElementById(id)?.getBoundingClientRect().bottom ??
-					-scrolled) + scrolled,
+			(id) => document.getElementById(id)?.getBoundingClientRect().bottom ?? 0,
 		),
 	);
-	return Math.min(
-		scrolled,
-		Math.max(Math.round(innerHeight * 0.6), Math.ceil(bottom)),
-	);
+	return Math.min(scrolled, Math.max(innerHeight, bottom + scrolled));
 }
 
 export function initRouter(): void {
@@ -368,31 +310,19 @@ export function initRouter(): void {
 		const state = traverse ? history.state : undefined;
 		target = { scrollX: state?.scrollX ?? 0, scrollY: state?.scrollY ?? 0 };
 		const motion = !reducedMotion();
-		let settled = false;
-		if (motion && enter) {
-			root.dataset.leaving = enter;
-		} else if (motion) {
-			// Immediate tactile dim after synchronous listeners finish checking defaultPrevented
-			queueMicrotask(() => {
-				if (!settled && !e.signal.aborted && !e.defaultPrevented)
-					root.dataset.leaving = "pending";
-			});
-		}
+		if (motion) root.dataset.leaving = enter;
 		// This navigation's navbar hold. An aborted navigation never swaps, so
 		// nothing else clears its leave state or releases its hold
 		let release: (() => void) | undefined;
 		e.signal.addEventListener(
 			"abort",
 			() => {
-				settled = true;
 				delete root.dataset.leaving;
 				release?.();
 			},
 			{ once: true },
 		);
-		// Only hold for the exit slide on directional list pagination; prefetched
-		// navigations swap as soon as HTML and CSS are ready
-		const leave = motion && enter ? wait(ms("--duration-fast")) : undefined;
+		const leave = motion ? wait(ms("--duration-fast")) : undefined;
 		// HTML, CSS and modules load in parallel; the swap waits for HTML and CSS only
 		const { styles, scripts } = routeAssets(e.to.pathname);
 		const css = Promise.all(styles.map(preloadStyle));
@@ -407,7 +337,6 @@ export function initRouter(): void {
 				css,
 				leave,
 			]);
-			settled = true;
 			// Aborted or fell back while loading: no swap follows, so clean up
 			if (e.signal.aborted || e.defaultPrevented) {
 				delete root.dataset.leaving;
@@ -449,16 +378,7 @@ export function initRouter(): void {
 			// A sliding frame carries the motion; content without a direction only fades
 			if (!enter && (banner || flip.travel > 0)) entrance = "fade";
 		}
-		const flipSnap = flip;
-		e.swap = () =>
-			swapRegions(e.newDocument, entrance, () => {
-				if (!flipSnap) return 0;
-				const scrolled = flipSnap.from - target.scrollY;
-				return (
-					scrolled -
-					Math.max(-flipSnap.travel, Math.min(flipSnap.travel, scrolled))
-				);
-			});
+		e.swap = () => swapRegions(e.newDocument, entrance);
 	});
 
 	document.addEventListener("astro:after-swap", () => {
