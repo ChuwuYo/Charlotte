@@ -112,8 +112,10 @@ const {
 				document.addEventListener('astro:after-swap', () => this.resume());
 				document.addEventListener('visibilitychange', () => this.resume());
 				// Scrolled out of view pauses like a background tab
+				const overlay = element.closest('.banner-text-overlay');
 				new IntersectionObserver(([entry]) => {
 					this.offscreen = !entry.isIntersecting;
+					overlay?.toggleAttribute('data-offscreen', this.offscreen);
 					this.resume();
 				}).observe(element.parentElement ?? element);
 				

@@ -155,7 +155,17 @@ class TableOfContents extends HTMLElement {
 			(this.tocEl?.scrollTop ?? 0);
 		const top = this.entries[min].getBoundingClientRect().top - base;
 		const bottom = this.entries[max].getBoundingClientRect().bottom - base;
-		this.indicator.style.cssText = `top: ${top}px; height: ${bottom - top}px`;
+		const positioned = Boolean(this.indicator.style.translate);
+		this.indicator.style.translate = `0 ${top}px`;
+		this.indicator.style.height = `${bottom - top}px`;
+		this.indicator.style.opacity = "";
+		// First placement fades in at the target heading instead of sliding from top: 0
+		if (!positioned) {
+			this.indicator.style.transitionProperty = "opacity";
+			requestAnimationFrame(() => {
+				this.indicator?.style.removeProperty("transition-property");
+			});
+		}
 	}
 
 	// Keep the active range visible inside the TOC scroller

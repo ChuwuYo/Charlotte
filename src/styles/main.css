@@ -29,8 +29,10 @@
 	50% { transform: translateX(300%); }
 	100% { transform: translateX(-100%); }
 }
-.animate-loading-progress {
-	animation: loading-progress 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+@media (prefers-reduced-motion: no-preference) {
+	.animate-loading-progress {
+		animation: loading-progress 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+	}
 }
 
 .dash-line {
