@@ -299,7 +299,7 @@ function preloadFromDocument(doc: Document | undefined) {
 			const url = island.getAttribute(attr);
 			if (url) preloadModule(url);
 		}
-	// Only warm above-the-fold eager images before swap; lazy body images load on scroll
+	// Only warm the first two eager images before swap; lazy body images load on scroll
 	const imgs = REGIONS.flatMap((id) => [
 		...(doc.getElementById(id)?.querySelectorAll('img:not([loading="lazy"])') ??
 			[]),
