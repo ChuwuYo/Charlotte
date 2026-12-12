@@ -46,9 +46,17 @@
             }
         }
 
-        &:hover {
+        &:focus-within {
             .anchor {
                 @apply opacity-100!;
+            }
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {
+                .anchor {
+                    @apply opacity-100!;
+                }
             }
         }
     }
@@ -59,12 +67,21 @@
         box-decoration-break: clone;
         -webkit-box-decoration-break: clone;
         display: inline-block;
-    
-        &:hover, &:active {
+
+        &:active {
             @apply decoration-transparent;
             background: var(--btn-plain-bg-hover);
             border-bottom: 1px dashed var(--link-hover);
             text-decoration: none;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+            &:hover {
+                @apply decoration-transparent;
+                background: var(--btn-plain-bg-hover);
+                border-bottom: 1px dashed var(--link-hover);
+                text-decoration: none;
+            }
         }
     }
 

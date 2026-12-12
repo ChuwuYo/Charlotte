@@ -135,9 +135,6 @@ function resetHue(e: MouseEvent) {
         background: rgba(255, 255, 255, 0.7);
         box-shadow: none;
     }
-    #display-setting input[type="range"]::-webkit-slider-thumb:hover {
-        background: rgba(255, 255, 255, 0.8);
-    }
     #display-setting input[type="range"]::-webkit-slider-thumb:active {
         background: rgba(255, 255, 255, 0.6);
     }
@@ -150,10 +147,15 @@ function resetHue(e: MouseEvent) {
         background: rgba(255, 255, 255, 0.7);
         box-shadow: none;
     }
-    #display-setting input[type="range"]::-moz-range-thumb:hover {
-        background: rgba(255, 255, 255, 0.8);
-    }
     #display-setting input[type="range"]::-moz-range-thumb:active {
         background: rgba(255, 255, 255, 0.6);
+    }
+    @media (hover: hover) and (pointer: fine) {
+        #display-setting input[type="range"]::-webkit-slider-thumb:hover {
+            background: rgba(255, 255, 255, 0.8);
+        }
+        #display-setting input[type="range"]::-moz-range-thumb:hover {
+            background: rgba(255, 255, 255, 0.8);
+        }
     }
 </style>

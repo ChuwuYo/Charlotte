@@ -211,7 +211,7 @@ const warmupConfig = {
 			<div class="relative max-w-page mx-auto">
 				{siteConfig.toc.enable && (
 					<div id="toc-wrapper" class:list={["transition-opacity absolute top-0 left-full items-center", { "toc-hide": enableBanner }]}>
-						<div id="toc-inner-wrapper" class="fixed top-14 w-(--toc-width) h-[calc(100vh-var(--spacing)*80)] overflow-y-scroll overflow-x-hidden hide-scrollbar">
+						<div id="toc-inner-wrapper" class="fixed top-14 w-(--toc-width) h-[calc(100vh-var(--spacing)*80)] overflow-y-scroll overflow-x-hidden overscroll-contain hide-scrollbar">
 							<div id="toc" class="w-full h-full">
 								<div class="h-8 w-full"></div>
 								<TOC headings={headings} />

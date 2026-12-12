@@ -96,6 +96,8 @@
 	/* Fixed root size: the layout ignores the browser font-size setting; page zoom still scales it */
 	html {
 		font-size: 16px;
+		-webkit-tap-highlight-color: transparent;
+		-webkit-text-size-adjust: 100%;
 	}
 
 	/* Tailwind 3 border color default */
@@ -110,6 +112,19 @@
 	/* Text without its own size */
 	body {
 		font-size: var(--text-base);
+	}
+
+	button,
+	a,
+	[role="button"],
+	label {
+		touch-action: manipulation;
+	}
+
+	button,
+	[role="button"] {
+		user-select: none;
+		-webkit-user-select: none;
 	}
 
 	button:not(:disabled),

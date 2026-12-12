@@ -36,7 +36,6 @@ let {
 		padding: var(--spacing);
 		width: 100%;
 		font-size: var(--text-sm);
-		margin-top: calc(var(--spacing) * 3);
 	}
 	.radio-inputs .radio {
 		flex: 1 1 0%;
@@ -66,6 +65,8 @@ let {
 		color: var(--btn-content);
 		transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
 		font-weight: 400;
+		user-select: none;
+		-webkit-user-select: none;
 	}
 	.radio-inputs .radio input:checked + .name {
 		background-color: var(--primary);
@@ -73,7 +74,9 @@ let {
 		font-weight: 500;
 		position: relative;
 	}
-	.radio-inputs .radio:hover .name {
-		background-color: var(--btn-plain-bg-hover);
+	@media (hover: hover) and (pointer: fine) {
+		.radio-inputs .radio:hover .name {
+			background-color: var(--btn-plain-bg-hover);
+		}
 	}
 </style>

@@ -100,7 +100,7 @@ onMount(() => {
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
 ">
     <Icon icon={icons["material-symbols:search"]} class="absolute icon-5 pointer-events-none ml-3 my-auto text-30"></Icon>
-    <input name="search" aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} bind:value={keywordDesktop} oninput={(e) => search(e.currentTarget.value, true)} onfocus={() => search(keywordDesktop, true)}
+    <input name="search" enterkeyhint="search" aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} bind:value={keywordDesktop} oninput={(e) => search(e.currentTarget.value, true)} onfocus={() => search(keywordDesktop, true)}
            class="transition-[width] pl-10 text-ui bg-transparent outline-0
           h-full w-40 active:w-60 focus:w-60 text-75 placeholder:text-50"
      >
@@ -122,7 +122,7 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
   ">
         <Icon icon={icons["material-symbols:search"]} class="absolute icon-5 pointer-events-none ml-3 my-auto text-30"></Icon>
-        <input name="search" aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} bind:value={keywordMobile} oninput={(e) => search(e.currentTarget.value, false)}
+        <input name="search" enterkeyhint="search" aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} bind:value={keywordMobile} oninput={(e) => search(e.currentTarget.value, false)}
                class="pl-10 absolute inset-0 text-input bg-transparent outline-0
                focus:w-60 text-75 placeholder:text-50"
         >
@@ -154,13 +154,19 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
     border: 2px solid transparent;
     transition: border-color 0.2s ease, box-shadow 0.2s ease;
   }
-  .search-container:hover,
   .search-container:focus-within {
     border-color: var(--primary);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
   }
+  @media (hover: hover) and (pointer: fine) {
+    .search-container:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+    }
+  }
   .search-panel {
-    max-height: calc(100vh - var(--spacing) * 25);
+    max-height: calc(100dvh - var(--spacing) * 25);
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 </style>
