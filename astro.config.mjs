@@ -22,6 +22,7 @@ import { assetManifest } from "./src/plugins/asset-manifest.mjs";
 import { pluginCodeToolbar } from "./src/plugins/expressive-code/code-toolbar.ts";
 import { AdmonitionComponent } from "./src/plugins/rehype-component-admonition.mjs";
 import { GithubCardComponent } from "./src/plugins/rehype-component-github-card.mjs";
+import { rehypeKatexContainer } from "./src/plugins/rehype-katex-container.mjs";
 import { rehypeLazyIframe } from "./src/plugins/rehype-lazy-iframe.mjs";
 import { rehypePublicImageSize } from "./src/plugins/rehype-public-image-size.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
@@ -209,6 +210,7 @@ export default defineConfig({
 			],
 			rehypePlugins: [
 				[rehypeKatex, { strict: false }],
+				rehypeKatexContainer,
 				rehypeSlug,
 				[
 					rehypeComponents,
