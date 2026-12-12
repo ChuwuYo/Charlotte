@@ -17,6 +17,14 @@ let { icons }: { icons: IconMap } = $props();
 
 const seq: LIGHT_DARK_MODE[] = [LIGHT_MODE, DARK_MODE, AUTO_MODE];
 let mode: LIGHT_DARK_MODE = $state(AUTO_MODE);
+let wrapper: HTMLElement;
+let pendingMove: ((e: PointerEvent) => void) | undefined;
+
+function clearPendingMove() {
+	if (!pendingMove) return;
+	document.removeEventListener("pointermove", pendingMove);
+	pendingMove = undefined;
+}
 
 onMount(() => {
 	mode = getStoredTheme();
@@ -30,6 +38,7 @@ onMount(() => {
 		applyThemeToDocument(mode);
 	});
 	return () => {
+		clearPendingMove();
 		query.removeEventListener("change", onChange);
 		offStorage();
 	};
@@ -45,16 +54,16 @@ function toggleScheme() {
 }
 
 function showPanel() {
+	clearPendingMove();
 	const panel = document.querySelector("#light-dark-panel");
-	panel.classList.remove("float-panel-closed");
+	panel?.classList.remove("float-panel-closed");
 }
 
-let wrapper: HTMLElement;
-
 function closePanel() {
+	clearPendingMove();
 	document
 		.querySelector("#light-dark-panel")
-		.classList.add("float-panel-closed");
+		?.classList.add("float-panel-closed");
 }
 
 // The crossfade overlay steals hover; decide on the first move after it ends
@@ -64,18 +73,32 @@ function hidePanel() {
 		closePanel();
 		return;
 	}
-	const onMove = (e: PointerEvent) => {
+	clearPendingMove();
+	pendingMove = (e: PointerEvent) => {
 		if (root.hasAttribute("data-theme-fade")) return;
-		document.removeEventListener("pointermove", onMove);
+		clearPendingMove();
 		if (!wrapper.contains(e.target as Node)) closePanel();
 	};
-	document.addEventListener("pointermove", onMove);
+	document.addEventListener("pointermove", pendingMove);
 }
 </script>
 
 <!-- z-50 make the panel higher than other float panels -->
-<div class="relative z-50" bind:this={wrapper} onmouseleave={hidePanel}>
-    <button aria-label="Light/Dark Mode" class="relative btn-plain scale-animation rounded-lg h-11 w-11 press" id="scheme-switch" onclick={toggleScheme} onmouseenter={showPanel}>
+<div
+    class="relative z-50"
+    bind:this={wrapper}
+    onmouseleave={hidePanel}
+    onfocusout={(e) => {
+        if (!wrapper.contains(e.relatedTarget as Node | null)) closePanel();
+    }}
+>
+    <button
+        aria-label="Light/Dark Mode"
+        class="relative btn-plain scale-animation rounded-lg h-11 w-11 press"
+        id="scheme-switch"
+        onclick={toggleScheme}
+        onmouseenter={showPanel}
+    >
         <div class="absolute" class:opacity-0={mode !== LIGHT_MODE}>
             <Icon icon={icons["material-symbols:wb-sunny-outline-rounded"]} class="icon-5"></Icon>
         </div>

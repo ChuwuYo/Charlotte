@@ -128,4 +128,16 @@ const settingsIcons = iconData(["fa6-solid:arrow-rotate-left"]);
 :global(.is-post) .navbar-controls[data-post-mode] > .search-container {
     transform: translateX(var(--buttons-offset, calc(var(--spacing) * 24)));
 }
+
+@media (prefers-reduced-motion: reduce) {
+    .buttons-container {
+        transition: opacity 0.1s ease-out;
+    }
+    .search-container {
+        transition: none;
+    }
+    :global(.is-post) .navbar-controls[data-post-mode] .buttons-container {
+        transition: opacity 0.1s ease-out, visibility 0s linear 0.1s;
+    }
+}
 </style>

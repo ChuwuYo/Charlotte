@@ -29,15 +29,32 @@ const fakeResult: SearchResult[] = [
 	},
 ];
 
+let switchBtn: HTMLButtonElement | undefined = $state();
+let mobileInput: HTMLInputElement | undefined = $state();
+
 const panel = () => document.getElementById("search-panel");
 
+function setPanelOpen(open: boolean) {
+	const el = panel();
+	if (!el) return;
+	el.classList.toggle("float-panel-closed", !open);
+	switchBtn?.setAttribute("aria-expanded", String(open));
+}
+
 function togglePanel() {
-	panel()?.classList.toggle("float-panel-closed");
+	const el = panel();
+	if (!el) return;
+	const open = el.classList.contains("float-panel-closed");
+	setPanelOpen(open);
+	if (open)
+		requestAnimationFrame(() => {
+			if (!el.classList.contains("float-panel-closed")) mobileInput?.focus();
+		});
 }
 
 // Desktop opens the panel only when there are results
 function setPanelVisibility(show: boolean, isDesktop: boolean) {
-	if (isDesktop) panel()?.classList.toggle("float-panel-closed", !show);
+	if (isDesktop) setPanelOpen(show);
 }
 
 // Drop responses from searches superseded by newer input
@@ -74,6 +91,10 @@ async function search(keyword: string, isDesktop: boolean) {
 }
 
 onMount(() => {
+	const panelEl = panel();
+	const onPanelClose = () => switchBtn?.setAttribute("aria-expanded", "false");
+	panelEl?.addEventListener("panel:close", onPanelClose);
+
 	// Runs on load, load error, or timeout; a later load reruns the pending query
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	const ready = () => {
@@ -85,12 +106,15 @@ onMount(() => {
 	};
 	if (import.meta.env.DEV || window.pagefind) {
 		ready();
-		return;
+	} else {
+		document.addEventListener("pagefindready", ready, { once: true });
+		document.addEventListener("pagefindloaderror", ready, { once: true });
+		timer = setTimeout(ready, 2000);
 	}
-	document.addEventListener("pagefindready", ready, { once: true });
-	document.addEventListener("pagefindloaderror", ready, { once: true });
-	timer = setTimeout(ready, 2000);
-	return () => clearTimeout(timer);
+	return () => {
+		clearTimeout(timer);
+		panelEl?.removeEventListener("panel:close", onPanelClose);
+	};
 });
 </script>
 
@@ -101,13 +125,13 @@ onMount(() => {
 ">
     <Icon icon={icons["material-symbols:search"]} class="absolute icon-5 pointer-events-none ml-3 my-auto text-30"></Icon>
     <input name="search" enterkeyhint="search" aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} bind:value={keywordDesktop} oninput={(e) => search(e.currentTarget.value, true)} onfocus={() => search(keywordDesktop, true)}
-           class="transition-[width] pl-10 text-ui bg-transparent outline-0
+           class="motion-safe:transition-[width] pl-10 text-ui bg-transparent outline-0
           h-full w-40 active:w-60 focus:w-60 text-75 placeholder:text-50"
      >
 </div>
 
 <!-- toggle btn for phone/tablet view -->
-<button onclick={togglePanel} aria-label="Search Panel" id="search-switch"
+<button bind:this={switchBtn} onclick={togglePanel} aria-label="Search Panel" aria-controls="search-panel" aria-expanded="false" id="search-switch"
         class="btn-plain scale-animation lg:!hidden rounded-lg w-11 h-11 press">
     <Icon icon={icons["material-symbols:search"]} class="icon-5"></Icon>
 </button>
@@ -122,7 +146,7 @@ top-20 left-4 md:left-[unset] right-4 shadow-2xl rounded-2xl p-2">
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
   ">
         <Icon icon={icons["material-symbols:search"]} class="absolute icon-5 pointer-events-none ml-3 my-auto text-30"></Icon>
-        <input name="search" enterkeyhint="search" aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} bind:value={keywordMobile} oninput={(e) => search(e.currentTarget.value, false)}
+        <input bind:this={mobileInput} name="search" enterkeyhint="search" aria-label={i18n(I18nKey.search)} placeholder={i18n(I18nKey.search)} bind:value={keywordMobile} oninput={(e) => search(e.currentTarget.value, false)}
                class="pl-10 absolute inset-0 text-input bg-transparent outline-0
                focus:w-60 text-75 placeholder:text-50"
         >

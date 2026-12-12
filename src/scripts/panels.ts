@@ -1,20 +1,43 @@
-// Navbar float panels: toggle buttons and click-outside close
+// Navbar float panels: toggle buttons, click-outside close, and Escape focus return
 
-const PANELS = [
+type PanelConfig = {
+	id: string;
+	toggle: string | null;
+	keep: string[];
+	focusReturn: () => HTMLElement | null;
+};
+
+const isVisible = (el: HTMLElement | null): el is HTMLElement =>
+	!!el && (el.checkVisibility?.() ?? el.getClientRects().length > 0);
+
+const PANELS: PanelConfig[] = [
 	{
 		id: "display-setting",
 		toggle: "display-settings-switch",
 		keep: ["display-setting", "display-settings-switch"],
+		focusReturn: () => document.getElementById("display-settings-switch"),
 	},
 	{
 		id: "nav-menu-panel",
 		toggle: "nav-menu-switch",
 		keep: ["nav-menu-panel", "nav-menu-switch"],
+		focusReturn: () => {
+			const menuBtn = document.getElementById("nav-menu-switch");
+			return isVisible(menuBtn)
+				? menuBtn
+				: document.querySelector<HTMLElement>("#navbar a");
+		},
 	},
 	{
 		id: "search-panel",
 		toggle: null,
 		keep: ["search-panel", "search-bar", "search-switch"],
+		focusReturn: () => {
+			const mobileBtn = document.getElementById("search-switch");
+			return isVisible(mobileBtn)
+				? mobileBtn
+				: document.querySelector<HTMLElement>("#search-bar input");
+		},
 	},
 	// Opened by hovering the theme button (LightDarkSwitch); a tap on a wide
 	// touch screen opens it too, so it closes like the others
@@ -22,22 +45,25 @@ const PANELS = [
 		id: "light-dark-panel",
 		toggle: null,
 		keep: ["light-dark-panel", "scheme-switch"],
+		focusReturn: () => document.getElementById("scheme-switch"),
 	},
 ];
 
 // Close a panel and keep its toggle's aria-expanded in sync; an open panel
 // fires "panel:close" so its contents can reset with it
-function close({ id, toggle }: (typeof PANELS)[number]) {
+function close({ id, toggle, focusReturn }: PanelConfig, restoreFocus = false) {
 	const panel = document.getElementById(id);
 	if (toggle)
 		document.getElementById(toggle)?.setAttribute("aria-expanded", "false");
 	if (!panel || panel.classList.contains("float-panel-closed")) return;
+	const hadFocus = restoreFocus && panel.contains(document.activeElement);
 	panel.classList.add("float-panel-closed");
 	panel.dispatchEvent(new Event("panel:close"));
+	if (hadFocus) focusReturn()?.focus();
 }
 
-export function closePanels(): void {
-	for (const panel of PANELS) close(panel);
+export function closePanels(restoreFocus = false): void {
+	for (const panel of PANELS) close(panel, restoreFocus);
 }
 
 export function initPanels(): void {
@@ -63,8 +89,16 @@ export function initPanels(): void {
 	});
 
 	document.addEventListener("keydown", (e) => {
-		if (e.key === "Escape") closePanels();
+		if (e.key === "Escape") closePanels(true);
 	});
+
+	// Close mobile menu when crossing md breakpoint where its trigger hides
+	const navMenu = PANELS.find((p) => p.id === "nav-menu-panel");
+	if (navMenu) {
+		matchMedia("(min-width: 768px)").addEventListener("change", (e) => {
+			if (e.matches) close(navMenu, true);
+		});
+	}
 
 	// Post page mode: search slides over the hidden buttons
 	const controls = document.querySelector<HTMLElement>(

@@ -30,21 +30,35 @@ export function initCollapsibleToc(signal: AbortSignal): void {
 	const btn = document.getElementById("collapsible-toc-btn");
 	const panel = document.getElementById("collapsible-toc-panel");
 	if (!btn || !panel) return;
+	const trigger = btn.querySelector<HTMLButtonElement>("button");
+	const toc = panel.querySelector<HTMLElement & { update?: () => void }>(
+		"table-of-contents",
+	);
 
 	const isOpen = () => panel.classList.contains("open");
 
-	const setOpen = (open: boolean) => {
+	// Single listener avoids stacking on rapid open/close interrupts
+	panel.addEventListener(
+		"transitionend",
+		(e) => {
+			if (e.target === panel && e.propertyName === "transform" && isOpen())
+				toc?.update?.();
+		},
+		{ signal },
+	);
+
+	const setOpen = (open: boolean, restoreFocus = false) => {
+		const hadFocus =
+			!open && restoreFocus && panel.contains(document.activeElement);
 		panel.classList.toggle("open", open);
-		btn.querySelector("button")?.setAttribute("aria-expanded", String(open));
+		trigger?.setAttribute("aria-expanded", String(open));
 		syncBtn();
-		if (open) {
-			const toc = panel.querySelector<HTMLElement & { update?: () => void }>(
-				"table-of-contents",
-			);
-			panel.addEventListener("transitionend", () => toc?.update?.(), {
-				once: true,
+		if (open && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+			requestAnimationFrame(() => {
+				if (isOpen()) toc?.update?.();
 			});
 		}
+		if (hadFocus && !btn.classList.contains("hide")) trigger?.focus();
 	};
 
 	syncBtn();
@@ -52,7 +66,7 @@ export function initCollapsibleToc(signal: AbortSignal): void {
 	btn.addEventListener("click", () => setOpen(!isOpen()));
 	document
 		.getElementById("collapsible-toc-close")
-		?.addEventListener("click", () => setOpen(false));
+		?.addEventListener("click", () => setOpen(false, true));
 	panel.addEventListener("click", (e) => {
 		if ((e.target as Element).closest("a")) setOpen(false);
 	});
@@ -75,7 +89,7 @@ export function initCollapsibleToc(signal: AbortSignal): void {
 	document.addEventListener(
 		"keydown",
 		(e) => {
-			if (e.key === "Escape" && isOpen()) setOpen(false);
+			if (e.key === "Escape" && isOpen()) setOpen(false, true);
 		},
 		{ signal },
 	);
