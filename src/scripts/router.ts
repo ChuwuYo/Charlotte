@@ -299,11 +299,12 @@ function preloadFromDocument(doc: Document | undefined) {
 			const url = island.getAttribute(attr);
 			if (url) preloadModule(url);
 		}
-	// Images stay hidden until loaded; start loading the first ones before the swap
+	// Only warm the first two eager images before swap; lazy body images load on scroll
 	const imgs = REGIONS.flatMap((id) => [
-		...(doc.getElementById(id)?.querySelectorAll("img") ?? []),
+		...(doc.getElementById(id)?.querySelectorAll('img:not([loading="lazy"])') ??
+			[]),
 	]);
-	for (const el of imgs.slice(0, 6)) {
+	for (const el of imgs.slice(0, 2)) {
 		if (!el.getAttribute("src")) continue;
 		const img = new Image();
 		img.decoding = "async";

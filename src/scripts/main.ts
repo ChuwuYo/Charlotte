@@ -6,7 +6,6 @@ import {
 	initCollapsibleTocButton,
 } from "./collapsible-toc";
 import { initDropdowns } from "./dropdown";
-import { initKatex } from "./katex";
 import { initLinkWarmup } from "./link-warmup";
 import { initPageScrollbar } from "./page-scrollbar";
 import { initPagefind } from "./pagefind";
@@ -41,7 +40,6 @@ function initPage() {
 	seen.add(main);
 	page = new AbortController();
 	initCollapsibleToc(page.signal);
-	initKatex();
 	// PhotoSwipe only on pages with post images
 	if (document.querySelector(".custom-md img, #post-cover img")) {
 		const { signal } = page;

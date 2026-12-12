@@ -27,8 +27,10 @@ export function initLightbox(): () => void {
 		if (el instanceof HTMLImageElement) {
 			data.src = el.src;
 			data.msrc = el.src;
-			data.w = el.naturalWidth || innerWidth;
-			data.h = el.naturalHeight || innerHeight;
+			data.w =
+				el.naturalWidth || Number(el.getAttribute("width")) || innerWidth;
+			data.h =
+				el.naturalHeight || Number(el.getAttribute("height")) || innerHeight;
 		}
 		return data;
 	});
