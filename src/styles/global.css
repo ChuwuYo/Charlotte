@@ -32,6 +32,7 @@
 		var(--font-roboto), ui-sans-serif, system-ui, sans-serif,
 		"Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
 	--ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+	--ease-frame: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Size tokens; static so the ones only used in component styles are emitted too */
@@ -89,7 +90,7 @@
 @theme static {
 	--duration-fast: 150ms;
 	--duration-page: 300ms;
-	--duration-frame: 450ms;
+	--duration-frame: 520ms;
 }
 
 @layer base {

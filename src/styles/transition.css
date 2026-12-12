@@ -26,6 +26,25 @@
 		}
 	}
 
+	@keyframes fade-in-blur {
+		from {
+			opacity: 0;
+			filter: blur(3px);
+		}
+	}
+
+	/* Anchor crossfade exit layers cleanly to #main without affecting grid sizing */
+	#main {
+		position: relative;
+	}
+	.route-crossfade-out {
+		position: absolute;
+		left: 0;
+		right: 0;
+		pointer-events: none;
+		z-index: 20;
+	}
+
 	@keyframes banner-in {
 		from {
 			opacity: 0;
@@ -61,10 +80,13 @@
 			animation-name: fade-in-right;
 		}
 
-		/* While the frame slides, content fades as one unit instead of staggering inside an empty card */
-		[data-enter="fade"] :is(#content-wrapper, #toc),
+		/* While the frame slides, content crossfades as one unit with a subtle focus shift */
+		[data-enter="fade"] #content-wrapper {
+			animation: 280ms var(--ease-frame) backwards fade-in-blur;
+		}
+		[data-enter="fade"] #toc,
 		#main-after[data-enter="fade"] {
-			animation: 180ms var(--ease-standard) backwards fade-in;
+			animation: 240ms var(--ease-frame) backwards fade-in;
 		}
 		[data-enter="fade"] #content-wrapper .onload-animation,
 		#main-after[data-enter="fade"] .onload-animation,
@@ -72,10 +94,10 @@
 			animation: none;
 		}
 
-		/* Slow non-directional loads dim gently without exposing a blank page background */
+		/* Immediate tactile dim on non-directional clicks without exposing a blank page background */
 		html[data-leaving="pending"] :is(#content-wrapper, .collapsible-toc-wrapper, #main-after, #toc) {
-			opacity: 0.6;
-			transition: opacity var(--duration-fast) var(--ease-standard);
+			opacity: 0.82;
+			transition: opacity 120ms var(--ease-frame);
 		}
 
 		/* Directional pagination fades and slides out before the swap */
@@ -97,8 +119,8 @@
 		/* Banner image and text follow the home/inner offset while navigating */
 		html[data-frame-move] :is(#banner, .banner-text-overlay) {
 			transition:
-				translate var(--duration-frame) var(--ease-standard),
-				opacity var(--duration-frame) var(--ease-standard),
+				translate var(--duration-frame) var(--ease-frame),
+				opacity var(--duration-frame) var(--ease-frame),
 				visibility var(--duration-frame);
 		}
 	}
