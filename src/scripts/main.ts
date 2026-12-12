@@ -8,7 +8,6 @@ import {
 import { initDropdowns } from "./dropdown";
 import { initLinkWarmup } from "./link-warmup";
 import { initPageScrollbar } from "./page-scrollbar";
-import { initPagefind } from "./pagefind";
 import { initPanels } from "./panels";
 import { initRouter } from "./router";
 import { initScrollState } from "./scroll-state";
@@ -17,7 +16,6 @@ import { initUptime } from "./uptime";
 import { initWidgetCollapse } from "./widget-collapse";
 
 initRouter();
-initPagefind();
 initScrollState();
 initCollapsibleTocButton();
 initPageScrollbar();
@@ -30,9 +28,66 @@ initCodeCopy();
 initUptime();
 initLinkWarmup();
 
+const LIGHTBOX_IMG = ".custom-md img, #post-cover img";
 const seen = new WeakSet<Element>();
 let page: AbortController | undefined;
-let destroyLightbox: (() => void) | undefined;
+let lightboxPromise: Promise<typeof import("./lightbox")> | undefined;
+let lightboxMod: typeof import("./lightbox") | undefined;
+
+function loadLightbox() {
+	if (!lightboxPromise) {
+		lightboxPromise = import("./lightbox")
+			.then((m) => {
+				lightboxMod = m;
+				return m;
+			})
+			.catch((error) => {
+				lightboxPromise = undefined;
+				throw error;
+			});
+	}
+	return lightboxPromise;
+}
+
+function isZoomableImage(
+	target: EventTarget | null,
+): target is HTMLImageElement {
+	return (
+		target instanceof HTMLImageElement &&
+		target.matches(LIGHTBOX_IMG) &&
+		!target.closest("a[href]")
+	);
+}
+
+// Warm PhotoSwipe on desktop pointer hover/press; touch loads on unambiguous click
+const warmLightbox = (e: PointerEvent) => {
+	if (lightboxPromise || e.pointerType === "touch") return;
+	if (isZoomableImage(e.target)) loadLightbox().catch(() => {});
+};
+document.addEventListener("pointerover", warmLightbox, { passive: true });
+document.addEventListener("pointerdown", warmLightbox, { passive: true });
+document.addEventListener("click", (e) => {
+	if (
+		e.defaultPrevented ||
+		e.button !== 0 ||
+		e.metaKey ||
+		e.ctrlKey ||
+		e.shiftKey ||
+		e.altKey
+	)
+		return;
+	if (!isZoomableImage(e.target)) return;
+	const img = e.target;
+	e.preventDefault();
+	const point = e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : null;
+	const signal = page?.signal;
+	loadLightbox()
+		.then((m) => {
+			if (signal?.aborted || !img.isConnected) return;
+			m.openLightbox(img, point);
+		})
+		.catch(() => {});
+});
 
 function initPage() {
 	const main = document.getElementById("main");
@@ -40,19 +95,11 @@ function initPage() {
 	seen.add(main);
 	page = new AbortController();
 	initCollapsibleToc(page.signal);
-	// PhotoSwipe only on pages with post images
-	if (document.querySelector(".custom-md img, #post-cover img")) {
-		const { signal } = page;
-		import("./lightbox").then((m) => {
-			if (!signal.aborted) destroyLightbox = m.initLightbox();
-		});
-	}
 }
 
 function cleanupPage() {
 	page?.abort();
-	destroyLightbox?.();
-	destroyLightbox = undefined;
+	lightboxMod?.closeLightbox();
 }
 
 initPage();
