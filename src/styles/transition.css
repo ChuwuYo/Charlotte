@@ -26,12 +26,6 @@
 		}
 	}
 
-	@keyframes fade-in-soft {
-		from {
-			opacity: 0.35;
-		}
-	}
-
 	@keyframes banner-in {
 		from {
 			opacity: 0;
@@ -67,25 +61,20 @@
 			animation-name: fade-in-right;
 		}
 
-		/* While the frame slides smoothly over 700ms, content materializes softly from translucent to solid without exposing a blank page */
+		/* While the frame slides smoothly over 700ms, new content swaps in solid with no translucent fade or card stagger */
 		[data-enter="fade"] :is(#content-wrapper, #toc),
-		#main-after[data-enter="fade"] {
-			animation: 420ms var(--ease-standard) backwards fade-in-soft;
-		}
+		#main-after[data-enter="fade"],
 		[data-enter="fade"] #content-wrapper .onload-animation,
 		#main-after[data-enter="fade"] .onload-animation,
 		[data-enter=""] #post-container > .onload-animation {
 			animation: none;
 		}
 
-		/* Slow non-directional loads soften opacity without nudging downward against the upcoming upward scroll */
-		html[data-leaving] :is(#content-wrapper, .collapsible-toc-wrapper, #main-after, #toc) {
-			opacity: 0.35;
-			transition: opacity var(--duration-fast) var(--ease-standard);
-		}
+		/* Directional pagination keeps horizontal exit fade; non-directional loads stay crisp */
 		html[data-leaving="forwards"] :is(#content-wrapper, .collapsible-toc-wrapper, #main-after, #toc),
 		html[data-leaving="backwards"] :is(#content-wrapper, .collapsible-toc-wrapper, #main-after, #toc) {
 			opacity: 0;
+			transition: opacity var(--duration-fast) var(--ease-standard);
 		}
 		html[data-leaving="forwards"] :is(#content-wrapper, #main-after) {
 			translate: calc(var(--spacing) * -8) 0;
@@ -100,7 +89,7 @@
 		html[data-frame-move] :is(#banner-wrapper, #banner, #main-grid, #sidebar-sticky) {
 			will-change: translate;
 		}
-		html[data-frame-move] :is(#content-wrapper, .banner-text-overlay) {
+		html[data-frame-move] .banner-text-overlay {
 			will-change: opacity;
 		}
 
@@ -132,4 +121,33 @@
 	#post-container > :nth-child(4) { animation-delay: calc(var(--content-delay) + 175ms); }
 	#post-container > :nth-child(5) { animation-delay: calc(var(--content-delay) + 250ms); }
 	#post-container > :nth-child(6) { animation-delay: calc(var(--content-delay) + 325ms); }
+
+	/* Top hairline progress bar shown only when a navigation takes longer than 120ms */
+	#nav-progress {
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 2px;
+		z-index: 100;
+		pointer-events: none;
+		background: var(--primary);
+		transform-origin: left center;
+		transform: scaleX(0);
+		opacity: 0;
+	}
+	#nav-progress[data-state="loading"] {
+		opacity: 1;
+		transform: scaleX(0.78);
+		transition:
+			transform 1.8s cubic-bezier(0.1, 0.7, 0.2, 1),
+			opacity 120ms ease-out;
+	}
+	#nav-progress[data-state="done"] {
+		opacity: 0;
+		transform: scaleX(1);
+		transition:
+			transform 180ms ease-out,
+			opacity 220ms ease-out 120ms;
+	}
 }

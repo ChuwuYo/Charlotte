@@ -63,6 +63,46 @@ let frameAnims: Animation[] = [];
 // Held from the old page capture until the swap and the frame move finish
 let releaseNavbar = () => {};
 
+let progressTimer = 0;
+let progressFrame = 0;
+
+function getProgressBar(): HTMLElement {
+	let bar = document.getElementById("nav-progress");
+	if (!bar) {
+		bar = document.createElement("div");
+		bar.id = "nav-progress";
+		bar.setAttribute("aria-hidden", "true");
+		document.body.append(bar);
+	}
+	return bar;
+}
+
+function startProgress(signal: AbortSignal, isPrevented: () => boolean) {
+	clearTimeout(progressTimer);
+	cancelAnimationFrame(progressFrame);
+	progressTimer = window.setTimeout(() => {
+		progressTimer = 0;
+		if (signal.aborted || isPrevented()) return;
+		const bar = getProgressBar();
+		bar.dataset.state = "";
+		progressFrame = requestAnimationFrame(() => {
+			progressFrame = 0;
+			if (signal.aborted || isPrevented()) return;
+			bar.dataset.state = "loading";
+		});
+	}, 120);
+}
+
+function finishProgress(aborted = false) {
+	clearTimeout(progressTimer);
+	progressTimer = 0;
+	cancelAnimationFrame(progressFrame);
+	progressFrame = 0;
+	const bar = document.getElementById("nav-progress");
+	if (bar?.dataset.state !== "loading") return;
+	bar.dataset.state = aborted ? "" : "done";
+}
+
 function cancelFrameMove() {
 	clearTimeout(frameTimer);
 	frameTimer = 0;
@@ -310,24 +350,11 @@ export function initRouter(): void {
 		const state = traverse ? history.state : undefined;
 		target = { scrollX: state?.scrollX ?? 0, scrollY: state?.scrollY ?? 0 };
 		const motion = !reducedMotion();
-		let leaveTimer = 0;
-		const clearLeaveTimer = () => {
-			if (!leaveTimer) return;
-			clearTimeout(leaveTimer);
-			leaveTimer = 0;
-		};
-		if (motion) {
-			if (enter) {
-				root.dataset.leaving = enter;
-			} else {
-				// Delay dimming on non-directional navigations so prefetched clicks
-				// don't trigger a throwaway opacity layer and flicker before swap
-				leaveTimer = window.setTimeout(() => {
-					leaveTimer = 0;
-					if (e.signal.aborted || e.defaultPrevented) return;
-					root.dataset.leaving = "";
-				}, 100);
-			}
+		if (motion && enter) {
+			root.dataset.leaving = enter;
+		} else if (!enter) {
+			// Keep the current page crisp; show a top hairline bar only if loading > 120ms
+			startProgress(e.signal, () => e.defaultPrevented);
 		}
 		// This navigation's navbar hold. An aborted navigation never swaps, so
 		// nothing else clears its leave state or releases its hold
@@ -335,7 +362,7 @@ export function initRouter(): void {
 		e.signal.addEventListener(
 			"abort",
 			() => {
-				clearLeaveTimer();
+				finishProgress(true);
 				delete root.dataset.leaving;
 				release?.();
 			},
@@ -358,12 +385,13 @@ export function initRouter(): void {
 				css,
 				leave,
 			]);
-			clearLeaveTimer();
 			// Aborted or fell back while loading: no swap follows, so clean up
 			if (e.signal.aborted || e.defaultPrevented) {
+				finishProgress(true);
 				delete root.dataset.leaving;
 				return;
 			}
+			finishProgress(false);
 			// The view transition captures the old page right after loading
 			releaseNavbar();
 			releaseNavbar = release = holdNavbar();
