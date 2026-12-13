@@ -75,6 +75,7 @@ export function initPanels(): void {
 	}
 
 	document.addEventListener("click", (e) => {
+		if (document.documentElement.hasAttribute("data-theme-fade")) return;
 		const target = e.target;
 		if (!(target instanceof Node)) return;
 		for (const panel of PANELS) {
