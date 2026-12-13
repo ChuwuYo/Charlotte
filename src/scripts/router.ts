@@ -260,7 +260,13 @@ const linked = (sel: string) => !!document.querySelector(sel);
 // Fetches CSS into the cache; resolves when loaded or failed
 function preloadStyle(href: string) {
 	if (!sameOrigin(href)) return;
-	if (linked(`link[rel=stylesheet][href="${CSS.escape(href)}"]`)) return;
+	const escaped = CSS.escape(href);
+	if (
+		linked(
+			`link[rel=stylesheet][href="${escaped}"], link[rel=preload][as=style][href="${escaped}"]`,
+		)
+	)
+		return;
 	return new Promise((resolve) => {
 		const link = document.createElement("link");
 		link.rel = "preload";
