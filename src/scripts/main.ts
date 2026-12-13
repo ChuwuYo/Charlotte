@@ -1,5 +1,6 @@
 // Frame behaviors run once; page behaviors run for each page, including client-side navigations
 import { initBackToTop } from "./back-to-top";
+import { initBannerTypewriter } from "./banner-typewriter";
 import { initCodeCopy } from "./code-copy";
 import {
 	initCollapsibleToc,
@@ -27,6 +28,7 @@ initWidgetCollapse();
 initCodeCopy();
 initUptime();
 initLinkWarmup();
+initBannerTypewriter();
 
 const LIGHTBOX_IMG = ".custom-md img, #post-cover img";
 const seen = new WeakSet<Element>();

@@ -5,8 +5,7 @@ import Typewriter from "./Typewriter.astro";
 const { title, subtitle, color, quoteFloat } = siteConfig.banner.text || {};
 // 过滤掉空的 text，允许在数据文件中保留空占位符
 const validSubtitles = subtitle?.filter((s) => s.text?.trim()) || [];
-const subtitleTexts = validSubtitles.map((s) => s.text);
-const subtitleData = validSubtitles;
+const subtitlesJson = JSON.stringify(validSubtitles).replace(/</g, "\\u003c");
 
 function getColorOrDefault(
 	colorValue: { light: string; dark: string } | "default" | undefined,
@@ -26,17 +25,34 @@ const authorColor = getColorOrDefault(color?.author);
         {title && (
             <h1 class="banner-title text-3xl sm:text-4xl md:text-5xl font-bold mb-8 tracking-wider break-words" style={titleColor ? `color: light-dark(${titleColor.light}, ${titleColor.dark})` : undefined}>{title}</h1>
         )}
-        
+
         {validSubtitles.length > 0 && (
             <div class="relative inline-block max-w-full">
-                    <!-- 装饰引号 -->
-                    <span class="quote-left absolute -top-2 -left-6 sm:-left-8 md:-left-10 text-xl sm:text-2xl md:text-3xl transition-opacity duration-300" class:list={[quoteFloat && 'quote-float']} style={subtitleColor ? `color: light-dark(${subtitleColor.light}, ${subtitleColor.dark})` : undefined}>『</span>
-                    <span class="quote-right absolute -bottom-4 -right-6 sm:-right-8 md:-right-10 text-xl sm:text-2xl md:text-3xl transition-opacity duration-300" class:list={[quoteFloat && 'quote-float-delayed']} style={subtitleColor ? `color: light-dark(${subtitleColor.light}, ${subtitleColor.dark})` : undefined}>』</span>
-                    
-                    <!-- 打字机文本 -->
-                    <div class="text-lg sm:text-xl md:text-2xl font-medium min-h-8 px-2" style={subtitleColor ? `color: light-dark(${subtitleColor.light}, ${subtitleColor.dark})` : undefined}>
-                    <Typewriter 
-                        words={subtitleTexts}
+                <!-- Tight geometric corner brackets (『 / 』) without CJK glyph transparent bearings -->
+                <span
+                    aria-hidden="true"
+                    class="quote-bracket quote-left absolute -top-1.5 -left-5 sm:-left-6 md:-left-8 w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 transition-opacity duration-300"
+                    class:list={[quoteFloat && "quote-float"]}
+                    style={`color: light-dark(${subtitleColor.light}, ${subtitleColor.dark})`}
+                >
+                    <svg viewBox="0 0 20 20" class="w-full h-full block" fill="none">
+                        <path d="M1 1H19V6.5H6.5V19H1Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="miter" />
+                    </svg>
+                </span>
+                <span
+                    aria-hidden="true"
+                    class="quote-bracket quote-right absolute -bottom-1.5 -right-5 sm:-right-6 md:-right-8 w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 transition-opacity duration-300"
+                    class:list={[quoteFloat && "quote-float-delayed"]}
+                    style={`color: light-dark(${subtitleColor.light}, ${subtitleColor.dark})`}
+                >
+                    <svg viewBox="0 0 20 20" class="w-full h-full block rotate-180" fill="none">
+                        <path d="M1 1H19V6.5H6.5V19H1Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="miter" />
+                    </svg>
+                </span>
+
+                <!-- 打字机文本 -->
+                <div class="flex items-center justify-center text-lg sm:text-xl md:text-2xl font-medium min-h-8 px-2" style={`color: light-dark(${subtitleColor.light}, ${subtitleColor.dark})`}>
+                    <Typewriter
                         typeSpeed={100}
                         deleteSpeed={50}
                         delay={3000}
@@ -44,110 +60,27 @@ const authorColor = getColorOrDefault(color?.author);
                         class="drop-shadow-md break-words"
                     />
                 </div>
-                
+
                 <!-- 作者显示区域（动态显示） -->
                 <div class="absolute -bottom-8 sm:-bottom-10 left-0 right-0 flex justify-center">
-                    <div 
+                    <div
                         class="typewriter-author text-sm md:text-base font-light tracking-wide max-w-[90vw] px-2 whitespace-nowrap"
-                        style={authorColor ? `color: light-dark(${authorColor.light}, ${authorColor.dark})` : undefined}
-                        data-authors={JSON.stringify(subtitleData)}
+                        style={`color: light-dark(${authorColor.light}, ${authorColor.dark})`}
                     ></div>
                 </div>
+
+                <script type="application/json" class="banner-subtitles-data" set:html={subtitlesJson} />
             </div>
         )}
     </div>
 )}
 
-<script>
-// Banner 文本可见性控制和作者显示逻辑
-class BannerTextController {
-    // 时间配置常量
-    private static readonly AUTHOR_DISPLAY_TIME = 4000; // 作者显示时间
-    private static readonly AUTHOR_CLEAR_DELAY = 1200;  // 作者元素内容清空延迟（略长于 1000ms transition）
-
-    private authorElement: HTMLElement | null;
-    private authors: Array<{ text: string; author?: string }> = [];
-    private hideAuthorTimeout: number | null = null;
-
-    constructor() {
-        this.authorElement = document.querySelector('.typewriter-author');
-
-        if (this.authorElement?.dataset.authors) {
-            try {
-                this.authors = JSON.parse(this.authorElement.dataset.authors);
-            } catch (error) {
-                console.error('Failed to parse author data:', error);
-            }
-        }
-        
-        this.setupTypewriterListeners();
-    }
-
-    // Typewriter initializes in its own script; query on the next frame
-    private setupTypewriterListeners() {
-        requestAnimationFrame(() => {
-            const typewriter = document.querySelector('.typewriter-text');
-            typewriter?.addEventListener('typewriter:complete', ((event: CustomEvent) => {
-                this.showAuthor(event.detail.index);
-            }) as EventListener);
-            typewriter?.addEventListener('typewriter:deleted', () => this.hideAuthor());
-        });
-    }
-
-    // 显示指定索引的作者
-    private showAuthor(index: number) {
-        // 检查作者字段是否存在且不为空（包括只有空格的情况）
-        const author = this.authors[index]?.author?.trim();
-        if (!this.authorElement || !author) return;
-
-        this.authorElement.textContent = `—— 「 ${author} 」`;
-        
-        // 显示作者
-        // 第一个 RAF: 让浏览器注意到 DOM 变化（文本内容更新）
-        requestAnimationFrame(() => {
-            // 第二个 RAF: 在下一帧添加 class，触发 transition
-            requestAnimationFrame(() => {
-                this.authorElement?.classList.add('show-author');
-            });
-        });
-
-        if (this.hideAuthorTimeout) {
-            clearTimeout(this.hideAuthorTimeout);
-        }
-
-        // 使用同步的显示时间
-        this.hideAuthorTimeout = window.setTimeout(() => {
-            this.hideAuthor();
-        }, BannerTextController.AUTHOR_DISPLAY_TIME);
-    }
-
-    private hideAuthor() {
-        if (!this.authorElement) return;
-        
-        this.authorElement.classList.remove('show-author');
-        
-        // 清空延迟（略长于 CSS transition 时间）
-        setTimeout(() => {
-            if (this.authorElement && !this.authorElement.classList.contains('show-author')) {
-                this.authorElement.textContent = '';
-            }
-        }, BannerTextController.AUTHOR_CLEAR_DELAY);
-    }
-
-}
-
-if (document.querySelector(".banner-text-container")) new BannerTextController();
-</script>
-
 <style>
-
-    /* 引号显示效果 */
-    .quote-left,
-    .quote-right {
+    .quote-bracket {
         opacity: 0.8;
     }
 
-    /* 引号浮动动画 */
+    /* Symmetric ±1 spacing oscillation around optical rest position */
     @media (prefers-reduced-motion: no-preference) {
         .quote-float {
             animation: float 4s ease-in-out infinite;
@@ -159,8 +92,8 @@ if (document.querySelector(".banner-text-container")) new BannerTextController()
     }
 
     @keyframes float {
-        0%, 100% { transform: translateY(0); }
-        50% { transform: translateY(calc(var(--spacing) * -2)); }
+        0%, 100% { translate: 0 calc(var(--spacing) * 1); }
+        50% { translate: 0 calc(var(--spacing) * -1); }
     }
 
     /* 主标题增强可读性 */
@@ -176,8 +109,7 @@ if (document.querySelector(".banner-text-container")) new BannerTextController()
 
     /* 作者显示/隐藏动画 */
     .typewriter-author {
-        transition: 
-            opacity 1200ms ease;
+        transition: opacity 1200ms ease;
         opacity: 0;
     }
 

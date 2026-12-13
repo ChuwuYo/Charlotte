@@ -1,6 +1,5 @@
 ---
 interface Props {
-	words: string[];
 	typeSpeed?: number;
 	deleteSpeed?: number;
 	delay?: number;
@@ -11,7 +10,6 @@ interface Props {
 }
 
 const {
-	words = ["Hello World", "Welcome to Astro"],
 	typeSpeed = 100,
 	deleteSpeed = 50,
 	delay = 2000,
@@ -23,14 +21,13 @@ const {
 ---
 
 <span class:list={["typewriter-wrapper", className]}>
-	<span 
-		class="typewriter-text" 
-		data-words={JSON.stringify(words)} 
+	<span
+		class="typewriter-text"
 		data-type-speed={typeSpeed}
 		data-delete-speed={deleteSpeed}
 		data-delay={delay}
 		data-start-delay={startDelay}
-	></span>{showCursor && <span class="typewriter-cursor">{cursor}</span>}
+	></span>{showCursor && <span class="typewriter-cursor" aria-hidden="true">{cursor}</span>}
 </span>
 
 <style>
@@ -62,219 +59,3 @@ const {
 		50.01%, 100% { opacity: 0; }
 	}
 </style>
-
-<script>
-	// Split by grapheme so flags and ZWJ emoji appear whole; code points without Intl.Segmenter
-	const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter() : undefined;
-	const graphemes = (text: string): string[] =>
-		segmenter ? Array.from(segmenter.segment(text), (s) => s.segment) : Array.from(text);
-
-	class TypewriterEffect {
-		// 时间配置常量（毫秒）
-		private static readonly COMPLETE_EXTRA_DELAY = 2000; // 打字完成后额外停留时间
-		private static readonly DELETE_PAUSE_DELAY = 2000;   // 删除完成后光标闪烁时间
-
-		private element: HTMLElement;
-		private words: string[];
-		private shuffledIndices: number[] = []; // 洗牌后的索引数组
-		private typeSpeed: number;
-		private deleteSpeed: number;
-		private delay: number;
-		private startDelay: number;
-		private currentText: string = '';
-		private wordIndex: number = 0; // 当前在洗牌数组中的位置
-		private isDeleting: boolean = false;
-		private waiting = false;
-		private offscreen = false;
-
-		constructor(element: HTMLElement) {
-			this.element = element;
-
-			// 从 DOM 属性读取配置
-			try {
-				this.words = JSON.parse(element.dataset.words || '[]');
-				this.typeSpeed = parseInt(element.dataset.typeSpeed || '100');
-				this.deleteSpeed = parseInt(element.dataset.deleteSpeed || '50');
-				this.delay = parseInt(element.dataset.delay || '2000');
-				this.startDelay = parseInt(element.dataset.startDelay || '0');
-			} catch (error) {
-				console.error('Typewriter: Failed to parse configuration', error);
-				this.words = ['Error'];
-				this.typeSpeed = 100;
-				this.deleteSpeed = 50;
-				this.delay = 2000;
-				this.startDelay = 0;
-			}
-
-			if (this.words.length > 0) {
-				// 初始化时洗牌一次
-				this.shuffleWords();
-				document.addEventListener('astro:after-swap', () => this.resume());
-				document.addEventListener('visibilitychange', () => this.resume());
-				// Scrolled out of view pauses like a background tab
-				const overlay = element.closest('.banner-text-overlay');
-				new IntersectionObserver(([entry]) => {
-					this.offscreen = !entry.isIntersecting;
-					overlay?.toggleAttribute('data-offscreen', this.offscreen);
-					this.resume();
-				}).observe(element.parentElement ?? element);
-				
-				// 如果有启动延迟，先等待
-				if (this.startDelay > 0) {
-					window.setTimeout(() => this.tick(), this.startDelay);
-				} else {
-					this.tick();
-				}
-			}
-		}
-
-		// Fisher-Yates 洗牌算法
-		private shuffleWords() {
-			// 记住上一轮的最后一个词的实际索引
-			const lastWordActualIndex = this.shuffledIndices.length > 0 
-				? this.shuffledIndices[this.shuffledIndices.length - 1] 
-				: -1;
-
-			// 执行标准的 Fisher-Yates 洗牌
-			this.shuffledIndices = Array.from({ length: this.words.length }, (_, i) => i);
-			for (let i = this.shuffledIndices.length - 1; i > 0; i--) {
-				const j = Math.floor(Math.random() * (i + 1));
-				[this.shuffledIndices[i], this.shuffledIndices[j]] = 
-					[this.shuffledIndices[j], this.shuffledIndices[i]];
-			}
-
-			// 如果新一轮的第一个词与上一轮的最后一个词相同，交换前两个
-			// 避免用户看到删除后立即重新打出相同的词
-			if (this.words.length > 1 && this.shuffledIndices[0] === lastWordActualIndex) {
-				[this.shuffledIndices[0], this.shuffledIndices[1]] = 
-					[this.shuffledIndices[1], this.shuffledIndices[0]];
-			}
-		}
-
-		// 检测字符是否为中文、日文或韩文
-		private isCJKCharacter(char: string): boolean {
-			const code = char.codePointAt(0) ?? 0;
-			return (
-				(code >= 0x4E00 && code <= 0x9FFF) ||
-				(code >= 0x3400 && code <= 0x4DBF) ||
-				(code >= 0x20000 && code <= 0x2A6DF) ||
-				(code >= 0x2A700 && code <= 0x2B73F) ||
-				(code >= 0x2B740 && code <= 0x2B81F) ||
-				(code >= 0x2B820 && code <= 0x2CEAF) ||
-				(code >= 0x3040 && code <= 0x309F) ||
-				(code >= 0x30A0 && code <= 0x30FF) ||
-				(code >= 0xAC00 && code <= 0xD7AF)
-			);
-		}
-
-		// 获取当前字符的打字速度（中文字符使用更长的间隔）
-		private getTypeSpeed(char: string): number {
-			return this.isCJKCharacter(char) ? this.typeSpeed * 2 : this.typeSpeed;
-		}
-
-		// 获取当前字符的删除速度
-		private getDeleteSpeed(char: string): number {
-			return this.isCJKCharacter(char) ? this.deleteSpeed * 2 : this.deleteSpeed;
-		}
-
-		// 触发自定义事件
-		private dispatchEvent(eventName: string, detail: any = {}) {
-			const event = new CustomEvent(eventName, { 
-				detail,
-				bubbles: true,
-				composed: true
-			});
-			this.element.dispatchEvent(event);
-		}
-
-		// Banner text is hidden off the home page; background tabs and an
-		// off-screen banner are skipped too
-		private hidden(): boolean {
-			const root = document.documentElement;
-			return document.hidden || this.offscreen || (root.classList.contains('enable-banner') && !root.classList.contains('is-home'));
-		}
-
-		// Continue a loop stopped while hidden
-		private resume() {
-			if (!this.waiting || this.hidden()) return;
-			this.waiting = false;
-			this.tick();
-		}
-
-		private tick() {
-			if (!this.element.isConnected) return;
-			if (this.hidden()) {
-				this.waiting = true;
-				return;
-			}
-			// 获取当前在洗牌数组中的位置
-			const currentPosition = this.wordIndex % this.shuffledIndices.length;
-			// 通过洗牌索引获取实际的文本索引
-			const actualIndex = this.shuffledIndices[currentPosition];
-			const fullText = this.words[actualIndex];
-			const chars = graphemes(fullText);
-			const typed = graphemes(this.currentText).length;
-
-			// 状态 1: 打字中
-			if (!this.isDeleting && typed < chars.length) {
-				this.currentText = chars.slice(0, typed + 1).join('');
-				this.element.textContent = this.currentText;
-				
-				// 获取刚打出的字符的速度
-				const lastChar = chars[typed];
-				const speed = this.getTypeSpeed(lastChar);
-				
-				// 使用 RAF 确保 DOM 更新完成后再继续，避免换行时的视觉加速
-				requestAnimationFrame(() => {
-					window.setTimeout(() => this.tick(), speed);
-				});
-			} 
-			// 状态 2: 打字完成 - 停留并触发事件
-			else if (!this.isDeleting && this.currentText === fullText) {
-				// 触发打字完成事件，传递实际的文本索引
-				this.dispatchEvent('typewriter:complete', { 
-					text: fullText, 
-					index: actualIndex 
-				});
-				
-				this.isDeleting = true;
-				window.setTimeout(() => this.tick(), this.delay + TypewriterEffect.COMPLETE_EXTRA_DELAY);
-			} 
-			// 状态 3: 删除中
-			else if (this.isDeleting && typed > 0) {
-				const charToDelete = chars[typed - 1];
-				this.currentText = chars.slice(0, typed - 1).join('');
-				this.element.textContent = this.currentText;
-				
-				const speed = this.getDeleteSpeed(charToDelete);
-				window.setTimeout(() => this.tick(), speed);
-			} 
-			// 状态 4: 删除完成 - 切换到下一个单词并触发事件
-			else if (this.isDeleting && this.currentText === '') {
-				this.isDeleting = false;
-				this.wordIndex++;
-				
-				// 检查是否完成一轮（到达洗牌数组的末尾）
-				if (this.wordIndex % this.shuffledIndices.length === 0) {
-					// 重新洗牌，开始新一轮
-					this.shuffleWords();
-				}
-				
-				// 获取下一个位置的实际索引
-				const nextPosition = this.wordIndex % this.shuffledIndices.length;
-				const nextActualIndex = this.shuffledIndices[nextPosition];
-				
-				// 触发删除完成事件
-				this.dispatchEvent('typewriter:deleted', { 
-					nextIndex: nextActualIndex 
-				});
-				
-				window.setTimeout(() => this.tick(), TypewriterEffect.DELETE_PAUSE_DELAY);
-			}
-		}
-
-	}
-
-	for (const el of document.querySelectorAll<HTMLElement>(".typewriter-text"))
-		new TypewriterEffect(el);
-</script>
