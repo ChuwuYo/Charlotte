@@ -57,4 +57,30 @@ const fixedSettings = siteConfig.themeColor.fixed;
 	// No entrance replay when restoring from history
 	const navEntry = performance.getEntriesByType("navigation")[0];
 	if (navEntry && navEntry.type === "back_forward") root.dataset.noEnter = "";
+
+	// Reveal ImageWrapper images as soon as they decode (avoids waiting on main.ts for LCP)
+	function onImageSettle(e) {
+		const img = e.target;
+		if (!(img instanceof HTMLImageElement) || !img.classList.contains("image-content")) return;
+		const parent = img.parentElement;
+		const bar = parent?.querySelector(".loading-bar");
+		if (bar instanceof HTMLElement) {
+			bar.style.opacity = "0";
+			const inner = bar.firstElementChild;
+			if (inner instanceof HTMLElement) {
+				setTimeout(() => {
+					if (inner.isConnected) inner.style.animation = "none";
+				}, 500);
+			}
+		}
+		const err = parent?.querySelector(".error-icon");
+		if (e.type === "load") {
+			img.style.opacity = "1";
+			if (err instanceof HTMLElement) err.style.opacity = "0";
+		} else if (err instanceof HTMLElement) {
+			err.style.opacity = "1";
+		}
+	}
+	document.addEventListener("load", onImageSettle, true);
+	document.addEventListener("error", onImageSettle, true);
 </script>
