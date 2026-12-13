@@ -141,6 +141,7 @@ async function search(raw: string, desktop: boolean) {
 		searched = false;
 		return;
 	}
+	remaining = [];
 	searched = false;
 	try {
 		if (import.meta.env.DEV) {
