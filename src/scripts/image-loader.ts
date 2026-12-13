@@ -38,10 +38,7 @@ function failImage(img: HTMLImageElement, instant = false): void {
 	if (err) err.style.opacity = "1";
 }
 
-export function syncImages(
-	root: ParentNode = document,
-	instant = false,
-): void {
+export function syncImages(root: ParentNode = document, instant = false): void {
 	for (const img of root.querySelectorAll<HTMLImageElement>(
 		"img.image-content",
 	)) {
