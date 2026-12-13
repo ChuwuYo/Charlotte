@@ -1,6 +1,5 @@
 ---
 import "../styles/global.css";
-
 import { Font } from "astro:assets";
 import BackToTop from "@components/control/BackToTop.astro";
 import Footer from "@components/Footer.astro";
@@ -13,6 +12,7 @@ import SideBar from "@components/widget/SideBar.astro";
 import TOC from "@components/widget/TOC.astro";
 import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
+import katexCssUrl from "katex/dist/katex.css?url";
 import { expressiveCodeConfig, profileConfig, siteConfig } from "@/config";
 import {
 	BANNER_HEIGHT,
@@ -31,9 +31,16 @@ interface Props {
 	lang?: string;
 	setOGTypeArticle?: boolean;
 	headings?: MarkdownHeading[];
+	hasMath?: boolean;
 }
 
-const { title, description, setOGTypeArticle, headings = [] } = Astro.props;
+const {
+	title,
+	description,
+	setOGTypeArticle,
+	headings = [],
+	hasMath = false,
+} = Astro.props;
 const lang = Astro.props.lang || siteConfig.lang;
 
 const isHomePage = pathsEqual(Astro.url.pathname, url("/"));
@@ -132,6 +139,7 @@ const warmupConfig = {
 		<link rel="alternate" type="application/rss+xml" title={profileConfig.name} href={`${Astro.site}rss.xml`} />
 		<link rel="alternate" type="application/atom+xml" title={profileConfig.name} href={`${Astro.site}atom.xml`} />
 
+		{hasMath && <link rel="stylesheet" href={katexCssUrl} />}
 		<HeadScript />
 		<slot name="head" />
 	</head>

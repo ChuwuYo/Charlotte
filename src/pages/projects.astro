@@ -11,10 +11,10 @@ if (!projectsPost) {
 	throw new Error("Projects page content not found");
 }
 
-const { Content } = await render(projectsPost);
+const { Content, remarkPluginFrontmatter } = await render(projectsPost);
 ---
 
-<BaseLayout title={i18n(I18nKey.projects)} description={i18n(I18nKey.projectsDescription)}>
+<BaseLayout title={i18n(I18nKey.projects)} description={i18n(I18nKey.projectsDescription)} hasMath={Boolean(remarkPluginFrontmatter.hasMath)}>
     <div class="flex w-full rounded-[var(--radius-large)] overflow-hidden relative min-h-32">
         <div class="card-base z-10 px-9 py-6 relative w-full ">
             <Markdown class="mt-2">

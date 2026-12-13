@@ -257,19 +257,31 @@ function swapRegions(doc: Document, enter: string) {
 
 const linked = (sel: string) => !!document.querySelector(sel);
 
+const pendingStyles = new Map<string, Promise<void>>();
+
 // Fetches CSS into the cache; resolves when loaded or failed
 function preloadStyle(href: string) {
 	if (!sameOrigin(href)) return;
-	if (linked(`link[rel=stylesheet][href="${CSS.escape(href)}"]`)) return;
-	return new Promise((resolve) => {
+	const escaped = CSS.escape(href);
+	if (linked(`link[rel=stylesheet][href="${escaped}"]`)) return;
+	const inflight = pendingStyles.get(href);
+	if (inflight) return inflight;
+	if (linked(`link[rel=preload][as=style][href="${escaped}"]`)) return;
+	const promise = new Promise<void>((resolve) => {
 		const link = document.createElement("link");
 		link.rel = "preload";
 		link.as = "style";
 		link.href = href;
-		link.addEventListener("load", resolve);
-		link.addEventListener("error", resolve);
+		const done = () => {
+			pendingStyles.delete(href);
+			resolve();
+		};
+		link.addEventListener("load", done, { once: true });
+		link.addEventListener("error", done, { once: true });
 		document.head.append(link);
 	});
+	pendingStyles.set(href, promise);
+	return promise;
 }
 
 // Fetches and compiles a module without running it

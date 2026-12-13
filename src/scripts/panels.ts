@@ -39,14 +39,6 @@ const PANELS: PanelConfig[] = [
 				: document.querySelector<HTMLElement>("#search-bar input");
 		},
 	},
-	// Opened by hovering the theme button (LightDarkSwitch); a tap on a wide
-	// touch screen opens it too, so it closes like the others
-	{
-		id: "light-dark-panel",
-		toggle: null,
-		keep: ["light-dark-panel", "scheme-switch"],
-		focusReturn: () => document.getElementById("scheme-switch"),
-	},
 ];
 
 // Close a panel and keep its toggle's aria-expanded in sync; an open panel
@@ -64,6 +56,10 @@ function close({ id, toggle, focusReturn }: PanelConfig, restoreFocus = false) {
 
 export function closePanels(restoreFocus = false): void {
 	for (const panel of PANELS) close(panel, restoreFocus);
+	document
+		.getElementById("scheme-switch")
+		?.closest<HTMLElement>(".theme-switch")
+		?.removeAttribute("data-keep-open");
 }
 
 export function initPanels(): void {
@@ -79,6 +75,7 @@ export function initPanels(): void {
 	}
 
 	document.addEventListener("click", (e) => {
+		if (document.documentElement.hasAttribute("data-theme-fade")) return;
 		const target = e.target;
 		if (!(target instanceof Node)) return;
 		for (const panel of PANELS) {
