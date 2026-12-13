@@ -63,4 +63,9 @@ export const ja: Translation = {
 	[Key.notFoundTitle]: "ページが見つかりません",
 	[Key.notFoundDescription]:
 		"リンクが切れているか、ページが移動した可能性があります",
+
+	[Key.cancel]: "キャンセル",
+	[Key.clear]: "クリア",
+	[Key.noResults]: "一致する結果がありません",
+	[Key.showMore]: "もっと見る",
 };
