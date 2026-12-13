@@ -1,5 +1,7 @@
 // Scroll-driven UI states from sentinels, no scroll listeners
 
+import { closePanels } from "./panels";
+
 // A 1px sentinel is passed once it is above the viewport
 const above = (rect: DOMRectReadOnly) => rect.bottom < 0;
 
@@ -34,9 +36,10 @@ export function initScrollState(): void {
 
 	// Navbar fades out before it reaches the main panel
 	if (hasBanner)
-		onPassed(document.getElementById("sentinel-navbar"), (passed) =>
-			navbar?.classList.toggle("navbar-hidden", passed),
-		);
+		onPassed(document.getElementById("sentinel-navbar"), (passed) => {
+			navbar?.classList.toggle("navbar-hidden", passed);
+			if (passed) closePanels();
+		});
 
 	// Batch all geometry reads before any DOM writes to avoid forced reflows
 	document.addEventListener("router:scrolled", () => {

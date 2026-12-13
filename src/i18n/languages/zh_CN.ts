@@ -21,7 +21,7 @@ export const zh_CN: Translation = {
 	[Key.postsCount]: "篇文章",
 
 	[Key.themeColor]: "主题色",
-	[Key.cardBackgroundColor]: "亮色模式卡片背景色",
+	[Key.cardBackgroundColor]: "亮色模式内容背景",
 	[Key.cardBackgroundWhite]: "纯白色",
 	[Key.cardBackgroundThemed]: "主题色",
 

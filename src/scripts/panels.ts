@@ -39,15 +39,16 @@ const PANELS: PanelConfig[] = [
 				: document.querySelector<HTMLElement>("#search-bar input");
 		},
 	},
-	// Opened by hovering the theme button (LightDarkSwitch); a tap on a wide
-	// touch screen opens it too, so it closes like the others
-	{
-		id: "light-dark-panel",
-		toggle: null,
-		keep: ["light-dark-panel", "scheme-switch"],
-		focusReturn: () => document.getElementById("scheme-switch"),
-	},
 ];
+
+function closeThemePopover(): void {
+	const themePanel = document.getElementById("light-dark-panel");
+	if (
+		typeof themePanel?.hidePopover === "function" &&
+		themePanel.matches(":popover-open")
+	)
+		themePanel.hidePopover();
+}
 
 // Close a panel and keep its toggle's aria-expanded in sync; an open panel
 // fires "panel:close" so its contents can reset with it
@@ -64,6 +65,7 @@ function close({ id, toggle, focusReturn }: PanelConfig, restoreFocus = false) {
 
 export function closePanels(restoreFocus = false): void {
 	for (const panel of PANELS) close(panel, restoreFocus);
+	closeThemePopover();
 }
 
 export function initPanels(): void {
@@ -79,7 +81,6 @@ export function initPanels(): void {
 	}
 
 	document.addEventListener("click", (e) => {
-		if (document.documentElement.hasAttribute("data-theme-fade")) return;
 		const target = e.target;
 		if (!(target instanceof Node)) return;
 		for (const panel of PANELS) {
@@ -87,6 +88,12 @@ export function initPanels(): void {
 				continue;
 			close(panel);
 		}
+		// Keyboard activation on other buttons fires click without pointer events
+		if (
+			!document.getElementById("light-dark-panel")?.contains(target) &&
+			!document.getElementById("scheme-switch")?.contains(target)
+		)
+			closeThemePopover();
 	});
 
 	document.addEventListener("keydown", (e) => {

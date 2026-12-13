@@ -149,7 +149,7 @@
 html[data-no-transition] *,
 html[data-no-transition] *::before,
 html[data-no-transition] *::after {
-	transition: none;
+	transition: none !important;
 }
 
 /* Theme crossfade: new snapshot fades in over the old one. Unlayered, so it
