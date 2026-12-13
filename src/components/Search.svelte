@@ -384,6 +384,7 @@ onMount(() => {
     color: inherit;
     border-radius: 0 0 var(--radius-large) var(--radius-large);
     box-shadow: 0 18px 42px rgb(0 0 0 / 0.32);
+    flex-direction: column;
     overflow: hidden;
     opacity: 0;
     transform: translateY(-8px);
@@ -395,7 +396,6 @@ onMount(() => {
   }
   .search-dialog[open] {
     display: flex;
-    flex-direction: column;
     opacity: 1;
     transform: translateY(0);
   }
