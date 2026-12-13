@@ -1,11 +1,14 @@
 // Frame behaviors run once; page behaviors run for each page, including client-side navigations
+import { initArchiveFilter } from "./archive-filter";
 import { initBackToTop } from "./back-to-top";
+import { initBannerTypewriter } from "./banner-typewriter";
 import { initCodeCopy } from "./code-copy";
 import {
 	initCollapsibleToc,
 	initCollapsibleTocButton,
 } from "./collapsible-toc";
 import { initDropdowns } from "./dropdown";
+import { initImageLoader } from "./image-loader";
 import { initLinkWarmup } from "./link-warmup";
 import { initPageScrollbar } from "./page-scrollbar";
 import { initPanels } from "./panels";
@@ -15,6 +18,8 @@ import { initToc } from "./toc";
 import { initUptime } from "./uptime";
 import { initWidgetCollapse } from "./widget-collapse";
 
+// Filter /archive/ before router's astro:after-swap measures frame height
+initArchiveFilter();
 initRouter();
 initScrollState();
 initCollapsibleTocButton();
@@ -27,6 +32,8 @@ initWidgetCollapse();
 initCodeCopy();
 initUptime();
 initLinkWarmup();
+initBannerTypewriter();
+initImageLoader();
 
 const LIGHTBOX_IMG = ".custom-md img, #post-cover img";
 const seen = new WeakSet<Element>();

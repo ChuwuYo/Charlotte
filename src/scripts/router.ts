@@ -9,6 +9,7 @@ import {
 	navbarTop,
 } from "@utils/navbar-utils";
 import { routeAssets, sameOrigin } from "./asset-manifest";
+import { syncImages } from "./image-loader";
 import { closePanels } from "./panels";
 
 // Swapped content regions, including the side TOC scroller and the floating TOC
@@ -234,23 +235,7 @@ function swapRegions(doc: Document, enter: string) {
 	restoreFocus();
 	const main = document.getElementById("main");
 	if (main) {
-		for (const img of main.querySelectorAll<HTMLImageElement>(
-			"img.image-content",
-		)) {
-			if (!img.complete || img.naturalWidth === 0) continue;
-			img.style.transition = "none";
-			img.style.opacity = "1";
-			const bar = img.parentElement?.querySelector<HTMLElement>(".loading-bar");
-			if (bar) {
-				bar.style.transition = "none";
-				bar.style.opacity = "0";
-				const inner = bar.firstElementChild as HTMLElement | null;
-				if (inner) inner.style.animation = "none";
-			}
-			requestAnimationFrame(() => {
-				img.style.transition = "";
-			});
-		}
+		syncImages(main, true);
 		if (islands.length) holdHeight(main, height, islands);
 	}
 }

@@ -1,12 +1,11 @@
 ---
-import ArchivePanel from "@components/ArchivePanel.svelte";
+import ArchivePanel from "@components/ArchivePanel.astro";
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import BaseLayout from "@layouts/BaseLayout.astro";
 import { getSortedPostsList } from "../utils/content-utils";
 
 const sortedPostsList = await getSortedPostsList({ includePinned: false });
-// 只传归档所需字段
 const archivePosts = sortedPostsList.map(({ slug, data }) => ({
 	slug,
 	data: {
@@ -19,6 +18,5 @@ const archivePosts = sortedPostsList.map(({ slug, data }) => ({
 ---
 
 <BaseLayout title={i18n(I18nKey.archive)}>
-    <ArchivePanel sortedPosts={archivePosts} client:only="svelte"></ArchivePanel>
+    <ArchivePanel sortedPosts={archivePosts}></ArchivePanel>
 </BaseLayout>
-
