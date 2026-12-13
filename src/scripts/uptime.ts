@@ -22,8 +22,9 @@ export function initUptime(): void {
 			.join("");
 		for (const el of els) el.textContent = text;
 	};
-	// Ticks on each whole second since start; stops while the footer is far from the viewport
+	// Ticks on each whole second since start; stops offscreen and in background tabs
 	let timer = 0;
+	let visible = false;
 	const tick = () => {
 		render();
 		const elapsed = Date.now() - startTime;
@@ -32,11 +33,16 @@ export function initUptime(): void {
 			1000 - (((elapsed % 1000) + 1000) % 1000) + 5,
 		);
 	};
+	const sync = () => {
+		clearTimeout(timer);
+		if (visible && !document.hidden) tick();
+	};
 	render();
+	document.addEventListener("visibilitychange", sync);
 	new IntersectionObserver(
 		([entry]) => {
-			clearTimeout(timer);
-			if (entry.isIntersecting) tick();
+			visible = entry.isIntersecting;
+			sync();
 		},
 		{ rootMargin: "200px 0px" },
 	).observe(els[0]);
