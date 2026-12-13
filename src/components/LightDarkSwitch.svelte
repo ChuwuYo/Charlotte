@@ -88,30 +88,46 @@ onMount(() => {
 			}
 		}
 	};
+	const onKeyDown = (e: KeyboardEvent) => {
+		if (e.key !== "Escape") return;
+		const activeInWrapper = wrapper.contains(document.activeElement);
+		if (
+			!activeInWrapper &&
+			!wrapper.matches(":hover") &&
+			!wrapper.hasAttribute("data-keep-open")
+		)
+			return;
+		wrapper.dataset.dismissed = "";
+		delete wrapper.dataset.keepOpen;
+		const panel = wrapper.querySelector("#light-dark-panel");
+		if (panel?.contains(document.activeElement)) {
+			wrapper.querySelector<HTMLButtonElement>("#scheme-switch")?.focus();
+		}
+	};
 	document.addEventListener("theme-fade:end", onFadeEnd);
 	document.addEventListener("click", onFadeClick, true);
+	document.addEventListener("keydown", onKeyDown);
 	return () => {
 		cancelAnimationFrame(releaseFrame);
 		query.removeEventListener("change", onChange);
 		document.removeEventListener("theme-fade:end", onFadeEnd);
 		document.removeEventListener("click", onFadeClick, true);
+		document.removeEventListener("keydown", onKeyDown);
 		offStorage();
 	};
 });
 
 function switchScheme(newMode: LIGHT_DARK_MODE) {
-	const wasFading = document.documentElement.hasAttribute("data-theme-fade");
-	const hadKeepOpen = wrapper?.hasAttribute("data-keep-open");
+	const hadFade = document.documentElement.hasAttribute("data-theme-fade");
+	const hovered = wrapper?.matches(":hover");
 	// Keep the hover panel steady while ::view-transition temporarily steals :hover
-	if (wrapper?.matches(":hover")) {
-		cancelAnimationFrame(releaseFrame);
-		wrapper.dataset.keepOpen = "";
-	}
+	if (hovered) wrapper.dataset.keepOpen = "";
 	mode = newMode;
 	setTheme(newMode);
 	if (document.documentElement.hasAttribute("data-theme-fade")) {
 		cancelAnimationFrame(releaseFrame);
-	} else if (!wasFading && !hadKeepOpen) {
+	} else if (!hadFade && hovered) {
+		cancelAnimationFrame(releaseFrame);
 		delete wrapper.dataset.keepOpen;
 	}
 }
@@ -120,18 +136,13 @@ function toggleScheme() {
 	switchScheme(seq[(seq.indexOf(mode) + 1) % seq.length]);
 }
 
-function onKeyDown(e: KeyboardEvent) {
-	if (e.key !== "Escape" || !wrapper.contains(document.activeElement)) return;
-	wrapper.dataset.dismissed = "";
-	const panel = wrapper.querySelector("#light-dark-panel");
-	if (panel?.contains(document.activeElement)) {
-		wrapper.querySelector<HTMLButtonElement>("#scheme-switch")?.focus();
-	}
-}
-
 function onFocusOut(e: FocusEvent) {
 	if (!wrapper.contains(e.relatedTarget as Node | null))
 		delete wrapper.dataset.dismissed;
+}
+
+function onMouseLeave() {
+	delete wrapper.dataset.dismissed;
 }
 </script>
 
@@ -139,8 +150,8 @@ function onFocusOut(e: FocusEvent) {
 <div
     class="theme-switch relative z-50"
     bind:this={wrapper}
-    onkeydown={onKeyDown}
     onfocusout={onFocusOut}
+    onmouseleave={onMouseLeave}
 >
     <button
         type="button"
@@ -208,8 +219,8 @@ function onFocusOut(e: FocusEvent) {
 }
 
 @media (hover: hover) {
-    .theme-switch:hover .theme-panel,
-    .theme-switch:global([data-keep-open]) .theme-panel {
+    :global(#navbar-wrapper:not(.navbar-hidden)) .theme-switch:not(:global([data-dismissed])):hover .theme-panel,
+    :global(#navbar-wrapper:not(.navbar-hidden)) .theme-switch:not(:global([data-dismissed])):global([data-keep-open]) .theme-panel {
         opacity: 1;
         pointer-events: auto;
         visibility: visible;
@@ -217,7 +228,7 @@ function onFocusOut(e: FocusEvent) {
     }
 }
 
-.theme-switch:not(:global([data-dismissed])):has(:focus-visible) .theme-panel {
+:global(#navbar-wrapper:not(.navbar-hidden)) .theme-switch:not(:global([data-dismissed])):has(:focus-visible) .theme-panel {
     opacity: 1;
     pointer-events: auto;
     visibility: visible;
