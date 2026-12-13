@@ -4,12 +4,11 @@ export function initWidgetCollapse(): void {
 	for (const widget of document.querySelectorAll<HTMLElement>(
 		"widget-layout[data-is-collapsed='true']",
 	)) {
-		const wrapper = widget.querySelector(".collapse-wrapper");
-		const expand = widget.querySelector(".expand-btn");
-		const collapse = widget.querySelector(".collapse-btn");
-		if (!wrapper || !expand || !collapse) continue;
+		const wrapper = widget.querySelector<HTMLElement>(".collapse-wrapper");
+		const toggle = widget.querySelector<HTMLButtonElement>(".collapse-toggle");
+		if (!wrapper || !toggle) continue;
 		// Items fully below the visible edge leave the tab order; focus can scroll the
-		// wrapper and content can reflow (web fonts), so recheck on scroll and resize
+		// wrapper and content can reflow (web fonts), so recheck on scroll, resize, and transition
 		const clip = () => {
 			const collapsed = wrapper.classList.contains("collapsed");
 			const bottom = wrapper.getBoundingClientRect().bottom;
@@ -18,15 +17,19 @@ export function initWidgetCollapse(): void {
 		};
 		const set = (collapsed: boolean) => {
 			wrapper.classList.toggle("collapsed", collapsed);
-			expand.classList.toggle("hidden", !collapsed);
-			collapse.classList.toggle("hidden", collapsed);
+			toggle.setAttribute("aria-expanded", String(!collapsed));
 			clip();
 		};
-		expand.addEventListener("click", () => set(false));
-		collapse.addEventListener("click", () => set(true));
+		toggle.addEventListener("click", () =>
+			set(!wrapper.classList.contains("collapsed")),
+		);
+		wrapper.addEventListener("transitionend", (e) => {
+			if (e.target === wrapper && e.propertyName === "height") clip();
+		});
 		wrapper.addEventListener("scroll", clip, { passive: true });
 		window.addEventListener("resize", clip, { passive: true });
 		const resize = new ResizeObserver(clip);
+		resize.observe(wrapper);
 		for (const el of wrapper.children) resize.observe(el);
 		clip();
 	}

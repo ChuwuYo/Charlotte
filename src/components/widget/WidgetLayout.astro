@@ -21,24 +21,46 @@ const className = Astro.props.class;
     <div id={id} class:list={["collapse-wrapper px-4 overflow-hidden", {"collapsed": isCollapsed}]}>
         <slot></slot>
     </div>
-    {isCollapsed && <div class="expand-btn px-4 -mb-2">
-        <button class="btn-plain rounded-lg w-full md:h-9 h-12">
-            <div class="text-[var(--primary-text)] flex items-center justify-center gap-2 -translate-x-2">
-                <Icon name="material-symbols:more-horiz" class="icon-7"></Icon> {i18n(I18nKey.more)}
-            </div>
-        </button>
-    </div>}
-    <div class="collapse-btn px-4 -mb-2 hidden">
-        <button class="btn-plain rounded-lg w-full md:h-9 h-12">
-            <div class="text-[var(--primary-text)] flex items-center justify-center gap-2 -translate-x-2">
-                <Icon name="material-symbols:keyboard-arrow-up-rounded" class="icon-7"></Icon> {i18n(I18nKey.less)}
-            </div>
-        </button>
-    </div>
+    {isCollapsed && (
+        <div class="px-4 -mb-2">
+            <button
+                type="button"
+                class="collapse-toggle btn-plain rounded-lg w-full md:h-9 h-12"
+                aria-expanded="false"
+                aria-controls={id}
+            >
+                <span class="label-more text-[var(--primary-text)] flex items-center justify-center gap-2 -translate-x-2">
+                    <Icon name="material-symbols:more-horiz" class="icon-7" aria-hidden="true"></Icon> {i18n(I18nKey.more)}
+                </span>
+                <span class="label-less text-[var(--primary-text)] hidden items-center justify-center gap-2 -translate-x-2">
+                    <Icon name="material-symbols:keyboard-arrow-up-rounded" class="icon-7" aria-hidden="true"></Icon> {i18n(I18nKey.less)}
+                </span>
+            </button>
+        </div>
+    )}
 </widget-layout>
 
 <style define:vars={{ collapsedHeight }}>
-    .collapsed {
+    .collapse-wrapper {
+        height: auto;
+    }
+
+    .collapse-wrapper.collapsed {
         height: var(--collapsedHeight);
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .collapse-wrapper {
+            interpolate-size: allow-keywords;
+            transition: height 220ms var(--ease-standard);
+        }
+    }
+
+    .collapse-toggle[aria-expanded="true"] .label-more {
+        display: none;
+    }
+
+    .collapse-toggle[aria-expanded="true"] .label-less {
+        display: flex;
     }
 </style>
