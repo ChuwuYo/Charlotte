@@ -1,15 +1,3 @@
-declare global {
-	interface Window {
-		pagefind: {
-			search: (query: string) => Promise<{
-				results: Array<{
-					data: () => Promise<SearchResult>;
-				}>;
-			}>;
-		};
-	}
-}
-
 export interface SearchResult {
 	url: string;
 	meta: {
