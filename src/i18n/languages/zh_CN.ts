@@ -62,4 +62,9 @@ export const zh_CN: Translation = {
 
 	[Key.notFoundTitle]: "页面不存在",
 	[Key.notFoundDescription]: "这个链接可能已经失效，或者页面被移到了别处",
+
+	[Key.cancel]: "取消",
+	[Key.clear]: "清空",
+	[Key.noResults]: "没有找到相关内容",
+	[Key.showMore]: "显示更多",
 };

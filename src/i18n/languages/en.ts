@@ -64,4 +64,9 @@ export const en: Translation = {
 	[Key.notFoundTitle]: "Page not found",
 	[Key.notFoundDescription]:
 		"The link may be broken, or the page may have moved",
+
+	[Key.cancel]: "Cancel",
+	[Key.clear]: "Clear",
+	[Key.noResults]: "No matching results",
+	[Key.showMore]: "Show more",
 };

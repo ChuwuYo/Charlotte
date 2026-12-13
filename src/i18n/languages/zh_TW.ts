@@ -63,4 +63,9 @@ export const zh_TW: Translation = {
 
 	[Key.notFoundTitle]: "頁面不存在",
 	[Key.notFoundDescription]: "這個連結可能已經失效，或者頁面被移到了別處",
+
+	[Key.cancel]: "取消",
+	[Key.clear]: "清空",
+	[Key.noResults]: "沒有找到相關內容",
+	[Key.showMore]: "顯示更多",
 };

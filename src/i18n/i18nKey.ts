@@ -59,6 +59,11 @@ enum I18nKey {
 
 	notFoundTitle = "notFoundTitle",
 	notFoundDescription = "notFoundDescription",
+
+	cancel = "cancel",
+	clear = "clear",
+	noResults = "noResults",
+	showMore = "showMore",
 }
 
 export default I18nKey;

@@ -1,10 +1,12 @@
 import type { SearchResult } from "@/global";
 
+export interface PagefindResultItem {
+	data: () => Promise<SearchResult>;
+}
+
 export interface Pagefind {
 	search: (query: string) => Promise<{
-		results: Array<{
-			data: () => Promise<SearchResult>;
-		}>;
+		results: PagefindResultItem[];
 	}>;
 }
 
