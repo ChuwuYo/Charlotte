@@ -1,4 +1,6 @@
-// Navbar dropdowns (hover, click to pin, keyboard) and mobile menu accordions
+import { closePanels } from "./panels";
+
+// Navbar dropdowns (hover, click to pin, keyboard) and mobile menu accordion reset
 
 function initNavDropdown(box: HTMLElement): void {
 	const trigger = box.querySelector<HTMLButtonElement>(
@@ -73,46 +75,22 @@ function initNavDropdown(box: HTMLElement): void {
 	document.addEventListener("astro:before-preparation", () => set(false));
 }
 
-function initMobileDropdown(box: HTMLElement, all: HTMLElement[]): void {
-	const trigger = box.querySelector<HTMLButtonElement>(
-		"[data-mobile-dropdown-trigger]",
-	);
-	if (!trigger) return;
-
-	trigger.addEventListener("click", (e) => {
-		e.preventDefault();
-		e.stopPropagation();
-		const open = trigger.getAttribute("aria-expanded") !== "true";
-		for (const other of all) if (other !== box) setMobile(other, false);
-		setMobile(box, open);
-	});
-}
-
-function setMobile(box: HTMLElement, open: boolean): void {
-	box
-		.querySelector("[data-mobile-dropdown-trigger]")
-		?.setAttribute("aria-expanded", String(open));
-}
-
 export function initDropdowns(): void {
 	for (const box of document.querySelectorAll<HTMLElement>(
 		"[data-dropdown-container]",
 	))
 		initNavDropdown(box);
 
-	const mobile = [
-		...document.querySelectorAll<HTMLElement>("[data-mobile-dropdown]"),
-	];
-	for (const box of mobile) initMobileDropdown(box, mobile);
-	const collapse = () => {
-		for (const box of mobile) setMobile(box, false);
-	};
-	document.addEventListener("click", (e) => {
-		if (!(e.target as Element).closest?.("[data-mobile-dropdown]")) collapse();
+	// Every way the mobile menu closes (navigation, Escape, outside tap) resets
+	// any open <details name="nav-menu"> accordion so it reopens collapsed
+	const navMenu = document.getElementById("nav-menu-panel");
+	navMenu?.addEventListener("panel:close", () => {
+		for (const d of navMenu.querySelectorAll<HTMLDetailsElement>(
+			"details[open]",
+		))
+			d.open = false;
 	});
-	// Every way the menu panel closes (navigation, Escape, outside tap) resets
-	// the accordions, so it always reopens collapsed
-	document
-		.getElementById("nav-menu-panel")
-		?.addEventListener("panel:close", collapse);
+	navMenu?.addEventListener("click", (e) => {
+		if ((e.target as Element).closest?.("a[href]")) closePanels();
+	});
 }
