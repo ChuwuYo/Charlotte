@@ -21,7 +21,7 @@ const authorColor = getColorOrDefault(color?.author);
 ---
 
 {(title || validSubtitles.length > 0) && (
-    <div class="banner-text-container text-center pointer-events-none select-none w-full max-w-page mx-auto px-6 sm:px-8 md:px-10 mb-8 md:mb-0">
+    <div class="banner-text-container text-center pointer-events-none select-none w-full max-w-page mx-auto px-8 sm:px-10 md:px-12 mb-8 md:mb-0">
         {title && (
             <h1 class="banner-title text-3xl sm:text-4xl md:text-5xl font-bold mb-8 tracking-wider break-words" style={titleColor ? `color: light-dark(${titleColor.light}, ${titleColor.dark})` : undefined}>{title}</h1>
         )}
@@ -31,7 +31,7 @@ const authorColor = getColorOrDefault(color?.author);
                 <!-- Tight geometric corner brackets (『 / 』) without CJK glyph transparent bearings -->
                 <span
                     aria-hidden="true"
-                    class="quote-bracket quote-left absolute -top-1.5 -left-5 sm:-left-6 md:-left-8 w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 transition-opacity duration-300"
+                    class="quote-bracket quote-left absolute -top-1.5 -left-4 sm:-left-5 md:-left-7 w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 transition-opacity duration-300"
                     class:list={[quoteFloat && "quote-float"]}
                     style={`color: light-dark(${subtitleColor.light}, ${subtitleColor.dark})`}
                 >
@@ -41,7 +41,7 @@ const authorColor = getColorOrDefault(color?.author);
                 </span>
                 <span
                     aria-hidden="true"
-                    class="quote-bracket quote-right absolute -bottom-1.5 -right-5 sm:-right-6 md:-right-8 w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 transition-opacity duration-300"
+                    class="quote-bracket quote-right absolute -bottom-1.5 -right-4 sm:-right-5 md:-right-7 w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 transition-opacity duration-300"
                     class:list={[quoteFloat && "quote-float-delayed"]}
                     style={`color: light-dark(${subtitleColor.light}, ${subtitleColor.dark})`}
                 >
