@@ -15,23 +15,10 @@ import type { LIGHT_DARK_MODE } from "@/types/config.ts";
 
 let { icons }: { icons: IconMap } = $props();
 
+const seq: LIGHT_DARK_MODE[] = [LIGHT_MODE, DARK_MODE, AUTO_MODE];
 let mode: LIGHT_DARK_MODE = $state(AUTO_MODE);
-let triggerBtn: HTMLButtonElement;
-let panelEl: HTMLDivElement;
-let fallbackCleanup: AbortController | undefined;
-
-const supportsAnchor = () =>
-	typeof CSS !== "undefined" &&
-	CSS.supports("anchor-name", "--a") &&
-	CSS.supports("top", "anchor(bottom)");
-
-function hidePopover() {
-	if (
-		typeof panelEl?.hidePopover === "function" &&
-		panelEl.matches(":popover-open")
-	)
-		panelEl.hidePopover();
-}
+let wrapper: HTMLElement;
+let releaseFrame = 0;
 
 onMount(() => {
 	mode = getStoredTheme();
@@ -44,45 +31,123 @@ onMount(() => {
 		mode = getStoredTheme();
 		applyThemeToDocument(mode);
 	});
+	// Release the hover lock after 2 frames so ::view-transition teardown and :hover settle
+	const onFadeEnd = () => {
+		cancelAnimationFrame(releaseFrame);
+		releaseFrame = requestAnimationFrame(() => {
+			releaseFrame = requestAnimationFrame(() => {
+				if (!document.documentElement.hasAttribute("data-theme-fade"))
+					delete wrapper.dataset.keepOpen;
+			});
+		});
+	};
+	// During a root ViewTransition, clicks fall through to <html>; route hits on our controls
+	const onFadeClick = (e: MouseEvent) => {
+		if (
+			e.target !== document.documentElement ||
+			!document.documentElement.hasAttribute("data-theme-fade")
+		)
+			return;
+		const hit = (el: HTMLElement | null): el is HTMLElement => {
+			if (!el) return false;
+			if (
+				el.checkVisibility &&
+				!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+			)
+				return false;
+			const style = getComputedStyle(el);
+			if (style.visibility === "hidden" || style.pointerEvents === "none")
+				return false;
+			const rect = el.getBoundingClientRect();
+			return (
+				rect.width > 0 &&
+				rect.height > 0 &&
+				e.clientX >= rect.left &&
+				e.clientX <= rect.right &&
+				e.clientY >= rect.top &&
+				e.clientY <= rect.bottom
+			);
+		};
+		const switchBtn =
+			wrapper.querySelector<HTMLButtonElement>("#scheme-switch");
+		if (hit(switchBtn)) {
+			e.stopImmediatePropagation();
+			switchBtn.click();
+			return;
+		}
+		const panel = wrapper.querySelector<HTMLElement>("#light-dark-panel");
+		if (panel && getComputedStyle(panel).visibility !== "hidden") {
+			for (const btn of panel.querySelectorAll<HTMLButtonElement>(
+				"[role='radio']",
+			)) {
+				if (hit(btn)) {
+					e.stopImmediatePropagation();
+					btn.click();
+					return;
+				}
+			}
+		}
+	};
+	document.addEventListener("theme-fade:end", onFadeEnd);
+	document.addEventListener("click", onFadeClick, true);
 	return () => {
-		fallbackCleanup?.abort();
+		cancelAnimationFrame(releaseFrame);
 		query.removeEventListener("change", onChange);
+		document.removeEventListener("theme-fade:end", onFadeEnd);
+		document.removeEventListener("click", onFadeClick, true);
 		offStorage();
 	};
 });
 
-function selectScheme(newMode: LIGHT_DARK_MODE) {
-	hidePopover();
+function switchScheme(newMode: LIGHT_DARK_MODE) {
+	const wasFading = document.documentElement.hasAttribute("data-theme-fade");
+	const hadKeepOpen = wrapper?.hasAttribute("data-keep-open");
+	// Keep the hover panel steady while ::view-transition temporarily steals :hover
+	if (wrapper?.matches(":hover")) {
+		cancelAnimationFrame(releaseFrame);
+		wrapper.dataset.keepOpen = "";
+	}
 	mode = newMode;
 	setTheme(newMode);
+	if (document.documentElement.hasAttribute("data-theme-fade")) {
+		cancelAnimationFrame(releaseFrame);
+	} else if (!wasFading && !hadKeepOpen) {
+		delete wrapper.dataset.keepOpen;
+	}
 }
 
-// Fallback positioning for browsers without CSS Anchor Positioning
-function onBeforeToggle(e: ToggleEvent) {
-	fallbackCleanup?.abort();
-	fallbackCleanup = undefined;
-	if (e.newState !== "open" || supportsAnchor()) return;
-	const rect = triggerBtn.getBoundingClientRect();
-	panelEl.style.setProperty("--popover-top", `${rect.bottom + 20}px`);
-	panelEl.style.setProperty(
-		"--popover-right",
-		`${Math.max(8, document.documentElement.clientWidth - rect.right)}px`,
-	);
-	fallbackCleanup = new AbortController();
-	const { signal } = fallbackCleanup;
-	addEventListener("resize", hidePopover, { signal });
-	addEventListener("scroll", hidePopover, { passive: true, signal });
+function toggleScheme() {
+	switchScheme(seq[(seq.indexOf(mode) + 1) % seq.length]);
+}
+
+function onKeyDown(e: KeyboardEvent) {
+	if (e.key !== "Escape" || !wrapper.contains(document.activeElement)) return;
+	wrapper.dataset.dismissed = "";
+	const panel = wrapper.querySelector("#light-dark-panel");
+	if (panel?.contains(document.activeElement)) {
+		wrapper.querySelector<HTMLButtonElement>("#scheme-switch")?.focus();
+	}
+}
+
+function onFocusOut(e: FocusEvent) {
+	if (!wrapper.contains(e.relatedTarget as Node | null))
+		delete wrapper.dataset.dismissed;
 }
 </script>
 
-<div class="relative z-50">
+<!-- z-50 make the panel higher than other float panels -->
+<div
+    class="theme-switch relative z-50"
+    bind:this={wrapper}
+    onkeydown={onKeyDown}
+    onfocusout={onFocusOut}
+>
     <button
         type="button"
         aria-label="Light/Dark Mode"
-        popovertarget="light-dark-panel"
         class="relative btn-plain scale-animation rounded-lg h-11 w-11 press"
         id="scheme-switch"
-        bind:this={triggerBtn}
+        onclick={toggleScheme}
     >
         <div class="absolute" class:opacity-0={mode !== LIGHT_MODE}>
             <Icon icon={icons["material-symbols:wb-sunny-outline-rounded"]} class="icon-5"></Icon>
@@ -95,20 +160,14 @@ function onBeforeToggle(e: ToggleEvent) {
         </div>
     </button>
 
-    <div
-        id="light-dark-panel"
-        popover="auto"
-        class="theme-popover"
-        bind:this={panelEl}
-        onbeforetoggle={onBeforeToggle}
-    >
-        <div class="card-base float-panel p-2" role="radiogroup" aria-label="主题选择">
+    <div id="light-dark-panel" class="theme-panel hidden lg:block absolute top-11 -right-2 pt-5">
+        <div class="card-base bg-(--float-panel-bg) shadow-xl dark:shadow-none p-2" role="radiogroup" aria-label="主题选择">
             <button type="button"
                     class="flex transition-ui whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium press mb-0.5"
                     class:current-theme-btn={mode === LIGHT_MODE}
                     role="radio"
                     aria-checked={mode === LIGHT_MODE}
-                    onclick={() => selectScheme(LIGHT_MODE)}
+                    onclick={() => switchScheme(LIGHT_MODE)}
             >
                 <Icon icon={icons["material-symbols:wb-sunny-outline-rounded"]} class="icon-5 mr-3"></Icon>
                 {i18n(I18nKey.lightMode)}
@@ -118,7 +177,7 @@ function onBeforeToggle(e: ToggleEvent) {
                     class:current-theme-btn={mode === DARK_MODE}
                     role="radio"
                     aria-checked={mode === DARK_MODE}
-                    onclick={() => selectScheme(DARK_MODE)}
+                    onclick={() => switchScheme(DARK_MODE)}
             >
                 <Icon icon={icons["material-symbols:dark-mode-outline-rounded"]} class="icon-5 mr-3"></Icon>
                 {i18n(I18nKey.darkMode)}
@@ -128,7 +187,7 @@ function onBeforeToggle(e: ToggleEvent) {
                     class:current-theme-btn={mode === AUTO_MODE}
                     role="radio"
                     aria-checked={mode === AUTO_MODE}
-                    onclick={() => selectScheme(AUTO_MODE)}
+                    onclick={() => switchScheme(AUTO_MODE)}
             >
                 <Icon icon={icons["material-symbols:radio-button-partial-outline"]} class="icon-5 mr-3"></Icon>
                 {i18n(I18nKey.systemMode)}
@@ -138,57 +197,30 @@ function onBeforeToggle(e: ToggleEvent) {
 </div>
 
 <style>
-#scheme-switch {
-    anchor-name: --scheme-switch;
-}
-
-.theme-popover {
-    position: fixed;
-    inset: auto;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    overflow: visible;
-    pointer-events: none;
-    top: var(--popover-top, 5.25rem);
-    right: var(--popover-right, 1rem);
+.theme-panel {
     opacity: 0;
-    translate: 0 -4px;
-    transition:
-        opacity var(--duration-fast) var(--ease-standard),
-        translate var(--duration-fast) var(--ease-standard),
-        overlay var(--duration-fast) allow-discrete,
-        display var(--duration-fast) allow-discrete;
+    pointer-events: none;
+    visibility: hidden;
+    transition-property: opacity, visibility;
+    transition-timing-function: var(--ease-standard);
+    transition-duration: var(--duration-fast), 0s;
+    transition-delay: 0s, var(--duration-fast);
 }
 
-@supports (anchor-name: --a) and (top: anchor(bottom)) {
-    .theme-popover {
-        position-anchor: --scheme-switch;
-        top: calc(anchor(bottom) + 1.25rem);
-        right: auto;
-        inset-inline-end: anchor(end);
+@media (hover: hover) {
+    .theme-switch:hover .theme-panel,
+    .theme-switch:global([data-keep-open]) .theme-panel {
+        opacity: 1;
+        pointer-events: auto;
+        visibility: visible;
+        transition-delay: 0s, 0s;
     }
 }
 
-.theme-popover:popover-open {
-    pointer-events: auto;
+.theme-switch:not(:global([data-dismissed])):has(:focus-visible) .theme-panel {
     opacity: 1;
-    translate: 0 0;
-}
-
-@starting-style {
-    .theme-popover:popover-open {
-        opacity: 0;
-        translate: 0 -4px;
-    }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .theme-popover {
-        transition: none;
-        translate: none;
-    }
+    pointer-events: auto;
+    visibility: visible;
+    transition-delay: 0s, 0s;
 }
 </style>

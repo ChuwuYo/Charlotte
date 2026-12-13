@@ -41,15 +41,6 @@ const PANELS: PanelConfig[] = [
 	},
 ];
 
-function closeThemePopover(): void {
-	const themePanel = document.getElementById("light-dark-panel");
-	if (
-		typeof themePanel?.hidePopover === "function" &&
-		themePanel.matches(":popover-open")
-	)
-		themePanel.hidePopover();
-}
-
 // Close a panel and keep its toggle's aria-expanded in sync; an open panel
 // fires "panel:close" so its contents can reset with it
 function close({ id, toggle, focusReturn }: PanelConfig, restoreFocus = false) {
@@ -65,7 +56,10 @@ function close({ id, toggle, focusReturn }: PanelConfig, restoreFocus = false) {
 
 export function closePanels(restoreFocus = false): void {
 	for (const panel of PANELS) close(panel, restoreFocus);
-	closeThemePopover();
+	document
+		.getElementById("scheme-switch")
+		?.closest<HTMLElement>(".theme-switch")
+		?.removeAttribute("data-keep-open");
 }
 
 export function initPanels(): void {
@@ -88,12 +82,6 @@ export function initPanels(): void {
 				continue;
 			close(panel);
 		}
-		// Keyboard activation on other buttons fires click without pointer events
-		if (
-			!document.getElementById("light-dark-panel")?.contains(target) &&
-			!document.getElementById("scheme-switch")?.contains(target)
-		)
-			closeThemePopover();
 	});
 
 	document.addEventListener("keydown", (e) => {

@@ -95,6 +95,7 @@ export function setTheme(theme: LIGHT_DARK_MODE): void {
 			activeTransition = undefined;
 			delete r.dataset.themeFade;
 			r.style.removeProperty("cursor");
+			document.dispatchEvent(new Event("theme-fade:end"));
 		}
 		pendingDark = undefined;
 		applyThemeToDocument(theme);
@@ -127,6 +128,7 @@ export function setTheme(theme: LIGHT_DARK_MODE): void {
 			pendingDark = undefined;
 			delete r.dataset.themeFade;
 			r.style.removeProperty("cursor");
+			document.dispatchEvent(new Event("theme-fade:end"));
 		});
 }
 
