@@ -57,8 +57,6 @@ function applyArchiveFilter(): void {
 			countEl.textContent = `${visible} ${visible === 1 ? singular : plural}`;
 		}
 	}
-
-	panel.style.removeProperty("visibility");
 }
 
 export function initArchiveFilter(): void {
