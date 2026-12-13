@@ -44,8 +44,16 @@ onMount(() => {
 			!document.documentElement.hasAttribute("data-theme-fade")
 		)
 			return;
-		const hit = (el: Element | null) => {
+		const hit = (el: HTMLElement | null): el is HTMLElement => {
 			if (!el) return false;
+			if (
+				el.checkVisibility &&
+				!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })
+			)
+				return false;
+			const style = getComputedStyle(el);
+			if (style.visibility === "hidden" || style.pointerEvents === "none")
+				return false;
 			const rect = el.getBoundingClientRect();
 			return (
 				rect.width > 0 &&
@@ -56,16 +64,19 @@ onMount(() => {
 				e.clientY <= rect.bottom
 			);
 		};
-		if (hit(wrapper.querySelector("#scheme-switch"))) {
-			toggleScheme();
+		const switchBtn =
+			wrapper.querySelector<HTMLButtonElement>("#scheme-switch");
+		if (hit(switchBtn)) {
+			switchBtn.click();
 			return;
 		}
-		const panel = wrapper.querySelector("#light-dark-panel");
+		const panel = wrapper.querySelector<HTMLElement>("#light-dark-panel");
 		if (panel && !panel.classList.contains("float-panel-closed")) {
-			const btns = panel.querySelectorAll<HTMLButtonElement>("[role='radio']");
-			for (let i = 0; i < btns.length; i++) {
-				if (hit(btns[i])) {
-					switchScheme(seq[i]);
+			for (const btn of panel.querySelectorAll<HTMLButtonElement>(
+				"[role='radio']",
+			)) {
+				if (hit(btn)) {
+					btn.click();
 					return;
 				}
 			}
