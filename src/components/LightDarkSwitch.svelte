@@ -37,9 +37,45 @@ onMount(() => {
 		mode = getStoredTheme();
 		applyThemeToDocument(mode);
 	});
+	// During a root ViewTransition, clicks fall through to <html>; route hits on our controls
+	const onFadeClick = (e: MouseEvent) => {
+		if (
+			e.target !== document.documentElement ||
+			!document.documentElement.hasAttribute("data-theme-fade")
+		)
+			return;
+		const hit = (el: Element | null) => {
+			if (!el) return false;
+			const rect = el.getBoundingClientRect();
+			return (
+				rect.width > 0 &&
+				rect.height > 0 &&
+				e.clientX >= rect.left &&
+				e.clientX <= rect.right &&
+				e.clientY >= rect.top &&
+				e.clientY <= rect.bottom
+			);
+		};
+		if (hit(wrapper.querySelector("#scheme-switch"))) {
+			toggleScheme();
+			return;
+		}
+		const panel = wrapper.querySelector("#light-dark-panel");
+		if (panel && !panel.classList.contains("float-panel-closed")) {
+			const btns = panel.querySelectorAll<HTMLButtonElement>("[role='radio']");
+			for (let i = 0; i < btns.length; i++) {
+				if (hit(btns[i])) {
+					switchScheme(seq[i]);
+					return;
+				}
+			}
+		}
+	};
+	document.addEventListener("click", onFadeClick);
 	return () => {
 		clearPendingMove();
 		query.removeEventListener("change", onChange);
+		document.removeEventListener("click", onFadeClick);
 		offStorage();
 	};
 });

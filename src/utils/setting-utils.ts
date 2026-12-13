@@ -74,19 +74,28 @@ export function applyThemeToDocument(theme: LIGHT_DARK_MODE): void {
 let fadeId = 0;
 // Target of a crossfade whose class change has not run yet
 let pendingDark: boolean | undefined;
+let activeTransition: ViewTransition | undefined;
 
 // User switch: one whole-page crossfade (View Transitions); instant when
-// unsupported, with reduced motion, or during a ClientRouter navigation
+// unsupported, with reduced motion, during a ClientRouter navigation, or on rapid clicks
 export function setTheme(theme: LIGHT_DARK_MODE): void {
 	localStorage.setItem("theme", theme);
 	const r = root();
 	const dark = isDark(theme);
 	if (dark === (pendingDark ?? r.classList.contains("dark"))) return;
 	if (
+		activeTransition ||
 		typeof document.startViewTransition !== "function" ||
 		matchMedia("(prefers-reduced-motion: reduce)").matches ||
 		r.hasAttribute("data-astro-transition") // ClientRouter navigating
 	) {
+		if (activeTransition) {
+			++fadeId;
+			activeTransition.skipTransition();
+			activeTransition = undefined;
+			delete r.dataset.themeFade;
+			r.style.removeProperty("cursor");
+		}
 		pendingDark = undefined;
 		applyThemeToDocument(theme);
 		return;
@@ -101,15 +110,20 @@ export function setTheme(theme: LIGHT_DARK_MODE): void {
 	if (hovered) r.style.cursor = getComputedStyle(hovered).cursor;
 	// Keep a stuck navbar in place in the snapshots (see holdNavbar)
 	const releaseNavbar = holdNavbar();
-	document
+	const vt = document.startViewTransition(() => {
+		if (id !== fadeId) return;
 		// Latest stored theme: a switch made before this callback runs wins
-		.startViewTransition(() => {
-			r.classList.toggle("dark", isDark(getStoredTheme()));
-		})
-		.finished.finally(() => {
+		r.classList.toggle("dark", isDark(getStoredTheme()));
+	});
+	activeTransition = vt;
+	vt.ready.catch(() => {});
+	vt.finished
+		.catch(() => {})
+		.finally(() => {
 			releaseNavbar();
 			resumeTransitions();
 			if (id !== fadeId) return; // a newer switch owns the flags
+			activeTransition = undefined;
 			pendingDark = undefined;
 			delete r.dataset.themeFade;
 			r.style.removeProperty("cursor");
