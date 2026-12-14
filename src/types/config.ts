@@ -35,6 +35,7 @@ export type SiteConfig = {
 				author?: { light: string; dark: string } | "default";
 			};
 			quoteFloat?: boolean;
+			blend?: "normal" | "plus-lighter";
 		};
 	};
 	toc: {

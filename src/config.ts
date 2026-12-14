@@ -36,10 +36,11 @@ export const siteConfig: SiteConfig = {
 			subtitle: subtitles, // 从./data/subtitles.ts导入的副标题数组（打字机文本）
 			color: {
 				title: "default", // 'default' (亮暗模式均为白色) 或 { light: '#000000', dark: '#ffffff' }
-				subtitle: { light: "#f0e5db", dark: "#fff1cdff" },
+				subtitle: "default",
 				author: "default",
 			},
 			quoteFloat: true, // 引号浮动动画
+			blend: "plus-lighter", // 副标题与作者混合模式：'normal' | 'plus-lighter'（半透明银色质感）
 		},
 	},
 	toc: {
