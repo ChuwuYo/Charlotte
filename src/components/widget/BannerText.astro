@@ -33,16 +33,19 @@ const authorColor = getColorOrDefault(
 {(title || validSubtitles.length > 0) && (
     <div class="banner-text-container text-center pointer-events-none select-none w-full max-w-page mx-auto px-8 sm:px-10 md:px-12 mb-8 md:mb-0">
         {title && (
-            <h1 class="banner-title text-3xl sm:text-4xl md:text-5xl font-bold mb-8 tracking-wider break-words" style={titleColor ? `color: light-dark(${titleColor.light}, ${titleColor.dark})` : undefined}>{title}</h1>
+            <h1
+                class="banner-title text-3xl sm:text-4xl md:text-5xl font-bold mb-8 tracking-wider break-words"
+                style={`--title-light: ${titleColor.light}; --title-dark: ${titleColor.dark}`}
+            >{title}</h1>
         )}
 
         {validSubtitles.length > 0 && (
             <div
                 class:list={[
-                    "relative inline-block max-w-full",
+                    "banner-subtitle-group relative inline-block max-w-full",
                     usePlusLighter && "banner-blend-lighter",
                 ]}
-                style={`--subtitle-color: light-dark(${subtitleColor.light}, ${subtitleColor.dark}); --author-color: light-dark(${authorColor.light}, ${authorColor.dark})`}
+                style={`--subtitle-light: ${subtitleColor.light}; --subtitle-dark: ${subtitleColor.dark}; --author-light: ${authorColor.light}; --author-dark: ${authorColor.dark}`}
             >
                 <!-- Tight geometric corner brackets (『 / 』) without CJK glyph transparent bearings -->
                 <span
@@ -65,13 +68,13 @@ const authorColor = getColorOrDefault(
                 </span>
 
                 <!-- 打字机文本 -->
-                <div class="typewriter-line flex items-center justify-center text-lg sm:text-xl md:text-2xl font-medium min-h-8 px-2">
+                <div class="typewriter-line drop-shadow-md flex items-center justify-center text-lg sm:text-xl md:text-2xl font-medium min-h-8 px-2">
                     <Typewriter
                         typeSpeed={100}
                         deleteSpeed={50}
                         delay={3000}
                         startDelay={2000}
-                        class={usePlusLighter ? "break-words" : "drop-shadow-md break-words"}
+                        class="break-words"
                     />
                 </div>
 
@@ -89,6 +92,16 @@ const authorColor = getColorOrDefault(
 )}
 
 <style>
+    .banner-subtitle-group {
+        --subtitle-color: var(--subtitle-light);
+        --author-color: var(--author-light);
+    }
+
+    :global(.dark) .banner-subtitle-group {
+        --subtitle-color: var(--subtitle-dark);
+        --author-color: var(--author-dark);
+    }
+
     .typewriter-line {
         color: var(--subtitle-color);
     }
@@ -98,10 +111,11 @@ const authorColor = getColorOrDefault(
         opacity: 0.8;
     }
 
-    @supports (mix-blend-mode: plus-lighter) {
+    @supports (mix-blend-mode: plus-lighter) and (color: color-mix(in oklch, white 50%, transparent)) {
         .banner-blend-lighter .typewriter-line {
             mix-blend-mode: plus-lighter;
             color: color-mix(in oklch, var(--subtitle-color) 76%, transparent);
+            filter: none;
         }
 
         .banner-blend-lighter .quote-bracket {
@@ -113,6 +127,25 @@ const authorColor = getColorOrDefault(
         .banner-blend-lighter .typewriter-author {
             mix-blend-mode: plus-lighter;
             color: color-mix(in oklch, var(--author-color) 68%, transparent);
+        }
+    }
+
+    @media (prefers-contrast: more) {
+        .banner-blend-lighter .typewriter-line {
+            mix-blend-mode: normal;
+            color: var(--subtitle-color);
+            filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.25));
+        }
+
+        .banner-blend-lighter .quote-bracket {
+            mix-blend-mode: normal;
+            color: var(--subtitle-color);
+            opacity: 0.9;
+        }
+
+        .banner-blend-lighter .typewriter-author {
+            mix-blend-mode: normal;
+            color: var(--author-color);
         }
     }
 
@@ -134,6 +167,7 @@ const authorColor = getColorOrDefault(
 
     /* 主标题增强可读性 */
     .banner-title {
+        color: var(--title-light);
         text-shadow:
             0 0 1px oklch(0.75 0.14 var(--hue) / 0.8),
             0 0 3px oklch(0.75 0.14 var(--hue) / 0.6),
@@ -141,6 +175,10 @@ const authorColor = getColorOrDefault(
             0 0 12px oklch(0.75 0.14 var(--hue) / 0.2);
         -webkit-text-stroke: 0.3px rgba(0,0,0,0.15);
         paint-order: stroke fill;
+    }
+
+    :global(.dark) .banner-title {
+        color: var(--title-dark);
     }
 
     /* 作者显示/隐藏动画 */
