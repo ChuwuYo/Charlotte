@@ -35,6 +35,7 @@ export type SiteConfig = {
 				author?: { light: string; dark: string } | "default";
 			};
 			quoteFloat?: boolean;
+			blend?: "normal" | "plus-lighter"; // 副标题、角标与作者的混合模式，默认 "normal"（不影响主标题）
 		};
 	};
 	toc: {

@@ -2,38 +2,56 @@
 import { siteConfig } from "@/config";
 import Typewriter from "./Typewriter.astro";
 
-const { title, subtitle, color, quoteFloat } = siteConfig.banner.text || {};
+const { title, subtitle, color, quoteFloat, blend } =
+	siteConfig.banner.text || {};
+const usePlusLighter = blend === "plus-lighter";
 // 过滤掉空的 text，允许在数据文件中保留空占位符
 const validSubtitles = subtitle?.filter((s) => s.text?.trim()) || [];
 const subtitlesJson = JSON.stringify(validSubtitles).replace(/</g, "\\u003c");
 
 function getColorOrDefault(
 	colorValue: { light: string; dark: string } | "default" | undefined,
+	fallback = "#ffffff",
 ) {
 	return colorValue === "default" || !colorValue
-		? { light: "#ffffff", dark: "#ffffff" }
+		? { light: fallback, dark: fallback }
 		: colorValue;
 }
 
+const blendSilver = "oklch(0.86 0.012 240)";
 const titleColor = getColorOrDefault(color?.title);
-const subtitleColor = getColorOrDefault(color?.subtitle);
-const authorColor = getColorOrDefault(color?.author);
+const subtitleColor = getColorOrDefault(
+	color?.subtitle,
+	usePlusLighter ? blendSilver : "#ffffff",
+);
+const authorColor = getColorOrDefault(
+	color?.author,
+	usePlusLighter ? blendSilver : "#ffffff",
+);
 ---
 
 {(title || validSubtitles.length > 0) && (
     <div class="banner-text-container text-center pointer-events-none select-none w-full max-w-page mx-auto px-8 sm:px-10 md:px-12 mb-8 md:mb-0">
         {title && (
-            <h1 class="banner-title text-3xl sm:text-4xl md:text-5xl font-bold mb-8 tracking-wider break-words" style={titleColor ? `color: light-dark(${titleColor.light}, ${titleColor.dark})` : undefined}>{title}</h1>
+            <h1
+                class="banner-title text-3xl sm:text-4xl md:text-5xl font-bold mb-8 tracking-wider break-words"
+                style={`--title-light: ${titleColor.light}; --title-dark: ${titleColor.dark}`}
+            >{title}</h1>
         )}
 
         {validSubtitles.length > 0 && (
-            <div class="relative inline-block max-w-full">
+            <div
+                class:list={[
+                    "banner-subtitle-group relative inline-block max-w-full",
+                    usePlusLighter && "banner-blend-lighter",
+                ]}
+                style={`--subtitle-light: ${subtitleColor.light}; --subtitle-dark: ${subtitleColor.dark}; --author-light: ${authorColor.light}; --author-dark: ${authorColor.dark}`}
+            >
                 <!-- Tight geometric corner brackets (『 / 』) without CJK glyph transparent bearings -->
                 <span
                     aria-hidden="true"
                     class="quote-bracket quote-left absolute -top-1.5 -left-4 sm:-left-5 md:-left-7 w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 transition-opacity duration-300"
                     class:list={[quoteFloat && "quote-float"]}
-                    style={`color: light-dark(${subtitleColor.light}, ${subtitleColor.dark})`}
                 >
                     <svg viewBox="0 0 20 20" class="w-full h-full block" fill="none">
                         <path d="M1 1H19V6.5H6.5V19H1Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="miter" />
@@ -43,7 +61,6 @@ const authorColor = getColorOrDefault(color?.author);
                     aria-hidden="true"
                     class="quote-bracket quote-right absolute -bottom-1.5 -right-4 sm:-right-5 md:-right-7 w-3.5 h-3.5 sm:w-4 sm:h-4 md:w-5 md:h-5 transition-opacity duration-300"
                     class:list={[quoteFloat && "quote-float-delayed"]}
-                    style={`color: light-dark(${subtitleColor.light}, ${subtitleColor.dark})`}
                 >
                     <svg viewBox="0 0 20 20" class="w-full h-full block rotate-180" fill="none">
                         <path d="M1 1H19V6.5H6.5V19H1Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="miter" />
@@ -51,13 +68,13 @@ const authorColor = getColorOrDefault(color?.author);
                 </span>
 
                 <!-- 打字机文本 -->
-                <div class="flex items-center justify-center text-lg sm:text-xl md:text-2xl font-medium min-h-8 px-2" style={`color: light-dark(${subtitleColor.light}, ${subtitleColor.dark})`}>
+                <div class="typewriter-line drop-shadow-md flex items-center justify-center text-lg sm:text-xl md:text-2xl font-medium min-h-8 px-2">
                     <Typewriter
                         typeSpeed={100}
                         deleteSpeed={50}
                         delay={3000}
                         startDelay={2000}
-                        class="drop-shadow-md break-words"
+                        class="break-words"
                     />
                 </div>
 
@@ -65,7 +82,6 @@ const authorColor = getColorOrDefault(color?.author);
                 <div class="absolute -bottom-8 sm:-bottom-10 left-0 right-0 flex justify-center">
                     <div
                         class="typewriter-author text-sm md:text-base font-light tracking-wide max-w-[90vw] px-2 whitespace-nowrap"
-                        style={`color: light-dark(${authorColor.light}, ${authorColor.dark})`}
                     ></div>
                 </div>
 
@@ -76,8 +92,61 @@ const authorColor = getColorOrDefault(color?.author);
 )}
 
 <style>
+    .banner-subtitle-group {
+        --subtitle-color: var(--subtitle-light);
+        --author-color: var(--author-light);
+    }
+
+    :global(.dark) .banner-subtitle-group {
+        --subtitle-color: var(--subtitle-dark);
+        --author-color: var(--author-dark);
+    }
+
+    .typewriter-line {
+        color: var(--subtitle-color);
+    }
+
     .quote-bracket {
+        color: var(--subtitle-color);
         opacity: 0.8;
+    }
+
+    @supports (mix-blend-mode: plus-lighter) and (color: color-mix(in oklch, white 50%, transparent)) {
+        .banner-blend-lighter .typewriter-line {
+            mix-blend-mode: plus-lighter;
+            color: color-mix(in oklch, var(--subtitle-color) 76%, transparent);
+            filter: none;
+        }
+
+        .banner-blend-lighter .quote-bracket {
+            mix-blend-mode: plus-lighter;
+            color: color-mix(in oklch, var(--subtitle-color) 66%, transparent);
+            opacity: 1;
+        }
+
+        .banner-blend-lighter .typewriter-author {
+            mix-blend-mode: plus-lighter;
+            color: color-mix(in oklch, var(--author-color) 68%, transparent);
+        }
+    }
+
+    @media (prefers-contrast: more) {
+        .banner-blend-lighter .typewriter-line {
+            mix-blend-mode: normal;
+            color: var(--subtitle-color);
+            filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.25));
+        }
+
+        .banner-blend-lighter .quote-bracket {
+            mix-blend-mode: normal;
+            color: var(--subtitle-color);
+            opacity: 0.9;
+        }
+
+        .banner-blend-lighter .typewriter-author {
+            mix-blend-mode: normal;
+            color: var(--author-color);
+        }
     }
 
     /* Symmetric ±1 spacing oscillation around optical rest position */
@@ -98,6 +167,7 @@ const authorColor = getColorOrDefault(color?.author);
 
     /* 主标题增强可读性 */
     .banner-title {
+        color: var(--title-light);
         text-shadow:
             0 0 1px oklch(0.75 0.14 var(--hue) / 0.8),
             0 0 3px oklch(0.75 0.14 var(--hue) / 0.6),
@@ -107,8 +177,13 @@ const authorColor = getColorOrDefault(color?.author);
         paint-order: stroke fill;
     }
 
+    :global(.dark) .banner-title {
+        color: var(--title-dark);
+    }
+
     /* 作者显示/隐藏动画 */
     .typewriter-author {
+        color: var(--author-color);
         transition: opacity 1200ms ease;
         opacity: 0;
     }
