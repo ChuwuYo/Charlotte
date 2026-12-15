@@ -2,17 +2,16 @@ import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { unified } from "@astrojs/markdown-remark";
 import sitemap from "@astrojs/sitemap";
-import svelte from "@astrojs/svelte";
 import { pluginCollapsibleSections } from "@expressive-code/plugin-collapsible-sections";
 import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig, fontProviders } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 import icon from "astro-icon";
+import { raw as hastRaw } from "hast-util-raw";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
 import rehypeComponents from "rehype-components"; /* Render the custom directive content */
 import rehypeKatex from "rehype-katex";
-import { raw as hastRaw } from "hast-util-raw";
 import rehypeSlug from "rehype-slug";
 import remarkDirective from "remark-directive"; /* Handle directives */
 import remarkGithubAdmonitionsToDirectives from "remark-github-admonitions-to-directives";
@@ -28,7 +27,7 @@ import { rehypeLazyIframe } from "./src/plugins/rehype-lazy-iframe.mjs";
 import { rehypePublicImageSize } from "./src/plugins/rehype-public-image-size.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
-import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
+import { remarkReadingTime } from "./src/plugins/remark-reading-time.js";
 
 // npm provider, installed files only. Astro reads local fonts by path, not file:// URL;
 // subset is read from the Fontsource file name (roboto-latin-400-normal.woff2) so preload can filter on it
@@ -195,7 +194,6 @@ export default defineConfig({
 				showCopyToClipboardButton: false,
 			},
 		}),
-		svelte(),
 		sitemap(),
 	],
 	markdown: {

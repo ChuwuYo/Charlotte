@@ -7,6 +7,7 @@ import {
 	initCollapsibleToc,
 	initCollapsibleTocButton,
 } from "./collapsible-toc";
+import { initDisplaySettings } from "./display-settings";
 import { initDropdowns } from "./dropdown";
 import { initImageLoader } from "./image-loader";
 import { initLinkWarmup } from "./link-warmup";
@@ -14,6 +15,8 @@ import { initPageScrollbar } from "./page-scrollbar";
 import { initPanels } from "./panels";
 import { initRouter } from "./router";
 import { initScrollState } from "./scroll-state";
+import { initSearch } from "./search";
+import { initThemeSwitch } from "./theme-switch";
 import { initToc } from "./toc";
 import { initUptime } from "./uptime";
 import { initWidgetCollapse } from "./widget-collapse";
@@ -27,6 +30,9 @@ initPageScrollbar();
 initToc();
 initBackToTop();
 initPanels();
+initThemeSwitch();
+initDisplaySettings();
+initSearch();
 initDropdowns();
 initWidgetCollapse();
 initCodeCopy();

@@ -5,13 +5,12 @@ import { LinkPresets } from "../constants/link-presets";
 import I18nKey from "../i18n/i18nKey";
 import { i18n } from "../i18n/translation";
 import { LinkPreset, type NavBarLink } from "../types/config";
-import { iconData } from "../utils/icon-data";
 import { url } from "../utils/url-utils";
-import LightDarkSwitch from "./LightDarkSwitch.svelte";
+import LightDarkSwitch from "./LightDarkSwitch.astro";
 import ImageWrapper from "./misc/ImageWrapper.astro";
 import NavDropdown from "./NavDropdown.astro";
-import Search from "./Search.svelte";
-import DisplaySettings from "./widget/DisplaySettings.svelte";
+import Search from "./Search.astro";
+import DisplaySettings from "./widget/DisplaySettings.astro";
 import NavMenuPanel from "./widget/NavMenuPanel.astro";
 
 const className = Astro.props.class;
@@ -32,17 +31,6 @@ let links: NavBarLink[] = navBarConfig.links.map(
 		return item;
 	},
 );
-
-const themeIcons = iconData([
-	"material-symbols:wb-sunny-outline-rounded",
-	"material-symbols:dark-mode-outline-rounded",
-	"material-symbols:radio-button-partial-outline",
-]);
-const searchIcons = iconData([
-	"material-symbols:search",
-	"fa6-solid:chevron-right",
-]);
-const settingsIcons = iconData(["fa6-solid:arrow-rotate-left"]);
 ---
 <div id="navbar" class="z-50 onload-animation" style={`--navbar-opacity: ${opacityValue};`}>
     <div class="absolute h-8 left-0 right-0 -top-8 bg-[var(--card-bg)] pointer-events-none" style={`opacity: ${opacityValue};`}></div>
@@ -80,7 +68,7 @@ const settingsIcons = iconData(["fa6-solid:arrow-rotate-left"]);
         </div>
         <div class="navbar-controls flex items-center" data-post-mode={hideButtonsOnPostPage ? "" : undefined}>
             <div class="search-container">
-                <Search icons={searchIcons} client:load></Search>
+                <Search />
             </div>
             <div class="buttons-container flex">
                 {!siteConfig.themeColor.fixed && (
@@ -88,17 +76,14 @@ const settingsIcons = iconData(["fa6-solid:arrow-rotate-left"]);
                             <Icon name="material-symbols:palette-outline" class="icon-5"></Icon>
                         </button>
                 )}
-                <LightDarkSwitch icons={themeIcons} client:only="svelte">
-                    <!-- 占位，防止导航偏移 -->
-                    <div slot="fallback" class="h-11 w-11"></div>
-                </LightDarkSwitch>
+                <LightDarkSwitch />
             </div>
             <button aria-label="Menu" class="btn-plain scale-animation rounded-lg md:w-11 md:h-11 w-12 h-12 press md:!hidden" id="nav-menu-switch" aria-controls="nav-menu-panel" aria-expanded="false">
                 <Icon name="material-symbols:menu-rounded" class="icon-5"></Icon>
             </button>
         </div>
         <NavMenuPanel links={links}></NavMenuPanel>
-        {!siteConfig.themeColor.fixed && <DisplaySettings icons={settingsIcons} client:only="svelte"></DisplaySettings>}
+        {!siteConfig.themeColor.fixed && <DisplaySettings />}
     </div>
 </div>
 

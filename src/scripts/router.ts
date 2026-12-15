@@ -26,6 +26,7 @@ const KEEP_ATTRS = [
 	"data-overlay-scrollbar",
 	"data-past-banner",
 	"data-no-transition",
+	"data-theme-mode",
 ];
 // Set by the router on the live root during a navigation
 const ASTRO_ATTRS = ["data-astro-transition", "data-astro-transition-fallback"];
@@ -180,21 +181,6 @@ function moveFrame(
 	});
 }
 
-// client:only islands render nothing until hydrated; keep the old content height so the frame below does not jump
-function holdHeight(main: HTMLElement, height: number, islands: Element[]) {
-	main.style.minHeight = `${height}px`;
-	const start = performance.now();
-	const check = () => {
-		if (
-			islands.some((el) => !el.childElementCount) &&
-			performance.now() - start < 2000
-		)
-			requestAnimationFrame(check);
-		else main.style.minHeight = "";
-	};
-	requestAnimationFrame(check);
-}
-
 // Root attributes: only changed ones are written, missing ones removed
 function swapRootAttributes(doc: Document) {
 	const next = doc.documentElement;
@@ -218,14 +204,6 @@ function swapRegions(doc: Document, enter: string) {
 	for (const el of document.querySelectorAll(".astro-route-announcer"))
 		el.remove();
 	const restoreFocus = swapFunctions.saveFocus();
-	const islands = REGIONS.flatMap((id) => [
-		...(doc
-			.getElementById(id)
-			?.querySelectorAll("astro-island[client='only']") ?? []),
-	]);
-	const height = islands.length
-		? (document.getElementById("main")?.offsetHeight ?? 0)
-		: 0;
 	for (const id of REGIONS) {
 		const next = doc.getElementById(id);
 		if (!next) continue;
@@ -234,10 +212,7 @@ function swapRegions(doc: Document, enter: string) {
 	}
 	restoreFocus();
 	const main = document.getElementById("main");
-	if (main) {
-		syncImages(main, true);
-		if (islands.length) holdHeight(main, height, islands);
-	}
+	if (main) syncImages(main, true);
 }
 
 const linked = (sel: string) => !!document.querySelector(sel);
@@ -273,11 +248,7 @@ function preloadStyle(href: string) {
 function preloadModule(src: string) {
 	if (!sameOrigin(src)) return;
 	const v = CSS.escape(src);
-	if (
-		linked(`script[src="${v}"], link[href="${v}"]`) ||
-		linked(`astro-island[component-url="${v}"]`)
-	)
-		return;
+	if (linked(`script[src="${v}"], link[href="${v}"]`)) return;
 	const link = document.createElement("link");
 	link.rel = "modulepreload";
 	link.href = src;
@@ -287,15 +258,6 @@ function preloadModule(src: string) {
 // Assets the next document references that the manifest did not list
 function preloadFromDocument(doc: Document | undefined) {
 	if (!doc || doc === document) return;
-	for (const island of doc.querySelectorAll("astro-island"))
-		for (const attr of [
-			"component-url",
-			"renderer-url",
-			"before-hydration-url",
-		]) {
-			const url = island.getAttribute(attr);
-			if (url) preloadModule(url);
-		}
 	// Only warm the first two eager images before swap; lazy body images load on scroll
 	const imgs = REGIONS.flatMap((id) => [
 		...(doc.getElementById(id)?.querySelectorAll('img:not([loading="lazy"])') ??
@@ -402,8 +364,10 @@ export function initRouter(): void {
 		const next = e.newDocument.documentElement;
 		next.classList.toggle("dark", root.classList.contains("dark"));
 		next.setAttribute("style", root.getAttribute("style") ?? "");
-		for (const name of KEEP_ATTRS)
-			if (root.hasAttribute(name)) next.setAttribute(name, "");
+		for (const name of KEEP_ATTRS) {
+			const val = root.getAttribute(name);
+			if (val !== null) next.setAttribute(name, val);
+		}
 		const sameFrame = REGIONS.every(
 			(id) =>
 				!document.getElementById(id) === !e.newDocument.getElementById(id),

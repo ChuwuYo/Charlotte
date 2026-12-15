@@ -24,6 +24,7 @@ const fixedSettings = siteConfig.themeColor.fixed;
 			theme === "dark" ||
 			(theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
 		root.classList.toggle("dark", dark);
+		root.dataset.themeMode = theme;
 		const hue = localStorage.getItem("hue") ?? "";
 		if (!fixedSettings && /^\d{1,3}$/.test(hue) && Number(hue) <= 360)
 			root.style.setProperty("--hue", hue);

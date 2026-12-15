@@ -68,6 +68,7 @@ function isDark(theme: LIGHT_DARK_MODE): boolean {
 
 export function applyThemeToDocument(theme: LIGHT_DARK_MODE): void {
 	const dark = isDark(theme);
+	root().dataset.themeMode = theme;
 	withoutTransitions(() => root().classList.toggle("dark", dark));
 }
 
@@ -81,6 +82,7 @@ let activeTransition: ViewTransition | undefined;
 export function setTheme(theme: LIGHT_DARK_MODE): void {
 	localStorage.setItem("theme", theme);
 	const r = root();
+	r.dataset.themeMode = theme;
 	const dark = isDark(theme);
 	if (dark === (pendingDark ?? r.classList.contains("dark"))) return;
 	if (
