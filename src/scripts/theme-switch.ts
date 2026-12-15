@@ -30,7 +30,6 @@ export function initThemeSwitch(): void {
 	let releaseFrame = 0;
 
 	const syncUI = () => {
-		document.documentElement.dataset.themeMode = mode;
 		for (const btn of radioBtns) {
 			const active = btn.dataset.themeOption === mode;
 			btn.classList.toggle("current-theme-btn", active);
@@ -157,10 +156,17 @@ export function initThemeSwitch(): void {
 			!wrapper.hasAttribute("data-keep-open")
 		)
 			return;
-		wrapper.dataset.dismissed = "";
+		if (activeInWrapper || wrapper.matches(":hover")) {
+			wrapper.dataset.dismissed = "";
+		}
 		delete wrapper.dataset.keepOpen;
 		if (panel?.contains(document.activeElement)) {
 			switchBtn?.focus();
 		}
+	});
+
+	document.addEventListener("astro:before-preparation", () => {
+		cancelAnimationFrame(releaseFrame);
+		delete wrapper.dataset.keepOpen;
 	});
 }

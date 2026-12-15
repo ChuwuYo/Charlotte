@@ -27,7 +27,7 @@ import { rehypeLazyIframe } from "./src/plugins/rehype-lazy-iframe.mjs";
 import { rehypePublicImageSize } from "./src/plugins/rehype-public-image-size.mjs";
 import { parseDirectiveNode } from "./src/plugins/remark-directive-rehype.js";
 import { remarkExcerpt } from "./src/plugins/remark-excerpt.js";
-import { remarkReadingTime } from "./src/plugins/remark-reading-time.js";
+import { remarkReadingTime } from "./src/plugins/remark-reading-time.mjs";
 
 // npm provider, installed files only. Astro reads local fonts by path, not file:// URL;
 // subset is read from the Fontsource file name (roboto-latin-400-normal.woff2) so preload can filter on it

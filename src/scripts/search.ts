@@ -88,10 +88,12 @@ export function initSearch(): void {
 	let keyword = "";
 	let results: SearchResult[] = [];
 	let remaining: PagefindResultItem[] = [];
-	let searched = false;
+	let searchedQuery: string | null = null;
+	let searching = false;
 	let loadingMore = false;
-	// Drop responses from searches superseded by newer input, dismiss, or navigation
-	let seq = 0;
+	// Separate tokens so cancelling an in-flight search/loadMore never corrupts committed results
+	let searchSeq = 0;
+	let loadMoreSeq = 0;
 	// Suppress synchronous focus-return reopen when Escape closes the desktop panel
 	let ignoreDesktopFocus = false;
 
@@ -142,7 +144,8 @@ export function initSearch(): void {
 		appendBatch?: SearchResult[],
 	) => {
 		if (!container) return;
-		const visible = results.length > 0 || (searched && keyword.trim() !== "");
+		const visible =
+			results.length > 0 || (searchedQuery !== null && keyword.trim() !== "");
 		container.hidden = !visible;
 		if (!visible) {
 			container.replaceChildren();
@@ -194,7 +197,11 @@ export function initSearch(): void {
 			const btn =
 				container?.querySelector<HTMLButtonElement>("[data-search-more]");
 			if (!btn) continue;
-			btn.disabled = loadingMore;
+			if (remaining.length === 0) {
+				btn.remove();
+				continue;
+			}
+			btn.disabled = loadingMore || searching;
 			btn.textContent = loadingMore
 				? labels.loading
 				: `${labels.showMore} (${remaining.length})`;
@@ -243,7 +250,8 @@ export function initSearch(): void {
 		switchBtn?.setAttribute("aria-expanded", "true");
 		setMobileActive(true);
 		warmPagefind();
-		if (keyword.trim() && !searched) void search(keyword, false);
+		const trimmed = keyword.trim();
+		if (trimmed && searchedQuery !== trimmed) void search(keyword, false);
 		requestAnimationFrame(() => {
 			if (mobileDialog.open) mobileInput?.focus();
 		});
@@ -265,31 +273,48 @@ export function initSearch(): void {
 		desktopPanel.classList.toggle("float-panel-closed", !open);
 	};
 
+	const cancelInFlight = () => {
+		++searchSeq;
+		++loadMoreSeq;
+		searching = false;
+		loadingMore = false;
+		syncLoadMoreButtons();
+	};
+
 	async function search(raw: string, desktop: boolean): Promise<void> {
-		const id = ++seq;
+		const id = ++searchSeq;
+		++loadMoreSeq;
 		loadingMore = false;
 		const query = raw.trim();
 		if (!query) {
+			searching = false;
 			if (desktop) setDesktopPanelOpen(false);
 			results = [];
 			remaining = [];
-			searched = false;
+			searchedQuery = null;
 			renderAll();
 			return;
 		}
-		remaining = [];
-		searched = false;
+		searching = true;
+		syncLoadMoreButtons();
+		if (results.length === 0 && searchedQuery !== null) {
+			searchedQuery = null;
+			renderAll();
+		}
 		try {
 			if (import.meta.env.DEV) {
 				results = FAKE_RESULT;
 				remaining = [];
-				searched = true;
+				searchedQuery = query;
+				searching = false;
 			} else {
 				const pagefind = await loadPagefind();
-				if (id !== seq) return;
+				if (id !== searchSeq) return;
 				if (!pagefind) {
+					searching = false;
 					results = [];
 					remaining = [];
+					searchedQuery = null;
 					renderAll();
 					if (desktop) setDesktopPanelOpen(false);
 					return;
@@ -298,18 +323,21 @@ export function initSearch(): void {
 				const head = response.results.slice(0, PAGE_SIZE);
 				const tail = response.results.slice(PAGE_SIZE);
 				const data = await Promise.all(head.map((item) => item.data()));
-				if (id !== seq) return;
+				if (id !== searchSeq) return;
+				searching = false;
 				results = data;
 				remaining = tail;
-				searched = true;
+				searchedQuery = query;
 			}
 			renderAll();
 			if (desktop) setDesktopPanelOpen(true);
 		} catch (error) {
 			console.error("Search error:", error);
-			if (id !== seq) return;
+			if (id !== searchSeq) return;
+			searching = false;
 			results = [];
 			remaining = [];
+			searchedQuery = null;
 			renderAll();
 			if (desktop) setDesktopPanelOpen(false);
 		}
@@ -318,22 +346,22 @@ export function initSearch(): void {
 	async function loadMore(e: MouseEvent): Promise<void> {
 		// Keep panels.ts document click listener from treating a removed button as an outside click
 		e.stopPropagation();
-		if (loadingMore || remaining.length === 0) return;
-		const id = seq;
+		if (searching || loadingMore || remaining.length === 0) return;
+		const id = ++loadMoreSeq;
 		loadingMore = true;
 		syncLoadMoreButtons();
 		const batch = remaining.slice(0, PAGE_SIZE);
 		const nextTail = remaining.slice(PAGE_SIZE);
 		try {
 			const data = await Promise.all(batch.map((item) => item.data()));
-			if (id !== seq) return;
+			if (id !== loadMoreSeq) return;
 			results = [...results, ...data];
 			remaining = nextTail;
 			loadingMore = false;
 			renderAll(data);
 		} catch (error) {
 			console.error("Search load more error:", error);
-			if (id === seq) {
+			if (id === loadMoreSeq) {
 				loadingMore = false;
 				syncLoadMoreButtons();
 			}
@@ -371,9 +399,7 @@ export function initSearch(): void {
 	switchBtn?.addEventListener("focus", warmPagefind);
 
 	mobileDialog?.addEventListener("close", () => {
-		++seq;
-		loadingMore = false;
-		syncLoadMoreButtons();
+		cancelInFlight();
 		setMobileActive(false);
 		switchBtn?.setAttribute("aria-expanded", "false");
 		mobileInput?.blur();
@@ -402,9 +428,7 @@ export function initSearch(): void {
 	});
 
 	desktopPanel.addEventListener("panel:close", () => {
-		++seq;
-		loadingMore = false;
-		syncLoadMoreButtons();
+		cancelInFlight();
 		ignoreDesktopFocus = true;
 		queueMicrotask(() => {
 			ignoreDesktopFocus = false;
@@ -412,9 +436,7 @@ export function initSearch(): void {
 	});
 
 	document.addEventListener("astro:before-preparation", () => {
-		++seq;
-		loadingMore = false;
-		syncLoadMoreButtons();
+		cancelInFlight();
 		closeMobile();
 	});
 }

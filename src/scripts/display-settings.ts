@@ -56,14 +56,19 @@ export function initDisplaySettings(): void {
 	const endDrag = () => {
 		removeEventListener("pointerup", endDrag);
 		removeEventListener("pointercancel", endDrag);
+		removeEventListener("blur", endDrag);
 		resumeTransitions?.();
 		resumeTransitions = undefined;
 	};
-	const startDrag = () => {
+	const startDrag = (e: PointerEvent) => {
+		if (e.button !== 0) return;
+		if (resumeTransitions) endDrag();
 		resumeTransitions = pauseTransitions();
 		addEventListener("pointerup", endDrag, { once: true });
 		addEventListener("pointercancel", endDrag, { once: true });
+		addEventListener("blur", endDrag, { once: true });
 	};
+	panel.addEventListener("panel:close", endDrag);
 
 	const commitHue = () => {
 		saveHue(hue);

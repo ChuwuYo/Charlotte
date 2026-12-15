@@ -45,7 +45,7 @@ const loadingLabel = i18n(I18nKey.loading);
     data-i18n-loading={loadingLabel}
     class="float-panel float-panel-closed search-panel hidden lg:flex flex-col absolute w-120 top-16 right-0 shadow-2xl rounded-2xl"
 >
-    <div class="search-results flex-1 min-h-0 overflow-y-auto overscroll-contain p-2" data-search-results="desktop" hidden></div>
+    <div class="search-results flex-1 min-h-0 overflow-y-auto overscroll-contain p-2" data-search-results="desktop" aria-live="polite" hidden></div>
 </div>
 
 <!-- toggle btn for phone/tablet view -->
@@ -94,7 +94,7 @@ const loadingLabel = i18n(I18nKey.loading);
             {cancelLabel}
         </button>
     </div>
-    <div class="search-results flex-1 min-h-0 overflow-y-auto overscroll-contain p-2" data-search-results="mobile" hidden></div>
+    <div class="search-results flex-1 min-h-0 overflow-y-auto overscroll-contain p-2" data-search-results="mobile" aria-live="polite" hidden></div>
 </dialog>
 
 <!-- Static template cloned per search result (zero client icon runtime, zero HTML string concat) -->

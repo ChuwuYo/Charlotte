@@ -56,10 +56,6 @@ function close({ id, toggle, focusReturn }: PanelConfig, restoreFocus = false) {
 
 export function closePanels(restoreFocus = false): void {
 	for (const panel of PANELS) close(panel, restoreFocus);
-	document
-		.getElementById("scheme-switch")
-		?.closest<HTMLElement>(".theme-switch")
-		?.removeAttribute("data-keep-open");
 }
 
 export function initPanels(): void {
