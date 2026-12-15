@@ -10,8 +10,6 @@
 @import "./photoswipe.css" layer(components);
 @import "./scrollbar.css" layer(base);
 @import "./transition.css";
-@import "./markdown.css";
-@import "./markdown-extend.css";
 
 /* :is() adds .dark's specificity, so dark: utilities win over plain ones */
 @custom-variant dark (&:is(.dark *));

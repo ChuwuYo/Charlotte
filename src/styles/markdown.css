@@ -1,3 +1,5 @@
+@reference "./global.css";
+
 .custom-md {
     font-size: var(--text-prose);
 
