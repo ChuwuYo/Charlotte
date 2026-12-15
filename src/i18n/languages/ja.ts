@@ -68,4 +68,5 @@ export const ja: Translation = {
 	[Key.clear]: "クリア",
 	[Key.noResults]: "一致する結果がありません",
 	[Key.showMore]: "もっと見る",
+	[Key.resetToDefault]: "デフォルトに戻す",
 };

@@ -156,9 +156,7 @@ export function initThemeSwitch(): void {
 			!wrapper.hasAttribute("data-keep-open")
 		)
 			return;
-		if (activeInWrapper || wrapper.matches(":hover")) {
-			wrapper.dataset.dismissed = "";
-		}
+		wrapper.dataset.dismissed = "";
 		delete wrapper.dataset.keepOpen;
 		if (panel?.contains(document.activeElement)) {
 			switchBtn?.focus();

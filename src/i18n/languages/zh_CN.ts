@@ -67,4 +67,5 @@ export const zh_CN: Translation = {
 	[Key.clear]: "清空",
 	[Key.noResults]: "没有找到相关内容",
 	[Key.showMore]: "显示更多",
+	[Key.resetToDefault]: "恢复默认",
 };

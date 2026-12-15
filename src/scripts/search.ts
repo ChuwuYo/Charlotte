@@ -89,6 +89,7 @@ export function initSearch(): void {
 	let results: SearchResult[] = [];
 	let remaining: PagefindResultItem[] = [];
 	let searchedQuery: string | null = null;
+	let inFlightQuery: string | null = null;
 	let searching = false;
 	let loadingMore = false;
 	// Separate tokens so cancelling an in-flight search/loadMore never corrupts committed results
@@ -251,7 +252,12 @@ export function initSearch(): void {
 		setMobileActive(true);
 		warmPagefind();
 		const trimmed = keyword.trim();
-		if (trimmed && searchedQuery !== trimmed) void search(keyword, false);
+		if (
+			trimmed &&
+			searchedQuery !== trimmed &&
+			!(searching && inFlightQuery === trimmed)
+		)
+			void search(keyword, false);
 		requestAnimationFrame(() => {
 			if (mobileDialog.open) mobileInput?.focus();
 		});
@@ -277,6 +283,7 @@ export function initSearch(): void {
 		++searchSeq;
 		++loadMoreSeq;
 		searching = false;
+		inFlightQuery = null;
 		loadingMore = false;
 		syncLoadMoreButtons();
 	};
@@ -288,6 +295,7 @@ export function initSearch(): void {
 		const query = raw.trim();
 		if (!query) {
 			searching = false;
+			inFlightQuery = null;
 			if (desktop) setDesktopPanelOpen(false);
 			results = [];
 			remaining = [];
@@ -296,6 +304,7 @@ export function initSearch(): void {
 			return;
 		}
 		searching = true;
+		inFlightQuery = query;
 		syncLoadMoreButtons();
 		if (results.length === 0 && searchedQuery !== null) {
 			searchedQuery = null;
@@ -307,11 +316,13 @@ export function initSearch(): void {
 				remaining = [];
 				searchedQuery = query;
 				searching = false;
+				inFlightQuery = null;
 			} else {
 				const pagefind = await loadPagefind();
 				if (id !== searchSeq) return;
 				if (!pagefind) {
 					searching = false;
+					inFlightQuery = null;
 					results = [];
 					remaining = [];
 					searchedQuery = null;
@@ -325,6 +336,7 @@ export function initSearch(): void {
 				const data = await Promise.all(head.map((item) => item.data()));
 				if (id !== searchSeq) return;
 				searching = false;
+				inFlightQuery = null;
 				results = data;
 				remaining = tail;
 				searchedQuery = query;
@@ -335,6 +347,7 @@ export function initSearch(): void {
 			console.error("Search error:", error);
 			if (id !== searchSeq) return;
 			searching = false;
+			inFlightQuery = null;
 			results = [];
 			remaining = [];
 			searchedQuery = null;
