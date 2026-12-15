@@ -68,4 +68,5 @@ export const zh_TW: Translation = {
 	[Key.clear]: "清空",
 	[Key.noResults]: "沒有找到相關內容",
 	[Key.showMore]: "顯示更多",
+	[Key.resetToDefault]: "恢復預設",
 };

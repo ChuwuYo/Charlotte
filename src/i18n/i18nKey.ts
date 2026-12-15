@@ -64,6 +64,7 @@ enum I18nKey {
 	clear = "clear",
 	noResults = "noResults",
 	showMore = "showMore",
+	resetToDefault = "resetToDefault",
 }
 
 export default I18nKey;

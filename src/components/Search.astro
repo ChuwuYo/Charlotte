@@ -1,0 +1,212 @@
+---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
+import { Icon } from "astro-icon/components";
+
+const searchLabel = i18n(I18nKey.search);
+const clearLabel = i18n(I18nKey.clear);
+const cancelLabel = i18n(I18nKey.cancel);
+const noResultsLabel = i18n(I18nKey.noResults);
+const showMoreLabel = i18n(I18nKey.showMore);
+const loadingLabel = i18n(I18nKey.loading);
+---
+
+<!-- search bar for desktop view -->
+<div id="search-bar" class="group search-container hidden lg:flex relative items-center h-11 mr-2 rounded-lg
+      bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
+      dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
+">
+    <Icon name="material-symbols:search" class="absolute icon-5 pointer-events-none ml-3 my-auto text-30" />
+    <input
+        id="search-input-desktop"
+        name="search"
+        enterkeyhint="search"
+        aria-label={searchLabel}
+        placeholder={searchLabel}
+        class="motion-safe:transition-[width] pl-10 pr-9 text-ui bg-transparent outline-0
+          h-full w-40 group-focus-within:w-60 text-75 placeholder:text-50"
+    />
+    <button
+        type="button"
+        data-search-clear="desktop"
+        aria-label={clearLabel}
+        hidden
+        class="absolute right-2 w-6 h-6 rounded-full flex items-center justify-center text-50 hover:text-90 hover:bg-black/10 dark:hover:bg-white/10 transition-ui"
+    >
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+    </button>
+</div>
+
+<!-- desktop non-modal dropdown panel -->
+<div
+    id="search-panel"
+    data-i18n-no-results={noResultsLabel}
+    data-i18n-show-more={showMoreLabel}
+    data-i18n-loading={loadingLabel}
+    class="float-panel float-panel-closed search-panel hidden lg:flex flex-col absolute w-120 top-16 right-0 shadow-2xl rounded-2xl"
+>
+    <div class="search-results flex-1 min-h-0 overflow-y-auto overscroll-contain p-2" data-search-results="desktop" aria-live="polite" hidden></div>
+</div>
+
+<!-- toggle btn for phone/tablet view -->
+<button
+    type="button"
+    id="search-switch"
+    aria-label={searchLabel}
+    aria-controls="search-dialog"
+    aria-expanded="false"
+    class="btn-plain scale-animation lg:!hidden rounded-lg w-11 h-11 press"
+>
+    <Icon name="material-symbols:search" class="icon-5" />
+</button>
+
+<!-- mobile/tablet native top-layer modal search sheet -->
+<dialog id="search-dialog" aria-label={searchLabel} class="search-dialog search-panel lg:hidden">
+    <div class="flex items-center gap-2 p-2.5 border-b border-black/5 dark:border-white/10 shrink-0">
+        <div id="search-bar-inside" class="search-container flex flex-1 min-w-0 items-center h-11 rounded-xl px-3 gap-2
+          bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
+          dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
+      ">
+            <Icon name="material-symbols:search" class="icon-5 shrink-0 pointer-events-none text-30" />
+            <input
+                id="search-input-mobile"
+                name="search"
+                enterkeyhint="search"
+                aria-label={searchLabel}
+                placeholder={searchLabel}
+                class="flex-1 min-w-0 w-full h-full text-input bg-transparent outline-0 text-75 placeholder:text-50"
+            />
+            <button
+                type="button"
+                data-search-clear="mobile"
+                aria-label={clearLabel}
+                hidden
+                class="w-7 h-7 shrink-0 rounded-full flex items-center justify-center text-50 hover:text-90 bg-black/5 dark:bg-white/10 transition-ui"
+            >
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+            </button>
+        </div>
+        <button
+            type="button"
+            data-search-cancel
+            class="shrink-0 px-2.5 h-11 rounded-xl text-sm font-bold text-(--primary-text) hover:bg-(--btn-plain-bg-hover) active:bg-(--btn-plain-bg-active) transition-ui"
+        >
+            {cancelLabel}
+        </button>
+    </div>
+    <div class="search-results flex-1 min-h-0 overflow-y-auto overscroll-contain p-2" data-search-results="mobile" aria-live="polite" hidden></div>
+</dialog>
+
+<!-- Static template cloned per search result (zero client icon runtime, zero HTML string concat) -->
+<template id="search-result-tpl">
+    <a class="search-result-item transition-ui group block rounded-xl px-3 py-2.5 hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]">
+        <div class="transition-ui text-90 flex items-center justify-between gap-2 text-base font-bold group-hover:text-[var(--primary-text)]">
+            <span class="truncate" data-title></span>
+            <Icon name="fa6-solid:chevron-right" is:inline class="icon-3 shrink-0 text-(--primary-text)" />
+        </div>
+        <div class="text-meta text-50 mt-0.5 line-clamp-2" data-excerpt></div>
+    </a>
+</template>
+
+<style>
+  input:focus {
+    outline: 0;
+  }
+  input {
+    caret-color: var(--primary);
+  }
+  .search-container {
+    border: 2px solid transparent;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .search-container:focus-within {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .search-container:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+    }
+  }
+
+  /* Desktop dropdown max height */
+  #search-panel {
+    max-height: calc(100vh - var(--spacing) * 25);
+    max-height: calc(100dvh - var(--spacing) * 25);
+  }
+
+  /* Mobile/tablet native top-layer <dialog> sheet */
+  .search-dialog {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    max-width: none;
+    max-height: var(--search-vh, 100dvh);
+    width: 100%;
+    position: fixed;
+    top: var(--search-vtop, 0px);
+    left: 0;
+    right: 0;
+    background: var(--float-panel-bg);
+    color: inherit;
+    border-radius: 0 0 var(--radius-large) var(--radius-large);
+    box-shadow: 0 18px 42px rgb(0 0 0 / 0.32);
+    flex-direction: column;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-8px);
+    transition:
+      opacity var(--duration-fast) ease,
+      transform var(--duration-fast) var(--ease-standard),
+      overlay var(--duration-fast) allow-discrete,
+      display var(--duration-fast) allow-discrete;
+  }
+  .search-dialog[open] {
+    display: flex;
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .search-dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    opacity: 0;
+    transition:
+      opacity var(--duration-fast) ease,
+      overlay var(--duration-fast) allow-discrete,
+      display var(--duration-fast) allow-discrete;
+  }
+  .search-dialog[open]::backdrop {
+    opacity: 1;
+  }
+  @starting-style {
+    .search-dialog[open] {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    .search-dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .search-dialog,
+    .search-dialog::backdrop {
+      transition: none;
+    }
+    .search-dialog {
+      transform: none;
+    }
+  }
+
+  .search-results {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-bg) transparent;
+  }
+  #search-panel :global(.search-result-item + .search-result-item),
+  #search-dialog :global(.search-result-item + .search-result-item) {
+    border-top: 1px solid color-mix(in srgb, currentColor 8%, transparent);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+  }
+</style>

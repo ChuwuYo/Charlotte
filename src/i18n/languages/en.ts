@@ -69,4 +69,5 @@ export const en: Translation = {
 	[Key.clear]: "Clear",
 	[Key.noResults]: "No matching results",
 	[Key.showMore]: "Show more",
+	[Key.resetToDefault]: "Reset to Default",
 };
