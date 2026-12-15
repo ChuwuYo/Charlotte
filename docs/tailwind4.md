@@ -3,7 +3,7 @@
 项目通过 `@tailwindcss/vite` 使用 Tailwind CSS 4，入口为 `src/styles/global.css`。
 
 - **层级**：`@layer theme, base, components, utilities;`。设计变量放 `tokens.css`（base 层），组件类放 `@layer components`，自定义工具类用 `@utility`（见 `main.utilities.css`）。
-- **不分层的样式**：`markdown.css`、`markdown-extend.css`、KaTeX、`photoswipe/style.css` 与本地 `photoswipe.css` 保持不分层，以免被 Expressive Code 等样式覆盖。
+- **不分层的样式**：`markdown.css`、`markdown-extend.css`（由 `src/components/misc/Markdown.astro` 按需引入，`markdown.css` 顶部使用 `@reference "./global.css";`）、KaTeX、`photoswipe/style.css` 与本地 `photoswipe.css` 保持不分层，以免被 Expressive Code 等样式覆盖。
 - **深色模式**：`@custom-variant dark (&:is(.dark *));`，由 `<html class="dark">` 控制（首帧前由 `HeadScript.astro` 设置）。
 - **主题变量**：`@theme` 中定义字体与缓动，`@theme static` 中定义尺寸与时长（static：只在组件样式或 Expressive Code 配置里用到的变量也会输出）。根字号固定 16px（页面不随浏览器字号设置变化，浏览器缩放照常），尺寸都从以下变量派生：
   - `--spacing`（默认 0.1875rem）：Tailwind 的间距单位，所有间距/宽高工具类以它为单位；Tailwind 的字号阶梯 `--text-xs`…`--text-9xl` 与圆角阶梯 `--radius-xs`…`--radius-4xl` 也写成它的倍数（与 Tailwind 默认值相对 0.25rem 的倍数相同），`--radius-large`/`--radius-medium`（`tokens.css`）、导航栏高度 `--spacing-navbar`（`h-navbar`）同理。组件 `<style>`、`markdown*.css`、代码块工具栏和 `astro.config.mjs` 的 Expressive Code `styleOverrides` 中的尺寸写成 `calc(var(--spacing) * n)` 或上述变量，页面默认字号（`body`）为 `--text-base`。

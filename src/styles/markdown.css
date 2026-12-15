@@ -1,3 +1,5 @@
+@reference "./global.css";
+
 .custom-md {
     font-size: var(--text-prose);
 
@@ -38,6 +40,8 @@
     }
 
     h1, h2, h3, h4, h5, h6 {
+        scroll-margin-top: calc(var(--spacing) * 4);
+
         .anchor {
             @apply transition-opacity! -m-0.5! ml-[0.2ch]! p-0.5! select-none! opacity-0! no-underline!;
 
@@ -55,6 +59,23 @@
                 .anchor {
                     @apply opacity-100!;
                 }
+            }
+        }
+    }
+
+    img {
+        cursor: zoom-in;
+    }
+
+    spoiler {
+        @apply bg-(--codeblock-bg) px-1 py-0.5 overflow-hidden rounded-md transition-colors duration-150;
+        &:is(:hover, :focus-within) {
+            @apply bg-transparent;
+        }
+        &:not(:hover, :focus-within) {
+            color: var(--codeblock-bg);
+            * {
+                color: var(--codeblock-bg);
             }
         }
     }
