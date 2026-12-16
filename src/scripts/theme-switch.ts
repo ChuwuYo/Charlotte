@@ -40,6 +40,7 @@ export function initThemeSwitch(): void {
 	syncUI();
 
 	const switchScheme = (newMode: LIGHT_DARK_MODE) => {
+		if (newMode === mode && newMode === getStoredTheme()) return;
 		const hadFade = document.documentElement.hasAttribute("data-theme-fade");
 		const hovered = wrapper.matches(":hover");
 		// Keep the hover panel steady while ::view-transition temporarily steals :hover

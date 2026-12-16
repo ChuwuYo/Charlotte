@@ -17,9 +17,9 @@ const links = Astro.props.links;
             return (
                 <details name="nav-menu" class="nav-accordion group/acc">
                     <summary class="group flex justify-between items-center py-2 pl-3 pr-1 rounded-lg gap-8 w-full cursor-pointer list-none select-none touch-manipulation hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition-ui">
-                        <div class="transition-ui text-75 font-bold group-hover:text-[var(--primary-text)] group-active:text-[var(--primary-text)]">
+                        <span class="transition-ui text-75 font-bold group-hover:text-[var(--primary-text)] group-active:text-[var(--primary-text)]">
                             {link.name}
-                        </div>
+                        </span>
                         <Icon name="material-symbols:keyboard-arrow-down-rounded"
                               class="motion-safe:transition-transform icon-5 text-(--primary-text) motion-safe:duration-200 group-open/acc:rotate-180"
                         />

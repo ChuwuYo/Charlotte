@@ -30,7 +30,7 @@ const closeIcon = "material-symbols:close-rounded";
                 <Icon name={tocIcon} class="icon-4 md:icon-4.5 text-(--primary-text)"></Icon>
                 <span>{i18n(I18nKey.tableOfContents)}</span>
             </div>
-            <button id="collapsible-toc-close" aria-label="Close" class="btn-plain p-1.5 md:p-2 rounded-lg hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition-ui">
+            <button id="collapsible-toc-close" aria-label={i18n(I18nKey.close)} class="btn-plain p-1.5 md:p-2 rounded-lg hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)] transition-ui">
                 <Icon name={closeIcon} class="icon-4.5 md:icon-5 text-50"></Icon>
             </button>
         </div>

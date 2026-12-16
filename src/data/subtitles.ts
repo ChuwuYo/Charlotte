@@ -33,7 +33,7 @@ export const subtitles: Subtitle[] = [
 		author: "艾拉 - 可塑性记忆",
 	},
 	{
-		text: "谁都能成为 “造物主” ",
+		text: "谁都能成为 “造物主”",
 		author: "Re:CREATORS",
 	},
 
@@ -73,12 +73,12 @@ export const subtitles: Subtitle[] = [
 		author: "[明] 归有光 - 项脊轩志",
 	},
 	{
-		text: "",
-		author: "",
+		text: "有我之境，以我观物，故物皆著我之色彩",
+		author: "[近代] 王国维 - 人间词话",
 	},
 	{
-		text: "",
-		author: "",
+		text: "我与我周旋久，宁作我",
+		author: "[南朝] 刘义庆 - 世说新语·品藻",
 	},
 	{
 		text: "",

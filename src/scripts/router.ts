@@ -373,7 +373,7 @@ export function initRouter(): void {
 				!document.getElementById(id) === !e.newDocument.getElementById(id),
 		);
 		if (!sameFrame || !document.getElementById("main")) return;
-		// Custom FLIP + CSS fade handles same-frame navigations; skip the browser's
+		// Custom FLIP + solid swap handles same-frame navigations; skip the browser's
 		// ViewTransition snapshot/pseudo-element phase so Frames 0-3 aren't frozen
 		e.viewTransition.ready.catch(() => {});
 		e.viewTransition.skipTransition();
@@ -391,7 +391,7 @@ export function initRouter(): void {
 				duration: ms(banner ? "--duration-frame" : "--duration-page"),
 			};
 			next.setAttribute("data-frame-move", "");
-			// A sliding frame carries the motion; content without a direction only fades
+			// A sliding frame carries the motion; content without a direction swaps in solid
 			if (!enter && (banner || flip.travel > 0)) entrance = "fade";
 		}
 		e.swap = () => swapRegions(e.newDocument, entrance);

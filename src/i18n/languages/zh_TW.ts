@@ -36,7 +36,6 @@ export const zh_TW: Translation = {
 	[Key.publishedAt]: "發佈於",
 	[Key.license]: "許可協議",
 
-	// 新增的翻译
 	[Key.projects]: "專案",
 	[Key.projectsDescription]: "專案展示",
 	[Key.introduction]: "簡介",
@@ -53,7 +52,6 @@ export const zh_TW: Translation = {
 	[Key.minuteUnitSingular]: "分鐘",
 	[Key.secondUnitSingular]: "秒",
 
-	// 置顶相关翻译
 	[Key.pinned]: "置頂",
 	[Key.tableOfContents]: "目錄",
 
@@ -69,4 +67,16 @@ export const zh_TW: Translation = {
 	[Key.noResults]: "沒有找到相關內容",
 	[Key.showMore]: "顯示更多",
 	[Key.resetToDefault]: "恢復預設",
+
+	[Key.themeSwitch]: "切換明暗主題",
+	[Key.themeSelect]: "主題選擇",
+	[Key.displaySettings]: "顯示設定",
+	[Key.menu]: "選單",
+	[Key.subscriptions]: "訂閱源",
+	[Key.backToTop]: "返回頂部",
+	[Key.previousPage]: "上一頁",
+	[Key.nextPage]: "下一頁",
+	[Key.pageNumber]: "第 {page} 頁",
+	[Key.close]: "關閉",
+	[Key.visitImageSource]: "訪問圖片來源",
 };

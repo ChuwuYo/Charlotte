@@ -99,7 +99,6 @@
   --line-color: rgba(255,255,255,0.1);
   --meta-divider: rgba(255,255,255,0.2);
   --selection-bg: oklch(0.4 0.08 var(--hue));
-  --codeblock-bg: oklch(0.17 0.015 var(--hue));
   --codeblock-topbar-bg: oklch(0.15 0.015 var(--hue));
   --codeblock-toolbar-element-bg: oklch(0.5 0.04 var(--hue));
   --codeblock-toolbar-element-color: oklch(0.7 0.1 var(--hue));
@@ -123,5 +122,4 @@
   --admonitions-text-caution: var(--admonitions-color-caution);
   --toc-badge-bg: var(--btn-regular-bg);
   --toc-btn-active: oklch(0.25 0.02 var(--hue));
-  --toc-panel-border: oklch(0.7 0.14 var(--hue));
 }
