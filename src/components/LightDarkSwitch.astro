@@ -10,7 +10,7 @@ import { Icon } from "astro-icon/components";
     <button
         type="button"
         aria-label={i18n(I18nKey.themeSwitch)}
-        class="relative btn-plain scale-animation rounded-lg h-11 w-11"
+        class="relative btn-plain scale-animation rounded-lg md:h-11 md:w-11 h-12 w-12"
         id="scheme-switch"
     >
         <span class="theme-icon absolute block" data-mode={LIGHT_MODE}>
@@ -75,26 +75,34 @@ import { Icon } from "astro-icon/components";
     opacity: 0;
     pointer-events: none;
     visibility: hidden;
-    transition-property: opacity, visibility;
+    transition-property: opacity, translate, visibility;
     transition-timing-function: var(--ease-standard);
-    transition-duration: var(--duration-fast), 0s;
-    transition-delay: 0s, var(--duration-fast);
+    transition-duration: var(--duration-fast), var(--duration-fast), 0s;
+    transition-delay: 0s, 0s, var(--duration-fast);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .theme-panel {
+        translate: 0 calc(var(--spacing) * -1);
+    }
 }
 
 @media (hover: hover) {
     :global(#navbar-wrapper:not(.navbar-hidden)) .theme-switch:not([data-dismissed]):hover .theme-panel,
     :global(#navbar-wrapper:not(.navbar-hidden)) .theme-switch:not([data-dismissed])[data-keep-open] .theme-panel {
         opacity: 1;
+        translate: 0 0;
         pointer-events: auto;
         visibility: visible;
-        transition-delay: 0s, 0s;
+        transition-delay: 0s, 0s, 0s;
     }
 }
 
 :global(#navbar-wrapper:not(.navbar-hidden)) .theme-switch:not([data-dismissed]):has(:focus-visible) .theme-panel {
     opacity: 1;
+    translate: 0 0;
     pointer-events: auto;
     visibility: visible;
-    transition-delay: 0s, 0s;
+    transition-delay: 0s, 0s, 0s;
 }
 </style>

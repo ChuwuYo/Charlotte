@@ -164,8 +164,13 @@ export function initThemeSwitch(): void {
 		}
 	});
 
-	document.addEventListener("astro:before-preparation", () => {
+	document.addEventListener("panels:close", () => {
 		cancelAnimationFrame(releaseFrame);
+		if (
+			wrapper.hasAttribute("data-keep-open") ||
+			wrapper.matches(":has(:focus-visible), :hover")
+		)
+			wrapper.dataset.dismissed = "";
 		delete wrapper.dataset.keepOpen;
 	});
 }

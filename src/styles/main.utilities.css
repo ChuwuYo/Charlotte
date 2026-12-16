@@ -75,7 +75,7 @@
 }
 
 @utility float-panel {
-	@apply top-21 rounded-(--radius-large) overflow-hidden bg-(--float-panel-bg) transition-panel shadow-xl dark:shadow-none;
+	@apply rounded-(--radius-large) overflow-hidden bg-(--float-panel-bg) transition-panel shadow-xl dark:shadow-none;
 }
 
 /* Compact floating menu: outer radius = item radius (--radius-lg) + padding (p-1.5), concentric with --spacing */
@@ -86,9 +86,12 @@
 
 /* Hidden panels leave the tab order and accessibility tree */
 @utility float-panel-closed {
-	@apply -translate-y-1 opacity-0 pointer-events-none;
+	@apply opacity-0 pointer-events-none;
 	visibility: hidden;
 	--panel-hide-delay: var(--duration-fast);
+	@media (prefers-reduced-motion: no-preference) {
+		@apply -translate-y-1;
+	}
 }
 
 @utility search-panel {

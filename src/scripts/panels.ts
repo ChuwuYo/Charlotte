@@ -51,6 +51,7 @@ function close({ id, toggle, focusReturn }: PanelConfig, restoreFocus = false) {
 
 export function closePanels(restoreFocus = false): void {
 	for (const panel of PANELS) close(panel, restoreFocus);
+	document.dispatchEvent(new Event("panels:close"));
 }
 
 export function initPanels(): void {
@@ -66,7 +67,11 @@ export function initPanels(): void {
 	}
 
 	document.addEventListener("click", (e) => {
-		if (document.documentElement.hasAttribute("data-theme-fade")) return;
+		if (
+			e.target === document.documentElement &&
+			document.documentElement.hasAttribute("data-theme-fade")
+		)
+			return;
 		const target = e.target;
 		if (!(target instanceof Node)) return;
 		for (const panel of PANELS) {

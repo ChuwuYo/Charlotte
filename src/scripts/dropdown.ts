@@ -39,6 +39,7 @@ function initNavDropdown(box: HTMLElement): void {
 	trigger.addEventListener("keydown", (e) => {
 		if (e.key === "ArrowDown" || e.key === "ArrowUp") {
 			e.preventDefault();
+			closePanels();
 			set(true, true);
 			focusItem(e.key === "ArrowDown" ? 0 : -1);
 		}
@@ -71,8 +72,8 @@ function initNavDropdown(box: HTMLElement): void {
 	document.addEventListener("click", (e) => {
 		if (!box.contains(e.target as Node)) set(false);
 	});
-	// Close on every navigation, including history
-	document.addEventListener("astro:before-preparation", () => set(false));
+	// Close on scroll-hide, Escape, navigation, or any other panel reset
+	document.addEventListener("panels:close", () => set(false));
 }
 
 export function initDropdowns(): void {
