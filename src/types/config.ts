@@ -94,7 +94,19 @@ export type NavBarLink = {
 	children?: NavBarLink[]; // 支持下拉菜单子项
 };
 
+export type NavBarLogo =
+	| {
+			type: "icon";
+			icon?: string; // Iconify 图标名，默认 "material-symbols:home-outline-rounded"
+	  }
+	| {
+			type: "image";
+			src?: string; // 图片路径：以 "/" 开头相对于 /public，外链为完整 URL，其余相对于 /src；留空时回退到 siteConfig.favicon[0]?.src
+			border?: boolean; // 是否显示主题色边框，默认 true
+	  };
+
 export type NavBarConfig = {
+	logo?: NavBarLogo; // 导航栏品牌图标：纯图标（icon）或圆形图片容器（image）；留空时沿用 favicon 回退逻辑
 	links: (NavBarLink | LinkPreset)[];
 	opacity?: number; // 导航栏透明度百分比，范围 0-100，默认 100（完全不透明）
 	hideButtonsOnPostPage?: boolean; // 在文章页面是否隐藏主题切换等按钮，默认 false

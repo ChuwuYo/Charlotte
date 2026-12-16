@@ -87,6 +87,13 @@ export const siteConfig: SiteConfig = {
 };
 
 export const navBarConfig: NavBarConfig = {
+	// 导航栏左侧品牌标识：支持 "image"（圆形图片容器）和 "icon"（纯 Iconify 图标）
+	// 示例（纯图标）：logo: { type: "icon", icon: "material-symbols:home-outline-rounded" }
+	logo: {
+		type: "image",
+		src: "/favicon/icon_256.webp", // 以 '/' 开头相对于 /public，其余相对于 /src；留空则回退到 siteConfig.favicon[0]
+		border: true, // 是否显示主题色圆形边框
+	},
 	links: [
 		LinkPreset.Home,
 		LinkPreset.Archive,
