@@ -10,7 +10,7 @@ import { Icon } from "astro-icon/components";
     <button
         type="button"
         aria-label={i18n(I18nKey.themeSwitch)}
-        class="relative btn-plain scale-animation rounded-lg h-11 w-11 press"
+        class="relative btn-plain scale-animation rounded-lg h-11 w-11"
         id="scheme-switch"
     >
         <span class="theme-icon absolute block" data-mode={LIGHT_MODE}>
@@ -28,7 +28,7 @@ import { Icon } from "astro-icon/components";
         <div class="card-base bg-(--float-panel-bg) shadow-xl dark:shadow-none p-2" role="radiogroup" aria-label={i18n(I18nKey.themeSelect)}>
             <button
                 type="button"
-                class="flex transition-ui whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium press mb-0.5"
+                class="flex transition-ui whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium mb-0.5"
                 role="radio"
                 aria-checked="false"
                 data-theme-option={LIGHT_MODE}
@@ -38,7 +38,7 @@ import { Icon } from "astro-icon/components";
             </button>
             <button
                 type="button"
-                class="flex transition-ui whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium press mb-0.5"
+                class="flex transition-ui whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium mb-0.5"
                 role="radio"
                 aria-checked="false"
                 data-theme-option={DARK_MODE}
@@ -48,7 +48,7 @@ import { Icon } from "astro-icon/components";
             </button>
             <button
                 type="button"
-                class="flex transition-ui whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium press"
+                class="flex transition-ui whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium"
                 role="radio"
                 aria-checked="false"
                 data-theme-option={AUTO_MODE}
