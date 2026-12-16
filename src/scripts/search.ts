@@ -2,6 +2,7 @@
 import { url } from "@utils/url-utils";
 import type { SearchResult } from "@/global";
 import { loadPagefind, type PagefindResultItem } from "./pagefind";
+import { closePanels, type PanelController, registerPanel } from "./panels";
 
 const PAGE_SIZE = 8;
 
@@ -245,8 +246,11 @@ export function initSearch(): void {
 		}
 	};
 
+	let searchController: PanelController | undefined;
+
 	const openMobile = () => {
 		if (!mobileDialog || mobileDialog.open) return;
+		closePanels(false, searchController);
 		mobileDialog.showModal();
 		switchBtn?.setAttribute("aria-expanded", "true");
 		setMobileActive(true);
@@ -276,6 +280,7 @@ export function initSearch(): void {
 			)
 				return;
 		}
+		if (open) closePanels(false, searchController);
 		desktopPanel.classList.toggle("float-panel-closed", !open);
 	};
 
@@ -447,16 +452,24 @@ export function initSearch(): void {
 		else setDesktopPanelOpen(false);
 	});
 
-	desktopPanel.addEventListener("panel:close", () => {
-		cancelInFlight();
-		ignoreDesktopFocus = true;
-		queueMicrotask(() => {
-			ignoreDesktopFocus = false;
-		});
-	});
-
-	document.addEventListener("astro:before-preparation", () => {
-		cancelInFlight();
-		closeMobile();
+	searchController = registerPanel({
+		contains: (target) =>
+			desktopPanel.contains(target) ||
+			Boolean(searchBar?.contains(target)) ||
+			Boolean(mobileDialog?.contains(target)) ||
+			Boolean(switchBtn?.contains(target)),
+		close: (restoreFocus = false) => {
+			if (searching || loadingMore) cancelInFlight();
+			closeMobile();
+			if (desktopPanel.classList.contains("float-panel-closed")) return;
+			const hadFocus =
+				restoreFocus && desktopPanel.contains(document.activeElement);
+			setDesktopPanelOpen(false);
+			ignoreDesktopFocus = true;
+			queueMicrotask(() => {
+				ignoreDesktopFocus = false;
+			});
+			if (hadFocus) desktopInput?.focus();
+		},
 	});
 }

@@ -12,7 +12,7 @@ const loadingLabel = i18n(I18nKey.loading);
 ---
 
 <!-- search bar for desktop view -->
-<div id="search-bar" class="group search-container hidden lg:flex relative items-center h-11 mr-2 rounded-lg
+<div id="search-bar" class="group search-container hidden lg:flex relative items-center h-nav-btn mr-2 rounded-lg
       bg-black/[0.04] hover:bg-black/[0.06] focus-within:bg-black/[0.06]
       dark:bg-white/5 dark:hover:bg-white/10 dark:focus-within:bg-white/10
 ">
@@ -43,7 +43,7 @@ const loadingLabel = i18n(I18nKey.loading);
     data-i18n-no-results={noResultsLabel}
     data-i18n-show-more={showMoreLabel}
     data-i18n-loading={loadingLabel}
-    class="float-panel float-panel-closed search-panel hidden lg:flex flex-col absolute w-120 top-16 right-0 shadow-2xl"
+    class="float-panel float-panel-closed search-panel hidden lg:flex flex-col absolute w-120 top-[calc(100%+var(--spacing-panel-bridge))] right-0 shadow-2xl"
 >
     <div class="search-results flex-1 min-h-0 overflow-y-auto overscroll-contain p-2" data-search-results="desktop" aria-live="polite" hidden></div>
 </div>
@@ -55,7 +55,7 @@ const loadingLabel = i18n(I18nKey.loading);
     aria-label={searchLabel}
     aria-controls="search-dialog"
     aria-expanded="false"
-    class="btn-plain scale-animation lg:!hidden rounded-lg md:w-11 md:h-11 w-12 h-12"
+    class="nav-icon-btn lg:!hidden"
 >
     <Icon name="material-symbols:search" class="icon-5" />
 </button>

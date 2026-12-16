@@ -1,8 +1,13 @@
-// Navbar float panels: toggle buttons, click-outside close, and Escape focus return
+// Navbar float panels: single lifecycle coordinator for toggle, click-outside, Escape, and exclusivity
 
-type PanelConfig = {
+export type PanelController = {
+	contains: (target: Node) => boolean;
+	close: (restoreFocus?: boolean) => void;
+};
+
+type TogglePanelConfig = {
 	id: string;
-	toggle: string | null;
+	toggle: string;
 	keep: string[];
 	focusReturn: () => HTMLElement | null;
 };
@@ -10,7 +15,7 @@ type PanelConfig = {
 const isVisible = (el: HTMLElement | null): el is HTMLElement =>
 	!!el && (el.checkVisibility?.() ?? el.getClientRects().length > 0);
 
-const PANELS: PanelConfig[] = [
+const TOGGLE_PANELS: TogglePanelConfig[] = [
 	{
 		id: "display-setting",
 		toggle: "display-settings-switch",
@@ -28,20 +33,23 @@ const PANELS: PanelConfig[] = [
 				: document.querySelector<HTMLElement>("#navbar a");
 		},
 	},
-	{
-		id: "search-panel",
-		toggle: null,
-		keep: ["search-panel", "search-bar"],
-		focusReturn: () => document.querySelector<HTMLElement>("#search-bar input"),
-	},
 ];
 
-// Close a panel and keep its toggle's aria-expanded in sync; an open panel
+const controllers: PanelController[] = [];
+
+export function registerPanel(controller: PanelController): PanelController {
+	controllers.push(controller);
+	return controller;
+}
+
+// Close a toggle panel and keep its trigger's aria-expanded in sync; an open panel
 // fires "panel:close" so its contents can reset with it
-function close({ id, toggle, focusReturn }: PanelConfig, restoreFocus = false) {
+function closeTogglePanel(
+	{ id, toggle, focusReturn }: TogglePanelConfig,
+	restoreFocus = false,
+) {
 	const panel = document.getElementById(id);
-	if (toggle)
-		document.getElementById(toggle)?.setAttribute("aria-expanded", "false");
+	document.getElementById(toggle)?.setAttribute("aria-expanded", "false");
 	if (!panel || panel.classList.contains("float-panel-closed")) return;
 	const hadFocus = restoreFocus && panel.contains(document.activeElement);
 	panel.classList.add("float-panel-closed");
@@ -49,24 +57,35 @@ function close({ id, toggle, focusReturn }: PanelConfig, restoreFocus = false) {
 	if (hadFocus) focusReturn()?.focus();
 }
 
-export function closePanels(restoreFocus = false): void {
-	for (const panel of PANELS) close(panel, restoreFocus);
-	document.dispatchEvent(new Event("panels:close"));
+export function closePanels(
+	restoreFocus = false,
+	except?: PanelController,
+): void {
+	for (const controller of controllers) {
+		if (controller !== except) controller.close(restoreFocus);
+	}
 }
 
 export function initPanels(): void {
-	for (const panel of PANELS) {
-		if (!panel.toggle) continue;
+	for (const panel of TOGGLE_PANELS) {
+		const controller = registerPanel({
+			contains: (target) =>
+				panel.keep.some((k) => document.getElementById(k)?.contains(target)),
+			close: (restoreFocus) => closeTogglePanel(panel, restoreFocus),
+		});
 		const btn = document.getElementById(panel.toggle);
 		btn?.addEventListener("click", () => {
 			const el = document.getElementById(panel.id);
-			if (!el?.classList.contains("float-panel-closed")) return close(panel);
+			if (!el?.classList.contains("float-panel-closed"))
+				return closeTogglePanel(panel);
+			closePanels(false, controller);
 			el.classList.remove("float-panel-closed");
 			btn.setAttribute("aria-expanded", "true");
 		});
 	}
 
 	document.addEventListener("click", (e) => {
+		// During a theme ViewTransition, clicks land on <html>; don't treat that as outside-click
 		if (
 			e.target === document.documentElement &&
 			document.documentElement.hasAttribute("data-theme-fade")
@@ -74,22 +93,20 @@ export function initPanels(): void {
 			return;
 		const target = e.target;
 		if (!(target instanceof Node)) return;
-		for (const panel of PANELS) {
-			if (panel.keep.some((k) => document.getElementById(k)?.contains(target)))
-				continue;
-			close(panel);
+		for (const controller of controllers) {
+			if (!controller.contains(target)) controller.close(false);
 		}
 	});
 
 	document.addEventListener("keydown", (e) => {
-		if (e.key === "Escape") closePanels(true);
+		if (e.key === "Escape" && !e.isComposing) closePanels(true);
 	});
 
 	// Close mobile menu when crossing md breakpoint where its trigger hides
-	const navMenu = PANELS.find((p) => p.id === "nav-menu-panel");
+	const navMenu = TOGGLE_PANELS.find((p) => p.id === "nav-menu-panel");
 	if (navMenu) {
 		matchMedia("(min-width: 768px)").addEventListener("change", (e) => {
-			if (e.matches) close(navMenu, true);
+			if (e.matches) closeTogglePanel(navMenu, true);
 		});
 	}
 

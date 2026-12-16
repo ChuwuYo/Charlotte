@@ -129,6 +129,15 @@
 	}
 }
 
+/* Navbar icon button: touch target on mobile, unified control height on desktop, primary tint when expanded */
+@utility nav-icon-btn {
+	@apply transition-ui relative flex items-center justify-center bg-none
+		text-75 hover:text-(--primary-text) expand-animation rounded-lg h-12 w-12 md:h-nav-btn md:w-nav-btn;
+	&[aria-expanded="true"] {
+		@apply text-(--primary-text);
+	}
+}
+
 @utility btn-regular {
 	@apply transition-ui flex items-center justify-center bg-(--btn-regular-bg)
 		hover:bg-(--btn-regular-bg-hover) active:bg-(--btn-regular-bg-active) text-(--btn-content);

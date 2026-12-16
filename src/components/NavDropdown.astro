@@ -25,7 +25,7 @@ const dropdownId = `dropdown-${title.trim().toLowerCase().replace(/\s+/g, "-")}`
         aria-haspopup="true"
         aria-expanded="false"
         aria-controls={dropdownId}
-        class="relative btn-plain scale-animation rounded-lg md:h-11 h-12 text-ui font-bold pl-5 pr-4 flex items-center gap-1 min-w-11"
+        class="relative btn-plain scale-animation rounded-lg h-12 md:h-nav-btn text-ui font-bold pl-5 pr-4 flex items-center gap-1 min-w-11"
         data-dropdown-trigger
     >
         {title}
@@ -35,7 +35,7 @@ const dropdownId = `dropdown-${title.trim().toLowerCase().replace(/\s+/g, "-")}`
     <div 
         id={dropdownId}
         role="menu"
-        class="absolute transition-panel float-panel-closed top-11 left-0 min-w-full pt-5"
+        class="absolute transition-panel float-panel-closed top-full left-0 min-w-full pt-panel-bridge"
         data-dropdown-panel
     >
         <div class="menu-panel">

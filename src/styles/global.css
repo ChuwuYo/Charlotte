@@ -75,6 +75,11 @@
 	--container-page: clamp(48rem, 70vw, 63rem);
 	--spacing-sidebar: 11.25rem;
 	--spacing-navbar: calc(var(--spacing) * 18);
+	--spacing-nav-btn: calc(var(--spacing) * 11);
+	--spacing-panel-gap: calc(var(--spacing) * 1.5);
+	--spacing-navbar-panel: calc(var(--spacing-navbar) + var(--spacing-panel-gap));
+	/* Vertical gap from a centered desktop nav control's bottom edge to the floating panel top */
+	--spacing-panel-bridge: calc((var(--spacing-navbar) - var(--spacing-nav-btn)) / 2 + var(--spacing-panel-gap));
 	/* Running text stops at about 40 CJK / 70 Latin characters per line */
 	--spacing-measure: 40ic;
 }

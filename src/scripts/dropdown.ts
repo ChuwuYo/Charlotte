@@ -1,4 +1,4 @@
-import { closePanels } from "./panels";
+import { closePanels, registerPanel } from "./panels";
 
 // Navbar dropdowns (hover, click to pin, keyboard) and mobile menu accordion reset
 
@@ -22,14 +22,28 @@ function initNavDropdown(box: HTMLElement): void {
 	const focusItem = (i: number) =>
 		items[(i + items.length) % items.length]?.focus();
 
-	trigger.addEventListener("click", () =>
-		set(!box.classList.contains("is-pinned"), true),
-	);
+	const controller = registerPanel({
+		contains: (target) => box.contains(target),
+		close: (restoreFocus = false) => {
+			if (!isOpen()) return;
+			const hadFocus = restoreFocus && box.contains(document.activeElement);
+			set(false);
+			if (hadFocus) trigger.focus();
+		},
+	});
+
+	trigger.addEventListener("click", () => {
+		const next = !box.classList.contains("is-pinned");
+		if (next) closePanels(false, controller);
+		set(next, true);
+	});
 
 	// Hover opens for mouse only; touch taps go through click
 	box.addEventListener("pointerenter", (e) => {
-		if (e.pointerType === "mouse" && !box.classList.contains("is-pinned"))
+		if (e.pointerType === "mouse" && !box.classList.contains("is-pinned")) {
+			closePanels(false, controller);
 			set(true);
+		}
 	});
 	box.addEventListener("pointerleave", (e) => {
 		if (e.pointerType === "mouse" && !box.classList.contains("is-pinned"))
@@ -39,7 +53,7 @@ function initNavDropdown(box: HTMLElement): void {
 	trigger.addEventListener("keydown", (e) => {
 		if (e.key === "ArrowDown" || e.key === "ArrowUp") {
 			e.preventDefault();
-			closePanels();
+			closePanels(false, controller);
 			set(true, true);
 			focusItem(e.key === "ArrowDown" ? 0 : -1);
 		}
@@ -55,25 +69,12 @@ function initNavDropdown(box: HTMLElement): void {
 		e.preventDefault();
 	});
 
-	box.addEventListener("keydown", (e) => {
-		if (e.key === "Escape" && isOpen()) {
-			set(false);
-			trigger.focus();
-		}
-	});
-
 	// Close when focus leaves the dropdown
 	box.addEventListener("focusout", (e) => {
 		if (!box.contains(e.relatedTarget as Node | null) && isOpen()) set(false);
 	});
 
 	for (const item of items) item.addEventListener("click", () => set(false));
-
-	document.addEventListener("click", (e) => {
-		if (!box.contains(e.target as Node)) set(false);
-	});
-	// Close on scroll-hide, Escape, navigation, or any other panel reset
-	document.addEventListener("panels:close", () => set(false));
 }
 
 export function initDropdowns(): void {

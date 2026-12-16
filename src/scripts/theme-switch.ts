@@ -7,6 +7,7 @@ import {
 	setTheme,
 } from "@utils/setting-utils";
 import type { LIGHT_DARK_MODE } from "@/types/config";
+import { closePanels, registerPanel } from "./panels";
 
 const SEQ: LIGHT_DARK_MODE[] = [LIGHT_MODE, DARK_MODE, AUTO_MODE];
 
@@ -148,29 +149,38 @@ export function initThemeSwitch(): void {
 		true,
 	);
 
-	document.addEventListener("keydown", (e: KeyboardEvent) => {
-		if (e.key !== "Escape") return;
-		const activeInWrapper = wrapper.contains(document.activeElement);
-		if (
-			!activeInWrapper &&
-			!wrapper.matches(":hover") &&
-			!wrapper.hasAttribute("data-keep-open")
-		)
-			return;
-		wrapper.dataset.dismissed = "";
-		delete wrapper.dataset.keepOpen;
-		if (panel?.contains(document.activeElement)) {
-			switchBtn?.focus();
-		}
+	const controller = registerPanel({
+		contains: (target) => wrapper.contains(target),
+		close: (restoreFocus = false) => {
+			cancelAnimationFrame(releaseFrame);
+			const activeReveal = wrapper.matches(":has(:focus-visible), :hover");
+			const hadFocus =
+				restoreFocus &&
+				activeReveal &&
+				Boolean(panel?.contains(document.activeElement));
+			// Only suppress CSS hover/focus reveal when still hovered or focus-visible,
+			// so data-dismissed is never stranded after the pointer has already left
+			if (activeReveal) wrapper.dataset.dismissed = "";
+			delete wrapper.dataset.keepOpen;
+			if (hadFocus) switchBtn?.focus();
+		},
 	});
 
-	document.addEventListener("panels:close", () => {
-		cancelAnimationFrame(releaseFrame);
+	const hasVisiblePanel = () => Boolean(panel?.getClientRects().length);
+	wrapper.addEventListener("pointerenter", (e) => {
 		if (
-			wrapper.hasAttribute("data-keep-open") ||
-			wrapper.matches(":has(:focus-visible), :hover")
+			e.pointerType === "mouse" &&
+			!wrapper.hasAttribute("data-dismissed") &&
+			hasVisiblePanel()
 		)
-			wrapper.dataset.dismissed = "";
-		delete wrapper.dataset.keepOpen;
+			closePanels(false, controller);
+	});
+	wrapper.addEventListener("focusin", () => {
+		if (
+			!wrapper.hasAttribute("data-dismissed") &&
+			wrapper.matches(":has(:focus-visible)") &&
+			hasVisiblePanel()
+		)
+			closePanels(false, controller);
 	});
 }
