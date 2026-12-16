@@ -10,7 +10,7 @@ import { Icon } from "astro-icon/components";
     <button
         type="button"
         aria-label={i18n(I18nKey.themeSwitch)}
-        class="relative btn-plain scale-animation rounded-lg h-11 w-11 press"
+        class="relative btn-plain scale-animation rounded-lg h-11 w-11"
         id="scheme-switch"
     >
         <span class="theme-icon absolute block" data-mode={LIGHT_MODE}>
@@ -25,35 +25,35 @@ import { Icon } from "astro-icon/components";
     </button>
 
     <div id="light-dark-panel" class="theme-panel hidden lg:block absolute top-11 -right-2 pt-5">
-        <div class="card-base bg-(--float-panel-bg) shadow-xl dark:shadow-none p-2" role="radiogroup" aria-label={i18n(I18nKey.themeSelect)}>
+        <div class="menu-panel" role="radiogroup" aria-label={i18n(I18nKey.themeSelect)}>
             <button
                 type="button"
-                class="flex transition-ui whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium press mb-0.5"
+                class="flex transition-ui whitespace-nowrap items-center !justify-start gap-2.5 w-full btn-plain scale-animation rounded-lg h-9 pl-2.5 pr-3 font-medium"
                 role="radio"
                 aria-checked="false"
                 data-theme-option={LIGHT_MODE}
             >
-                <Icon name="material-symbols:wb-sunny-outline-rounded" class="icon-5 mr-3" />
+                <Icon name="material-symbols:wb-sunny-outline-rounded" class="icon-5" />
                 {i18n(I18nKey.lightMode)}
             </button>
             <button
                 type="button"
-                class="flex transition-ui whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium press mb-0.5"
+                class="flex transition-ui whitespace-nowrap items-center !justify-start gap-2.5 w-full btn-plain scale-animation rounded-lg h-9 pl-2.5 pr-3 font-medium"
                 role="radio"
                 aria-checked="false"
                 data-theme-option={DARK_MODE}
             >
-                <Icon name="material-symbols:dark-mode-outline-rounded" class="icon-5 mr-3" />
+                <Icon name="material-symbols:dark-mode-outline-rounded" class="icon-5" />
                 {i18n(I18nKey.darkMode)}
             </button>
             <button
                 type="button"
-                class="flex transition-ui whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg h-9 px-3 font-medium press"
+                class="flex transition-ui whitespace-nowrap items-center !justify-start gap-2.5 w-full btn-plain scale-animation rounded-lg h-9 pl-2.5 pr-3 font-medium"
                 role="radio"
                 aria-checked="false"
                 data-theme-option={AUTO_MODE}
             >
-                <Icon name="material-symbols:radio-button-partial-outline" class="icon-5 mr-3" />
+                <Icon name="material-symbols:radio-button-partial-outline" class="icon-5" />
                 {i18n(I18nKey.systemMode)}
             </button>
         </div>

@@ -29,16 +29,15 @@ const avatarSizes = "(min-width: 1024px) 162px, 120px";
         <div class="text-center text-ui text-50 mb-2.5">{config.bio}</div>
         <div class="flex flex-wrap gap-2 justify-center mb-1">
             {config.links.length > 1 && config.links.map(item =>
-                    <a rel="me" aria-label={item.name} href={item.url} target="_blank" class="btn-regular rounded-lg md:h-10 md:w-10 h-12 w-12 press">
+                    <a rel="me" aria-label={item.name} href={item.url} target="_blank" class="btn-regular rounded-lg md:h-10 md:w-10 h-12 w-12">
                         <Icon name={item.icon} class="icon-6"></Icon>
                     </a>
             )}
             {config.links.length == 1 && <a rel="me" aria-label={config.links[0].name} href={config.links[0].url} target="_blank"
-                                            class="btn-regular rounded-lg md:h-10 h-12 gap-2 px-3 font-bold press">
+                                            class="btn-regular rounded-lg md:h-10 h-12 gap-2 px-3 font-bold">
                 <Icon name={config.links[0].icon} class="icon-6"></Icon>
                 {config.links[0].name}
             </a>}
         </div>
     </div>
 </div>
-

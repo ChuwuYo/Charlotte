@@ -57,6 +57,12 @@
 	&:active::before {
 		opacity: 1;
 		background-color: var(--btn-plain-bg-active);
+		scale: 1;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		&:active:not(:disabled)::before {
+			scale: 0.94;
+		}
 	}
 }
 
@@ -70,6 +76,12 @@
 
 @utility float-panel {
 	@apply top-21 rounded-(--radius-large) overflow-hidden bg-(--float-panel-bg) transition-panel shadow-xl dark:shadow-none;
+}
+
+/* Compact floating menu: 6px padding + 8px item radius = 14px concentric outer radius */
+@utility menu-panel {
+	@apply overflow-hidden bg-(--float-panel-bg) shadow-xl dark:shadow-none p-1.5 flex flex-col gap-0.5;
+	border-radius: calc(var(--radius-lg) + var(--spacing) * 1.5);
 }
 
 /* Hidden panels leave the tab order and accessibility tree */
@@ -106,6 +118,8 @@
 			@apply text-(--primary-text);
 			&::before {
 				opacity: 1;
+			}
+			&:not(:active)::before {
 				scale: 1;
 			}
 		}
