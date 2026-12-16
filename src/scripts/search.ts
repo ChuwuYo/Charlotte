@@ -15,7 +15,7 @@ const FAKE_RESULT: SearchResult[] = [
 	{
 		url: url("/#dev-search-2"),
 		meta: { title: "If You Want to Test the Search" },
-		excerpt: "Try running <mark>npm build && npm preview</mark> instead.",
+		excerpt: "Try running <mark>pnpm build && pnpm preview</mark> instead.",
 	},
 ];
 
@@ -402,6 +402,13 @@ export function initSearch(): void {
 			ignoreDesktopFocus = false;
 			return;
 		}
+		const trimmed = keyword.trim();
+		if (!trimmed) return;
+		if (searchedQuery === trimmed && !searching) {
+			setDesktopPanelOpen(true);
+			return;
+		}
+		if (searching && inFlightQuery === trimmed) return;
 		void search(keyword, true);
 	});
 	desktopClear?.addEventListener("mousedown", (e) => e.preventDefault());

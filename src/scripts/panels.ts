@@ -31,13 +31,8 @@ const PANELS: PanelConfig[] = [
 	{
 		id: "search-panel",
 		toggle: null,
-		keep: ["search-panel", "search-bar", "search-switch"],
-		focusReturn: () => {
-			const mobileBtn = document.getElementById("search-switch");
-			return isVisible(mobileBtn)
-				? mobileBtn
-				: document.querySelector<HTMLElement>("#search-bar input");
-		},
+		keep: ["search-panel", "search-bar"],
+		focusReturn: () => document.querySelector<HTMLElement>("#search-bar input"),
 	},
 ];
 

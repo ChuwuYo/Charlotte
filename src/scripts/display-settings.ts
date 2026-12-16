@@ -93,8 +93,7 @@ export function initDisplaySettings(): void {
 		hue = defaultHue;
 		applyHue(hue);
 		commitHue();
-		if (slider) slider.value = String(hue);
-		if (valueEl) valueEl.textContent = String(hue);
+		syncHueUI();
 	});
 
 	for (const radio of radios) {
