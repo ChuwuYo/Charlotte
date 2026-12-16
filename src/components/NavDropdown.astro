@@ -38,14 +38,14 @@ const dropdownId = `dropdown-${title.trim().toLowerCase().replace(/\s+/g, "-")}`
         class="absolute transition-panel float-panel-closed top-11 left-0 min-w-full pt-5"
         data-dropdown-panel
     >
-        <div class="card-base float-panel p-2">
+        <div class="menu-panel">
             {items.map((item) => (
                 <a
                     href={item.external ? item.url : url(item.url)}
                     target={item.external ? "_blank" : null}
                     role="menuitem"
                     tabindex="-1"
-                    class="flex transition-ui whitespace-nowrap items-center !justify-start gap-3 w-full btn-plain scale-animation rounded-lg md:h-9 h-12 px-3 font-medium mb-0.5 last:mb-0"
+                    class="flex transition-ui whitespace-nowrap items-center !justify-start gap-3 w-full btn-plain scale-animation rounded-lg md:h-9 h-12 px-3 font-medium"
                     data-dropdown-item
                 >
                     <span>{item.name}</span>
