@@ -70,10 +70,6 @@ const bannerOffset = {
 	bottom: "0",
 }[siteConfig.banner.position || "center"];
 
-// Full-bleed object-cover banner: media condition works across Safari/WebKit where max() in <img sizes> is unsupported
-const bannerVh = Math.round(BANNER_HEIGHT_HOME * 1.5);
-const bannerSizes = `(max-aspect-ratio: ${bannerVh}/100) ${bannerVh}vh, 100vw`;
-
 // Main panel overlaps the banner bottom; html.is-home adds the extended banner in CSS
 const mainPanelTop = enableBanner
 	? `calc(${BANNER_HEIGHT}vh - var(--spacing) * ${MAIN_PANEL_OVERLAPS_BANNER_HEIGHT})`
@@ -171,7 +167,7 @@ const warmupConfig = {
 		<!-- Banner -->
 		{enableBanner && (
 			<div id="banner-wrapper" class="absolute z-10 w-full overflow-hidden" style={`top: -${BANNER_HEIGHT_EXTEND}vh`}>
-				<ImageWrapper id="banner" alt="" class="object-cover h-full" loading="eager" fetchpriority={bannerPriority} src={siteConfig.banner.src} position={siteConfig.banner.position} widths={BANNER_WIDTHS} sizes={bannerSizes} />
+				<ImageWrapper id="banner" alt="" class="object-cover h-full" loading="eager" fetchpriority={bannerPriority} src={siteConfig.banner.src} position={siteConfig.banner.position} widths={BANNER_WIDTHS} coverHeightVh={BANNER_HEIGHT_HOME} />
 				{hasBannerText && (
 					<div class="banner-text-overlay absolute top-0 left-0 w-full h-full flex items-center justify-center">
 						<BannerText />
