@@ -13,4 +13,7 @@ export const BANNER_HEIGHT_HOME = BANNER_HEIGHT + BANNER_HEIGHT_EXTEND;
 export const MAIN_PANEL_OVERLAPS_BANNER_HEIGHT = 14;
 
 // Generated widths for post covers (list and post page); widths above the original collapse to the original width
-export const COVER_WIDTHS = [320, 480, 640, 960, 1280, 1920, 2560];
+export const COVER_WIDTHS = [320, 480, 640, 768, 960, 1280, 1600, 1920, 2560];
+
+// Generated widths for full-bleed hero banners
+export const BANNER_WIDTHS: number[] = [640, 960, 1280, 1600, 1920, 2560];

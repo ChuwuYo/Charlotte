@@ -91,7 +91,7 @@ export const navBarConfig: NavBarConfig = {
 	// 示例（纯图标）：logo: { type: "icon", icon: "material-symbols:home-outline-rounded" }
 	logo: {
 		type: "image",
-		src: "/favicon/icon_256.webp", // 以 '/' 开头相对于 /public，其余相对于 /src；留空则回退到 siteConfig.favicon[0]
+		src: "/favicon/icon_64.webp", // 以 '/' 开头相对于 /public，其余相对于 /src（本地图自动生成 1x/2x/3x srcset）；留空则回退到 siteConfig.favicon[0]
 		border: true, // 是否显示主题色圆形边框
 	},
 	links: [

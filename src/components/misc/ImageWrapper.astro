@@ -65,7 +65,11 @@ if (isLocal) {
 	img = await file();
 }
 
-const imageClass = "w-full h-full object-cover image-content opacity-0";
+// High-priority LCP images paint immediately without opacity-0 or a loading bar delaying first paint
+const isCritical = fetchpriority === "high";
+const imageClass = isCritical
+	? "w-full h-full object-cover image-content"
+	: "w-full h-full object-cover image-content opacity-0";
 // width/height only give the UA an `auto` ratio, which switches to the loaded file's ratio,
 // and srcset candidates have rounded heights. Lock the source ratio instead; slots that set
 // both width and height ignore it.
@@ -74,9 +78,11 @@ const imageStyle = img
 	: `object-position: ${position}`;
 ---
 <div id={id} class:list={[className, 'overflow-hidden relative']}>
-    <div class="loading-bar absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-1 bg-gray-200/80 dark:bg-gray-700/80 z-10 rounded-full overflow-hidden transition-opacity duration-500">
-        <div class="h-full w-8 bg-[var(--primary)] animate-loading-progress rounded-full"></div>
-    </div>
+    {!isCritical && (
+        <div class="loading-bar absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-1 bg-gray-200/80 dark:bg-gray-700/80 z-10 rounded-full overflow-hidden transition-opacity duration-500">
+            <div class="h-full w-8 bg-[var(--primary)] animate-loading-progress rounded-full"></div>
+        </div>
+    )}
     <div class="error-icon absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-4xl text-30 z-10 opacity-0 transition-opacity duration-500 pointer-events-none">
         <Icon name="material-symbols:image-not-supported-outline-rounded" />
     </div>

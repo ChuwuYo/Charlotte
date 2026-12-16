@@ -34,6 +34,7 @@ function revealImage(img: HTMLImageElement, instant = false): void {
 
 function failImage(img: HTMLImageElement, instant = false): void {
 	hideLoadingBar(img, instant);
+	img.style.opacity = "0";
 	const err = img.parentElement?.querySelector<HTMLElement>(".error-icon");
 	if (err) err.style.opacity = "1";
 }

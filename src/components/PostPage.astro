@@ -1,9 +1,15 @@
 ---
 import type { CollectionEntry } from "astro:content";
 import { getPostUrlBySlug } from "@utils/url-utils";
+import { siteConfig } from "../config";
 import PostCard from "./PostCard.astro";
 
 const { page } = Astro.props;
+const firstCoverIndex = siteConfig.banner.enable
+	? -1
+	: page.data.findIndex((entry: CollectionEntry<"posts">) =>
+			Boolean(entry.data.image),
+		);
 
 let delay = 0;
 const interval = 50;
@@ -13,6 +19,7 @@ const interval = 50;
         <PostCard
                 entry={entry}
                 index={index}
+                isLcp={index === firstCoverIndex}
                 title={entry.data.title}
                 isPinned={entry.data.isPinned}
                 tags={entry.data.tags}

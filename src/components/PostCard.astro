@@ -24,6 +24,7 @@ interface Props {
 	style: string;
 	isPinned?: boolean;
 	index?: number;
+	isLcp?: boolean;
 }
 const {
 	entry,
@@ -38,8 +39,9 @@ const {
 	style,
 	isPinned = false,
 	index = 0,
+	isLcp = false,
 } = Astro.props;
-// 前两张封面优先加载
+// 前两张封面提前加载；高优先级由调用方按页面唯一 LCP 分配，避免与 Banner 抢带宽
 const eager = index < 2;
 const className = Astro.props.class;
 
@@ -48,11 +50,11 @@ const hasCover = image !== undefined && image !== null && image !== "";
 const coverWidth = "30%";
 
 const { remarkPluginFrontmatter } = await render(entry);
-// Cover slot: below md the card width minus margins, with height capped so object-cover only crops vertically.
+// Cover slot: below md the card width minus mx-4 (24px at default spacing), with height capped so object-cover only crops vertically.
 // From md a side thumbnail (at most 238px wide) as tall as the card, 143px with a one-line description, so
 // object-cover renders a 16:9 cover about 254px wide; 256px picks the smallest sufficient file at 1x to 3x.
 // Wider covers or taller cards may get a slightly smaller file.
-const coverSizes = "(min-width: 768px) 256px, calc(100vw - 36px)";
+const coverSizes = "(min-width: 768px) 256px, calc(100vw - 24px)";
 ---
 <div class:list={["card-base flex flex-col-reverse md:flex-col w-full rounded-[var(--radius-large)] overflow-hidden relative", { "md:card-pinned": isPinned }, className]} style={style}>
     <div class:list={["w-full pl-6 md:pl-9 pr-6 md:pr-2 pt-6 md:pt-7 pb-6 relative", { "md:w-[calc(100%-var(--spacing)*16)]": !hasCover, "md:w-[calc(100%-var(--coverWidth)-var(--spacing)*3)]": hasCover }]}>
@@ -111,7 +113,7 @@ const coverSizes = "(min-width: 768px) 256px, calc(100vw - 36px)";
                   class="transition-ui opacity-0 group-hover:opacity-100 motion-safe:scale-50 motion-safe:group-hover:scale-100 text-white icon-12">
             </Icon>
         </div>
-        <ImageWrapper src={image} widths={COVER_WIDTHS} sizes={coverSizes} basePath={path.join("content/posts/", getDir(entry.filePath?.replace(/^(\.\/)?src\/content\/posts\//, "") ?? entry.id))} alt="" loading={eager ? "eager" : "lazy"} fetchpriority={eager ? "high" : "auto"}
+        <ImageWrapper src={image} widths={COVER_WIDTHS} sizes={coverSizes} basePath={path.join("content/posts/", getDir(entry.filePath?.replace(/^(\.\/)?src\/content\/posts\//, "") ?? entry.id))} alt="" loading={eager ? "eager" : "lazy"} fetchpriority={isLcp ? "high" : "auto"}
                   class="w-full h-full post-card-cover">
         </ImageWrapper>
     </a>}

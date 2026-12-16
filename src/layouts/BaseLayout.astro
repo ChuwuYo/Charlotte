@@ -20,6 +20,7 @@ import {
 	BANNER_HEIGHT,
 	BANNER_HEIGHT_EXTEND,
 	BANNER_HEIGHT_HOME,
+	BANNER_WIDTHS,
 	MAIN_PANEL_OVERLAPS_BANNER_HEIGHT,
 } from "../constants/constants";
 import { defaultFavicons } from "../constants/icon";
@@ -34,6 +35,7 @@ interface Props {
 	setOGTypeArticle?: boolean;
 	headings?: MarkdownHeading[];
 	hasMath?: boolean;
+	bannerPriority?: "high" | "auto";
 }
 
 const {
@@ -42,6 +44,7 @@ const {
 	setOGTypeArticle,
 	headings = [],
 	hasMath = false,
+	bannerPriority = "high",
 } = Astro.props;
 const lang = Astro.props.lang || siteConfig.lang;
 
@@ -66,6 +69,10 @@ const bannerOffset = {
 	center: `${BANNER_HEIGHT_EXTEND / 2}vh`,
 	bottom: "0",
 }[siteConfig.banner.position || "center"];
+
+// Full-bleed object-cover banner: media condition works across Safari/WebKit where max() in <img sizes> is unsupported
+const bannerVh = Math.round(BANNER_HEIGHT_HOME * 1.5);
+const bannerSizes = `(max-aspect-ratio: ${bannerVh}/100) ${bannerVh}vh, 100vw`;
 
 // Main panel overlaps the banner bottom; html.is-home adds the extended banner in CSS
 const mainPanelTop = enableBanner
@@ -164,7 +171,7 @@ const warmupConfig = {
 		<!-- Banner -->
 		{enableBanner && (
 			<div id="banner-wrapper" class="absolute z-10 w-full overflow-hidden" style={`top: -${BANNER_HEIGHT_EXTEND}vh`}>
-				<ImageWrapper id="banner" alt="" class="object-cover h-full" loading="eager" fetchpriority="high" src={siteConfig.banner.src} position={siteConfig.banner.position} />
+				<ImageWrapper id="banner" alt="" class="object-cover h-full" loading="eager" fetchpriority={bannerPriority} src={siteConfig.banner.src} position={siteConfig.banner.position} widths={BANNER_WIDTHS} sizes={bannerSizes} />
 				{hasBannerText && (
 					<div class="banner-text-overlay absolute top-0 left-0 w-full h-full flex items-center justify-center">
 						<BannerText />
