@@ -1,4 +1,6 @@
 ---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import { Icon } from "astro-icon/components";
 import { type NavBarLink } from "../types/config";
 import { url } from "../utils/url-utils";
@@ -19,7 +21,7 @@ const dropdownId = `dropdown-${title.trim().toLowerCase().replace(/\s+/g, "-")}`
     data-dropdown-container
 >
     <button 
-        aria-label={`${title} Menu`} 
+        aria-label={`${title} ${i18n(I18nKey.menu)}`} 
         aria-haspopup="true"
         aria-expanded="false"
         aria-controls={dropdownId}

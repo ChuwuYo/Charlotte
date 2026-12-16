@@ -36,7 +36,6 @@ export const en: Translation = {
 	[Key.publishedAt]: "Published at",
 	[Key.license]: "License",
 
-	// 新增的翻译
 	[Key.projects]: "Projects",
 	[Key.projectsDescription]: "Project showcase",
 	[Key.introduction]: "Introduction",
@@ -53,7 +52,6 @@ export const en: Translation = {
 	[Key.minuteUnitSingular]: "minute",
 	[Key.secondUnitSingular]: "second",
 
-	// 置顶相关翻译
 	[Key.pinned]: "Pinned",
 	[Key.tableOfContents]: "Table of Contents",
 
@@ -70,4 +68,16 @@ export const en: Translation = {
 	[Key.noResults]: "No matching results",
 	[Key.showMore]: "Show more",
 	[Key.resetToDefault]: "Reset to Default",
+
+	[Key.themeSwitch]: "Light/Dark Mode",
+	[Key.themeSelect]: "Theme selection",
+	[Key.displaySettings]: "Display Settings",
+	[Key.menu]: "Menu",
+	[Key.subscriptions]: "Subscriptions",
+	[Key.backToTop]: "Back to Top",
+	[Key.previousPage]: "Previous Page",
+	[Key.nextPage]: "Next Page",
+	[Key.pageNumber]: "Page {page}",
+	[Key.close]: "Close",
+	[Key.visitImageSource]: "Visit image source",
 };

@@ -36,7 +36,6 @@ export const zh_CN: Translation = {
 	[Key.publishedAt]: "发布于",
 	[Key.license]: "许可协议",
 
-	// 新增的翻译
 	[Key.projects]: "项目",
 	[Key.projectsDescription]: "项目展示",
 	[Key.introduction]: "简介",
@@ -68,4 +67,16 @@ export const zh_CN: Translation = {
 	[Key.noResults]: "没有找到相关内容",
 	[Key.showMore]: "显示更多",
 	[Key.resetToDefault]: "恢复默认",
+
+	[Key.themeSwitch]: "切换明暗主题",
+	[Key.themeSelect]: "主题选择",
+	[Key.displaySettings]: "显示设置",
+	[Key.menu]: "菜单",
+	[Key.subscriptions]: "订阅源",
+	[Key.backToTop]: "返回顶部",
+	[Key.previousPage]: "上一页",
+	[Key.nextPage]: "下一页",
+	[Key.pageNumber]: "第 {page} 页",
+	[Key.close]: "关闭",
+	[Key.visitImageSource]: "访问图片来源",
 };

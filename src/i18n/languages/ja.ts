@@ -52,7 +52,6 @@ export const ja: Translation = {
 	[Key.minuteUnitSingular]: "分",
 	[Key.secondUnitSingular]: "秒",
 
-	// 置顶相关翻译
 	[Key.pinned]: "ピン留め",
 	[Key.tableOfContents]: "目次",
 
@@ -69,4 +68,16 @@ export const ja: Translation = {
 	[Key.noResults]: "一致する結果がありません",
 	[Key.showMore]: "もっと見る",
 	[Key.resetToDefault]: "デフォルトに戻す",
+
+	[Key.themeSwitch]: "ライト/ダーク切替",
+	[Key.themeSelect]: "テーマ選択",
+	[Key.displaySettings]: "表示設定",
+	[Key.menu]: "メニュー",
+	[Key.subscriptions]: "購読",
+	[Key.backToTop]: "トップへ戻る",
+	[Key.previousPage]: "前のページ",
+	[Key.nextPage]: "次のページ",
+	[Key.pageNumber]: "{page} ページ",
+	[Key.close]: "閉じる",
+	[Key.visitImageSource]: "画像の出典を見る",
 };

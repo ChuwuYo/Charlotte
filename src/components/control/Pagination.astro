@@ -1,4 +1,6 @@
 ---
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import type { Page } from "astro";
 import { Icon } from "astro-icon/components";
 import { url } from "../../utils/url-utils";
@@ -53,7 +55,7 @@ const getPageUrl = (p: number) => {
 
 <div class:list={[className, "flex flex-row gap-3 justify-center"]} style={style}>
     {page.url.prev ? (
-        <a href={page.url.prev} aria-label="Previous Page"
+        <a href={page.url.prev} aria-label={i18n(I18nKey.previousPage)}
            class="btn-card overflow-hidden rounded-lg text-(--primary-text) md:w-11 md:h-11 w-12 h-12"
         >
             <Icon name="material-symbols:chevron-left-rounded" class="icon-7"></Icon>
@@ -73,13 +75,13 @@ const getPageUrl = (p: number) => {
                 >
                     {p}
                 </div>
-            return <a href={url(getPageUrl(p))} aria-label={`Page ${p}`}
+            return <a href={url(getPageUrl(p))} aria-label={i18n(I18nKey.pageNumber).replace("{page}", String(p))}
                 class="btn-card md:w-11 md:h-11 w-12 h-12 rounded-lg overflow-hidden press"
             >{p}</a>
         })}
     </div>
     {page.url.next ? (
-        <a href={page.url.next} aria-label="Next Page"
+        <a href={page.url.next} aria-label={i18n(I18nKey.nextPage)}
            class="btn-card overflow-hidden rounded-lg text-(--primary-text) md:w-11 md:h-11 w-12 h-12"
         >
             <Icon name="material-symbols:chevron-right-rounded" class="icon-7"></Icon>

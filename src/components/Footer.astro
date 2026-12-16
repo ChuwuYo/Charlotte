@@ -32,7 +32,7 @@ const uptimeUnits = JSON.stringify({
         <a class="transition-ui link text-[var(--primary-text)] font-medium" target="_blank" href="https://astro.build">Astro</a> &{" "}
         <a class="transition-ui link text-[var(--primary-text)] font-medium" target="_blank" href="https://github.com/ChuwuYo/Charlotte">Charlotte ver {version}</a>
     </div>
-    <nav class="flex flex-wrap gap-2 justify-center items-center text-50 text-sm" aria-label="Subscriptions">
+    <nav class="flex flex-wrap gap-2 justify-center items-center text-50 text-sm" aria-label={i18n(I18nKey.subscriptions)}>
         <a class="btn-regular-sm" target="_blank" href={url('rss.xml')} aria-label="RSS">
             <Icon name="material-symbols:rss-feed-rounded" class="inline-block align-middle" aria-hidden="true"/>
             <span class="inline-block align-middle">RSS</span>

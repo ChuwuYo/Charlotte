@@ -33,7 +33,6 @@ enum I18nKey {
 	publishedAt = "publishedAt",
 	license = "license",
 
-	// 新增的翻译键
 	projects = "projects",
 	projectsDescription = "projectsDescription",
 	introduction = "introduction",
@@ -65,6 +64,18 @@ enum I18nKey {
 	noResults = "noResults",
 	showMore = "showMore",
 	resetToDefault = "resetToDefault",
+
+	themeSwitch = "themeSwitch",
+	themeSelect = "themeSelect",
+	displaySettings = "displaySettings",
+	menu = "menu",
+	subscriptions = "subscriptions",
+	backToTop = "backToTop",
+	previousPage = "previousPage",
+	nextPage = "nextPage",
+	pageNumber = "pageNumber",
+	close = "close",
+	visitImageSource = "visitImageSource",
 }
 
 export default I18nKey;
