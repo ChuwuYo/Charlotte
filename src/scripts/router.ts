@@ -303,8 +303,8 @@ export function initRouter(): void {
 
 	document.addEventListener("astro:before-preparation", (e) => {
 		closePanels();
-		enter = direction(e.from, e.to);
 		traverse = e.navigationType === "traverse";
+		enter = traverse ? "" : direction(e.from, e.to);
 		const motion = !reducedMotion();
 		if (motion && enter) {
 			root.dataset.leaving = enter;
@@ -373,7 +373,7 @@ export function initRouter(): void {
 		// ViewTransition snapshot/pseudo-element phase so Frames 0-3 aren't frozen
 		e.viewTransition.ready.catch(() => {});
 		e.viewTransition.skipTransition();
-		let entrance = enter;
+		let entrance = traverse ? "fade" : enter;
 		// History restores land instantly; the frame only moves on forward navigations
 		if (!traverse && !reducedMotion() && !e.to.hash) {
 			// The banner resizes between home and other pages; scroll-only moves are quicker
