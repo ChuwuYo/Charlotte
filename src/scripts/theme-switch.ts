@@ -88,16 +88,21 @@ export function initThemeSwitch(): void {
 		applyThemeToDocument(mode);
 	});
 
-	// Release the hover lock after 2 frames so ::view-transition teardown and :hover settle
-	document.addEventListener("theme-fade:end", () => {
+	// After ::view-transition teardown settles (2 frames), release keepOpen and
+	// drop any mid-fade data-dismissed if pointer/focus has already left
+	const scheduleSettle = () => {
 		cancelAnimationFrame(releaseFrame);
 		releaseFrame = requestAnimationFrame(() => {
 			releaseFrame = requestAnimationFrame(() => {
-				if (!document.documentElement.hasAttribute("data-theme-fade"))
+				if (!document.documentElement.hasAttribute("data-theme-fade")) {
 					delete wrapper.dataset.keepOpen;
+					if (!wrapper.matches(":has(:focus-visible), :hover"))
+						delete wrapper.dataset.dismissed;
+				}
 			});
 		});
-	});
+	};
+	document.addEventListener("theme-fade:end", scheduleSettle);
 
 	// During a root ViewTransition, clicks fall through to <html>; route hits on our controls
 	document.addEventListener(
@@ -153,15 +158,17 @@ export function initThemeSwitch(): void {
 		contains: (target) => wrapper.contains(target),
 		close: (restoreFocus = false) => {
 			cancelAnimationFrame(releaseFrame);
-			const activeReveal = wrapper.matches(":has(:focus-visible), :hover");
+			const hadKeepOpen = wrapper.hasAttribute("data-keep-open");
+			const matched = wrapper.matches(":has(:focus-visible), :hover");
+			const activeReveal = matched || hadKeepOpen;
 			const hadFocus =
 				restoreFocus &&
 				activeReveal &&
 				Boolean(panel?.contains(document.activeElement));
-			// Only suppress CSS hover/focus reveal when still hovered or focus-visible,
-			// so data-dismissed is never stranded after the pointer has already left
 			if (activeReveal) wrapper.dataset.dismissed = "";
 			delete wrapper.dataset.keepOpen;
+			// If dismissed while ::view-transition stole :hover, settle once teardown finishes
+			if (hadKeepOpen && !matched) scheduleSettle();
 			if (hadFocus) switchBtn?.focus();
 		},
 	});
