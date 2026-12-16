@@ -91,3 +91,6 @@ export const POST_COVER_SIZES = (() => {
 		)
 		.join(", ");
 })();
+
+// Mobile card cover spans viewport minus mx-4 (8 * spacing); from md it is a side thumbnail
+export const POST_CARD_COVER_SIZES = `(min-width: ${MD_PX}px) 256px, ${formatSize([100, -8 * spacingPx])}`;
