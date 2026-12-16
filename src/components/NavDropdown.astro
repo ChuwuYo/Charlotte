@@ -35,7 +35,7 @@ const dropdownId = `dropdown-${title.trim().toLowerCase().replace(/\s+/g, "-")}`
     <div 
         id={dropdownId}
         role="menu"
-        class="absolute transition-panel float-panel-closed top-11 -right-2 pt-5"
+        class="absolute transition-panel float-panel-closed top-11 left-0 min-w-full pt-5"
         data-dropdown-panel
     >
         <div class="card-base float-panel p-2">
@@ -45,10 +45,10 @@ const dropdownId = `dropdown-${title.trim().toLowerCase().replace(/\s+/g, "-")}`
                     target={item.external ? "_blank" : null}
                     role="menuitem"
                     tabindex="-1"
-                    class="flex transition-ui whitespace-nowrap items-center !justify-start w-full btn-plain scale-animation rounded-lg md:h-9 h-12 px-3 font-medium mb-0.5 last:mb-0"
+                    class="flex transition-ui whitespace-nowrap items-center !justify-start gap-3 w-full btn-plain scale-animation rounded-lg md:h-9 h-12 px-3 font-medium mb-0.5 last:mb-0"
                     data-dropdown-item
                 >
-                    <span class="mr-3">{item.name}</span>
+                    <span>{item.name}</span>
                     {item.external && (
                         <Icon name="fa6-solid:arrow-up-right-from-square" class="icon-3.5 -translate-y-px ml-auto text-50" />
                     )}
