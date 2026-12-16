@@ -7,8 +7,8 @@ import { i18n } from "../i18n/translation";
 import { LinkPreset, type NavBarLink } from "../types/config";
 import { url } from "../utils/url-utils";
 import LightDarkSwitch from "./LightDarkSwitch.astro";
-import ImageWrapper from "./misc/ImageWrapper.astro";
 import NavDropdown from "./NavDropdown.astro";
+import NavLogo from "./NavLogo.astro";
 import Search from "./Search.astro";
 import DisplaySettings from "./widget/DisplaySettings.astro";
 import NavMenuPanel from "./widget/NavMenuPanel.astro";
@@ -38,14 +38,8 @@ let links: NavBarLink[] = navBarConfig.links.map(
         className,
         "card-base navbar-with-opacity !overflow-visible max-w-page h-navbar !rounded-t-none mx-auto flex items-center justify-between px-4"]}>
         <a href={url('/')} class="btn-plain scale-animation rounded-lg h-13 px-5 font-bold">
-            <div class="flex flex-row text-[var(--primary-text)] items-center">
-                {siteConfig.favicon[0]?.src ? (
-                    <div class="w-8 h-8 mr-2 mb-1 rounded-full overflow-hidden border border-[var(--primary)]">
-                        <ImageWrapper src={siteConfig.favicon[0].src} alt={`${siteConfig.title} ${i18n(I18nKey.home)}`} class="w-full h-full" loading="eager" />
-                    </div>
-                ) : (
-                    <Icon name="material-symbols:home-outline-rounded" class="icon-7 mb-1 mr-2" aria-label={i18n(I18nKey.home)} />
-                )}
+            <div class="flex flex-row items-center gap-2 text-(--primary-text)">
+                <NavLogo />
                 {siteConfig.title}
             </div>
         </a>
