@@ -43,7 +43,7 @@ const loadingLabel = i18n(I18nKey.loading);
     data-i18n-no-results={noResultsLabel}
     data-i18n-show-more={showMoreLabel}
     data-i18n-loading={loadingLabel}
-    class="float-panel float-panel-closed search-panel hidden lg:flex flex-col absolute w-120 top-16 right-0 shadow-2xl rounded-2xl"
+    class="float-panel float-panel-closed search-panel hidden lg:flex flex-col absolute w-120 top-16 right-0 shadow-2xl"
 >
     <div class="search-results flex-1 min-h-0 overflow-y-auto overscroll-contain p-2" data-search-results="desktop" aria-live="polite" hidden></div>
 </div>
@@ -99,7 +99,7 @@ const loadingLabel = i18n(I18nKey.loading);
 
 <!-- Static template cloned per search result (zero client icon runtime, zero HTML string concat) -->
 <template id="search-result-tpl">
-    <a class="search-result-item transition-ui group block rounded-xl px-3 py-2.5 hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]">
+    <a class="search-result-item transition-ui group block rounded-lg px-3 py-2.5 hover:bg-[var(--btn-plain-bg-hover)] active:bg-[var(--btn-plain-bg-active)]">
         <div class="transition-ui text-90 flex items-center justify-between gap-2 text-base font-bold group-hover:text-[var(--primary-text)]">
             <span class="truncate" data-title></span>
             <Icon name="fa6-solid:chevron-right" is:inline class="icon-3 shrink-0 text-(--primary-text)" />
