@@ -42,6 +42,7 @@ export const TOC_MEDIA_CSS = `@media (width < ${tocBreakpointPx}px){.toc-wide-on
 const MD_PX = 768;
 const LG_PX = 1024;
 const spacingPx = spacing * 16;
+export const NAV_LOGO_PX = Math.max(1, Math.round(8 * spacingPx));
 const minPx = min * 16;
 const maxPx = max * 16;
 

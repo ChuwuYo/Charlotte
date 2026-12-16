@@ -4,6 +4,7 @@ import path from "node:path";
 import type { ImageMetadata } from "astro";
 import { Icon } from "astro-icon/components";
 import { navBarConfig, siteConfig } from "../config";
+import { NAV_LOGO_PX } from "../utils/layout-utils";
 import { url } from "../utils/url-utils";
 
 const DEFAULT_ICON = "material-symbols:home-outline-rounded";
@@ -14,9 +15,9 @@ const isImageMode = logo
 	? logo.type === "image"
 	: Boolean(siteConfig.favicon[0]?.src);
 const imageSrc = isImageMode
-	? ((logo?.type === "image" ? logo.src : undefined) ??
-		siteConfig.favicon[0]?.src ??
-		"")
+	? (logo?.type === "image" ? logo.src : undefined) ||
+		siteConfig.favicon[0]?.src ||
+		""
 	: "";
 const showBorder = logo?.type === "image" ? (logo.border ?? true) : true;
 const iconName =
@@ -55,8 +56,8 @@ const renderImage =
 			<Image
 				src={localImage}
 				alt=""
-				widths={[32, 64, 96]}
-				sizes="24px"
+				widths={[NAV_LOGO_PX, NAV_LOGO_PX * 2, NAV_LOGO_PX * 3]}
+				sizes={`${NAV_LOGO_PX}px`}
 				class="w-full h-full object-cover"
 				loading="eager"
 				decoding="async"
@@ -65,8 +66,8 @@ const renderImage =
 			<img
 				src={isPublic ? url(imageSrc) : imageSrc}
 				alt=""
-				width="24"
-				height="24"
+				width={NAV_LOGO_PX}
+				height={NAV_LOGO_PX}
 				class="w-full h-full object-cover"
 				loading="eager"
 				decoding="async"
