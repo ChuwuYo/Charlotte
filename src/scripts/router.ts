@@ -291,7 +291,6 @@ function travelFor(scrolled: number) {
 
 export function initRouter(): void {
 	let enter = "";
-	let target = { scrollX: 0, scrollY: 0 };
 	let traverse = false;
 	let flip:
 		| {
@@ -305,10 +304,7 @@ export function initRouter(): void {
 	document.addEventListener("astro:before-preparation", (e) => {
 		closePanels();
 		enter = direction(e.from, e.to);
-		// Scroll position of the target history entry
 		traverse = e.navigationType === "traverse";
-		const state = traverse ? history.state : undefined;
-		target = { scrollX: state?.scrollX ?? 0, scrollY: state?.scrollY ?? 0 };
 		const motion = !reducedMotion();
 		if (motion && enter) {
 			root.dataset.leaving = enter;
@@ -378,8 +374,8 @@ export function initRouter(): void {
 		e.viewTransition.ready.catch(() => {});
 		e.viewTransition.skipTransition();
 		let entrance = enter;
-		// History restores land instantly; the frame only moves when landing near the top
-		if (!reducedMotion() && !e.to.hash && target.scrollY < innerHeight / 2) {
+		// History restores land instantly; the frame only moves on forward navigations
+		if (!traverse && !reducedMotion() && !e.to.hash) {
 			// The banner resizes between home and other pages; scroll-only moves are quicker
 			const banner =
 				root.classList.contains("is-home") !==
@@ -387,7 +383,7 @@ export function initRouter(): void {
 			flip = {
 				before: measure(),
 				from: scrollY,
-				travel: traverse ? 0 : travelFor(scrollY),
+				travel: travelFor(scrollY),
 				duration: ms(banner ? "--duration-frame" : "--duration-page"),
 			};
 			next.setAttribute("data-frame-move", "");
