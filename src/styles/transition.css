@@ -20,12 +20,6 @@
 		}
 	}
 
-	@keyframes fade-in {
-		from {
-			opacity: 0;
-		}
-	}
-
 	@keyframes banner-in {
 		from {
 			opacity: 0;

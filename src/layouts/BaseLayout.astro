@@ -10,6 +10,8 @@ import BannerText from "@components/widget/BannerText.astro";
 import CollapsibleTOC from "@components/widget/CollapsibleTOC.astro";
 import SideBar from "@components/widget/SideBar.astro";
 import TOC from "@components/widget/TOC.astro";
+import I18nKey from "@i18n/i18nKey";
+import { i18n } from "@i18n/translation";
 import type { MarkdownHeading } from "astro";
 import { Icon } from "astro-icon/components";
 import katexCssUrl from "katex/dist/katex.css?url";
@@ -177,7 +179,7 @@ const warmupConfig = {
 				<!-- Sidebar and main share row 1 so the sticky sidebar ends with the content -->
 				<div id="main-grid" class="w-full grid grid-cols-[var(--spacing-sidebar)_auto] gap-x-4 mx-auto px-0 md:px-4">
 					{hasBannerCredit && (
-						<a href={siteConfig.banner.credit.url} id="banner-credit" target="_blank" rel="noopener" aria-label="Visit image source"
+						<a href={siteConfig.banner.credit.url} id="banner-credit" target="_blank" rel="noopener" aria-label={i18n(I18nKey.visitImageSource)}
 							class:list={["group onload-animation transition-ui absolute flex justify-center items-center rounded-full px-3 right-4 -top-13 bg-black/60 hover:bg-black/70 h-9", { "hover:pr-9 active:bg-black/80": hasBannerLink }]}>
 							<Icon class="text-white/75 icon-5 mr-1" name="material-symbols:copyright-outline-rounded" />
 							<div class="text-white/75 text-sm">{siteConfig.banner.credit.text}</div>
