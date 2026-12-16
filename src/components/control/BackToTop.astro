@@ -6,7 +6,7 @@ import { Icon } from "astro-icon/components";
 
 <!-- There can't be a filter on parent element, or it will break `fixed` -->
 <div class="back-to-top-wrapper hidden lg:block">
-    <div id="back-to-top-btn" class="back-to-top-btn press hide flex items-center rounded-2xl overflow-hidden transition-[opacity,visibility] motion-safe:transition-[opacity,transform,scale,visibility]">
+    <div id="back-to-top-btn" class="back-to-top-btn hide flex items-center rounded-2xl overflow-hidden transition-[opacity,visibility] motion-safe:transition-[opacity,transform,visibility]">
         <button aria-label={i18n(I18nKey.backToTop)} class="btn-card h-15 w-15">
             <Icon name="material-symbols:keyboard-arrow-up-rounded" class="mx-auto"></Icon>
         </button>

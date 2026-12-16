@@ -89,7 +89,6 @@
 
         &:active {
             @apply decoration-transparent;
-            background: var(--btn-plain-bg-hover);
             border-bottom: 1px dashed var(--link-hover);
             text-decoration: none;
         }
@@ -97,7 +96,6 @@
         @media (hover: hover) and (pointer: fine) {
             &:hover {
                 @apply decoration-transparent;
-                background: var(--btn-plain-bg-hover);
                 border-bottom: 1px dashed var(--link-hover);
                 text-decoration: none;
             }

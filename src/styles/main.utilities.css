@@ -57,6 +57,12 @@
 	&:active::before {
 		opacity: 1;
 		background-color: var(--btn-plain-bg-active);
+		scale: 1;
+	}
+	@media (prefers-reduced-motion: no-preference) {
+		&:active:not(:disabled)::before {
+			scale: 0.94;
+		}
 	}
 }
 
@@ -106,6 +112,8 @@
 			@apply text-(--primary-text);
 			&::before {
 				opacity: 1;
+			}
+			&:not(:active)::before {
 				scale: 1;
 			}
 		}
