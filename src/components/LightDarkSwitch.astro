@@ -10,7 +10,7 @@ import { Icon } from "astro-icon/components";
     <button
         type="button"
         aria-label={i18n(I18nKey.themeSwitch)}
-        class="relative btn-plain scale-animation rounded-lg h-11 w-11"
+        class="nav-icon-btn"
         id="scheme-switch"
     >
         <span class="theme-icon absolute block" data-mode={LIGHT_MODE}>
@@ -24,7 +24,7 @@ import { Icon } from "astro-icon/components";
         </span>
     </button>
 
-    <div id="light-dark-panel" class="theme-panel hidden lg:block absolute top-11 -right-2 pt-5">
+    <div id="light-dark-panel" class="theme-panel transition-panel float-panel-closed hidden lg:block absolute top-full -right-2 pt-panel-bridge">
         <div class="menu-panel" role="radiogroup" aria-label={i18n(I18nKey.themeSelect)}>
             <button
                 type="button"
@@ -71,30 +71,22 @@ import { Icon } from "astro-icon/components";
     opacity: 1;
 }
 
-.theme-panel {
-    opacity: 0;
-    pointer-events: none;
-    visibility: hidden;
-    transition-property: opacity, visibility;
-    transition-timing-function: var(--ease-standard);
-    transition-duration: var(--duration-fast), 0s;
-    transition-delay: 0s, var(--duration-fast);
-}
-
 @media (hover: hover) {
     :global(#navbar-wrapper:not(.navbar-hidden)) .theme-switch:not([data-dismissed]):hover .theme-panel,
     :global(#navbar-wrapper:not(.navbar-hidden)) .theme-switch:not([data-dismissed])[data-keep-open] .theme-panel {
         opacity: 1;
+        translate: 0 0;
         pointer-events: auto;
         visibility: visible;
-        transition-delay: 0s, 0s;
+        --panel-hide-delay: 0s;
     }
 }
 
 :global(#navbar-wrapper:not(.navbar-hidden)) .theme-switch:not([data-dismissed]):has(:focus-visible) .theme-panel {
     opacity: 1;
+    translate: 0 0;
     pointer-events: auto;
     visibility: visible;
-    transition-delay: 0s, 0s;
+    --panel-hide-delay: 0s;
 }
 </style>

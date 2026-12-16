@@ -7,6 +7,7 @@ import {
 	setTheme,
 } from "@utils/setting-utils";
 import type { LIGHT_DARK_MODE } from "@/types/config";
+import { closePanels, registerPanel } from "./panels";
 
 const SEQ: LIGHT_DARK_MODE[] = [LIGHT_MODE, DARK_MODE, AUTO_MODE];
 
@@ -87,16 +88,21 @@ export function initThemeSwitch(): void {
 		applyThemeToDocument(mode);
 	});
 
-	// Release the hover lock after 2 frames so ::view-transition teardown and :hover settle
-	document.addEventListener("theme-fade:end", () => {
+	// After ::view-transition teardown settles (2 frames), release keepOpen and
+	// drop any mid-fade data-dismissed if pointer/focus has already left
+	const scheduleSettle = () => {
 		cancelAnimationFrame(releaseFrame);
 		releaseFrame = requestAnimationFrame(() => {
 			releaseFrame = requestAnimationFrame(() => {
-				if (!document.documentElement.hasAttribute("data-theme-fade"))
+				if (!document.documentElement.hasAttribute("data-theme-fade")) {
 					delete wrapper.dataset.keepOpen;
+					if (!wrapper.matches(":has(:focus-visible), :hover"))
+						delete wrapper.dataset.dismissed;
+				}
 			});
 		});
-	});
+	};
+	document.addEventListener("theme-fade:end", scheduleSettle);
 
 	// During a root ViewTransition, clicks fall through to <html>; route hits on our controls
 	document.addEventListener(
@@ -148,24 +154,40 @@ export function initThemeSwitch(): void {
 		true,
 	);
 
-	document.addEventListener("keydown", (e: KeyboardEvent) => {
-		if (e.key !== "Escape") return;
-		const activeInWrapper = wrapper.contains(document.activeElement);
-		if (
-			!activeInWrapper &&
-			!wrapper.matches(":hover") &&
-			!wrapper.hasAttribute("data-keep-open")
-		)
-			return;
-		wrapper.dataset.dismissed = "";
-		delete wrapper.dataset.keepOpen;
-		if (panel?.contains(document.activeElement)) {
-			switchBtn?.focus();
-		}
+	const controller = registerPanel({
+		contains: (target) => wrapper.contains(target),
+		close: (restoreFocus = false) => {
+			cancelAnimationFrame(releaseFrame);
+			const hadKeepOpen = wrapper.hasAttribute("data-keep-open");
+			const matched = wrapper.matches(":has(:focus-visible), :hover");
+			const activeReveal = matched || hadKeepOpen;
+			const hadFocus =
+				restoreFocus &&
+				activeReveal &&
+				Boolean(panel?.contains(document.activeElement));
+			if (activeReveal) wrapper.dataset.dismissed = "";
+			delete wrapper.dataset.keepOpen;
+			// If dismissed while ::view-transition stole :hover, settle once teardown finishes
+			if (hadKeepOpen && !matched) scheduleSettle();
+			if (hadFocus) switchBtn?.focus();
+		},
 	});
 
-	document.addEventListener("astro:before-preparation", () => {
-		cancelAnimationFrame(releaseFrame);
-		delete wrapper.dataset.keepOpen;
+	const hasVisiblePanel = () => Boolean(panel?.getClientRects().length);
+	wrapper.addEventListener("pointerenter", (e) => {
+		if (
+			e.pointerType === "mouse" &&
+			!wrapper.hasAttribute("data-dismissed") &&
+			hasVisiblePanel()
+		)
+			closePanels(false, controller);
+	});
+	wrapper.addEventListener("focusin", () => {
+		if (
+			!wrapper.hasAttribute("data-dismissed") &&
+			wrapper.matches(":has(:focus-visible)") &&
+			hasVisiblePanel()
+		)
+			closePanels(false, controller);
 	});
 }
