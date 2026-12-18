@@ -1,7 +1,7 @@
 {
 	"name": "charlotte",
 	"type": "module",
-	"version": "0.0.3",
+	"version": "0.1.0",
 	"scripts": {
 		"dev": "pnpm clean && pnpm github-cards && astro dev",
 		"start": "pnpm build && pnpm preview",
@@ -10,7 +10,7 @@
 		"github-cards": "node scripts/github-card-data.mjs",
 		"preview": "astro preview",
 		"astro": "astro",
-		"type-check": "tsc --noEmit --isolatedDeclarations",
+		"type-check": "tsc --noEmit",
 		"new-post": "node scripts/new-post.js",
 		"format": "biome format --write ./src",
 		"lint": "biome check --write ./src",

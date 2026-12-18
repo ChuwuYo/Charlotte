@@ -1,20 +1,13 @@
 {
 	"$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
 	"vcs": {
-		"enabled": false,
+		"enabled": true,
 		"clientKind": "git",
-		"useIgnoreFile": false
+		"useIgnoreFile": true
 	},
 	"files": {
 		"ignoreUnknown": false,
-		"includes": [
-			"**",
-			"!**/src/**/*.css",
-			"!**/dist/**/*",
-			"!**/node_modules/**/*",
-			"!**/.astro/**/*",
-			"!src/content/posts/.obsidian/**/*"
-		]
+		"includes": ["**", "!**/src/**/*.css", "!src/content/posts/.obsidian/**/*"]
 	},
 	"formatter": {
 		"enabled": true,
