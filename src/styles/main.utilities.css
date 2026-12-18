@@ -147,7 +147,7 @@
 @utility btn-regular-sm {
 	@apply transition-ui flex items-center justify-center bg-(--btn-regular-bg)
 		hover:bg-(--btn-regular-bg-hover) active:bg-(--btn-regular-bg-active) text-(--btn-content);
-	@apply px-1.5 py-0.5 rounded-(--radius-medium) text-sm font-medium;
+	@apply px-1.5 py-0.5 rounded-(--radius-medium) font-medium;
 }
 
 @utility toc-hide {

@@ -112,6 +112,18 @@ const authorColor = getColorOrDefault(
         opacity: 0.8;
     }
 
+    /* 作者显示/隐藏动画 */
+    .typewriter-author {
+        color: var(--author-color);
+        text-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+        transition: opacity 1200ms ease;
+        opacity: 0;
+    }
+
+    .typewriter-author.show-author {
+        opacity: 1;
+    }
+
     @supports (mix-blend-mode: plus-lighter) and (color: color-mix(in oklch, white 50%, transparent)) {
         .banner-blend-lighter .typewriter-line {
             mix-blend-mode: plus-lighter;
@@ -183,17 +195,5 @@ const authorColor = getColorOrDefault(
 
     :global(.dark) .banner-title {
         color: var(--title-dark);
-    }
-
-    /* 作者显示/隐藏动画 */
-    .typewriter-author {
-        color: var(--author-color);
-        text-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
-        transition: opacity 1200ms ease;
-        opacity: 0;
-    }
-
-    .typewriter-author.show-author {
-        opacity: 1;
     }
 </style>
