@@ -1,14 +1,18 @@
-// Display settings panel: theme hue slider, reset button, and card background radio
+// Display settings panel: theme hue slider, card background, and sidebar reading mode
 import {
 	applyCardBgType,
 	applyHue,
+	applyReadingMode,
 	getCardBgType,
 	getDefaultHue,
 	getHue,
+	getReadingMode,
+	isNavigationBusy,
 	onStoredSetting,
 	pauseTransitions,
 	saveHue,
 	setCardBgType,
+	setReadingMode,
 } from "@utils/setting-utils";
 
 export function initDisplaySettings(): void {
@@ -21,12 +25,17 @@ export function initDisplaySettings(): void {
 	const radios = Array.from(
 		panel.querySelectorAll<HTMLInputElement>('input[name="card-bg-type"]'),
 	);
+	const readingGroup = panel.querySelector<HTMLElement>("#reading-mode-group");
+	const readingRadios = Array.from(
+		panel.querySelectorAll<HTMLInputElement>('input[name="reading-mode"]'),
+	);
 
 	const defaultHue = getDefaultHue();
 	let hue = getHue();
 	// Last committed hue; the reset button follows it, not the value mid-drag
 	let savedHue = hue;
 	let cardBgType = getCardBgType();
+	let readingMode = getReadingMode();
 
 	const syncResetButton = () => {
 		if (!resetBtn) return;
@@ -48,8 +57,21 @@ export function initDisplaySettings(): void {
 		}
 	};
 
+	const syncReadingModeUI = () => {
+		const busy = isNavigationBusy();
+		if (readingGroup) {
+			if (busy) readingGroup.setAttribute("aria-busy", "true");
+			else readingGroup.removeAttribute("aria-busy");
+		}
+		for (const radio of readingRadios) {
+			radio.checked = (radio.value === "1") === readingMode;
+			radio.disabled = busy;
+		}
+	};
+
 	syncHueUI();
 	syncCardBgUI();
+	syncReadingModeUI();
 
 	// No transitions while dragging
 	let resumeTransitions: (() => void) | undefined;
@@ -104,6 +126,27 @@ export function initDisplaySettings(): void {
 		});
 	}
 
+	for (const radio of readingRadios) {
+		radio.addEventListener("change", () => {
+			if (!radio.checked) return;
+			const next = radio.value === "1";
+			if (!setReadingMode(next)) {
+				syncReadingModeUI();
+				return;
+			}
+			readingMode = next;
+			syncReadingModeUI();
+		});
+	}
+
+	document.addEventListener("router:busy", syncReadingModeUI);
+	document.addEventListener("router:idle", () => {
+		if (!isNavigationBusy()) {
+			applyReadingMode(readingMode);
+		}
+		syncReadingModeUI();
+	});
+
 	// Follow changes made in another tab
 	onStoredSetting("hue", () => {
 		hue = getHue();
@@ -115,5 +158,12 @@ export function initDisplaySettings(): void {
 		cardBgType = getCardBgType();
 		applyCardBgType(cardBgType);
 		syncCardBgUI();
+	});
+	onStoredSetting("readingMode", () => {
+		readingMode = getReadingMode();
+		if (!isNavigationBusy()) {
+			applyReadingMode(readingMode);
+		}
+		syncReadingModeUI();
 	});
 }

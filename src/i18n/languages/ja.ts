@@ -24,6 +24,9 @@ export const ja: Translation = {
 	[Key.cardBackgroundColor]: "ライトモードの背景",
 	[Key.cardBackgroundWhite]: "真っ白",
 	[Key.cardBackgroundThemed]: "テーマ風",
+	[Key.sidebarLayout]: "サイドバー",
+	[Key.sidebarShow]: "表示",
+	[Key.sidebarHide]: "非表示",
 
 	[Key.lightMode]: "ライト",
 	[Key.darkMode]: "ダーク",

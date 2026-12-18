@@ -27,6 +27,8 @@ const KEEP_ATTRS = [
 	"data-past-banner",
 	"data-no-transition",
 	"data-theme-mode",
+	"data-reading-mode",
+	"data-navigating",
 ];
 // Set by the router on the live root during a navigation
 const ASTRO_ATTRS = ["data-astro-transition", "data-astro-transition-fallback"];
@@ -105,22 +107,42 @@ function finishProgress(aborted = false) {
 	bar.dataset.state = aborted ? "" : "done";
 }
 
+let navBusy = false;
+
+function syncNavBusy() {
+	const busy =
+		root.hasAttribute("data-navigating") ||
+		root.hasAttribute("data-frame-move");
+	if (busy === navBusy) return;
+	navBusy = busy;
+	document.dispatchEvent(new Event(busy ? "router:busy" : "router:idle"));
+}
+
+function setNavigating(busy: boolean) {
+	root.toggleAttribute("data-navigating", busy);
+	syncNavBusy();
+}
+
 function cancelFrameMove() {
 	clearTimeout(frameTimer);
 	frameTimer = 0;
 	delete root.dataset.frameMove;
 	for (const anim of frameAnims) anim.cancel();
 	frameAnims = [];
+	syncNavBusy();
 }
 
 // Banner transitions run while the attribute is set (copied onto the new root);
 // the timer releases the hold of the navigation that started it
 function markFrameMove(duration: number, release: () => void) {
 	if (!root.hasAttribute("data-frame-move")) root.dataset.frameMove = "";
+	syncNavBusy();
 	clearTimeout(frameTimer);
 	frameTimer = window.setTimeout(() => {
+		frameTimer = 0;
 		delete root.dataset.frameMove;
 		release();
+		syncNavBusy();
 	}, duration);
 }
 
@@ -280,7 +302,11 @@ function preloadFromDocument(doc: Document | undefined) {
 // Scroll travel animated on push: the frame's on-screen extent, at least one viewport
 function travelFor(scrolled: number) {
 	const ids = ["top-row", "banner-wrapper"];
-	if (matchMedia("(width >= 1024px)").matches) ids.push("sidebar");
+	if (
+		matchMedia("(width >= 1024px)").matches &&
+		!root.hasAttribute("data-reading-mode")
+	)
+		ids.push("sidebar");
 	const bottom = Math.max(
 		...ids.map(
 			(id) => document.getElementById(id)?.getBoundingClientRect().bottom ?? 0,
@@ -292,6 +318,8 @@ function travelFor(scrolled: number) {
 export function initRouter(): void {
 	let enter = "";
 	let traverse = false;
+	let navSeq = 0;
+	let activeNav = 0;
 	let flip:
 		| {
 				before: ReturnType<typeof measure>;
@@ -302,6 +330,9 @@ export function initRouter(): void {
 		| undefined;
 
 	document.addEventListener("astro:before-preparation", (e) => {
+		if (e.defaultPrevented) return;
+		const navId = ++navSeq;
+		activeNav = navId;
 		closePanels();
 		traverse = e.navigationType === "traverse";
 		enter = traverse ? "" : direction(e.from, e.to);
@@ -318,9 +349,11 @@ export function initRouter(): void {
 		e.signal.addEventListener(
 			"abort",
 			() => {
+				release?.();
+				if (navId !== activeNav) return;
 				finishProgress(true);
 				delete root.dataset.leaving;
-				release?.();
+				setNavigating(false);
 			},
 			{ once: true },
 		);
@@ -333,18 +366,32 @@ export function initRouter(): void {
 		for (const src of scripts) preloadModule(src);
 		const load = e.loader;
 		e.loader = async () => {
-			await Promise.all([
-				load().then(() => {
-					if (e.signal.aborted || e.defaultPrevented) return;
-					return preloadFromDocument(e.newDocument);
-				}),
-				css,
-				leave,
-			]);
+			if (e.signal.aborted || e.defaultPrevented) return;
+			if (navId === activeNav) setNavigating(true);
+			try {
+				await Promise.all([
+					load().then(() => {
+						if (e.signal.aborted || e.defaultPrevented) return;
+						return preloadFromDocument(e.newDocument);
+					}),
+					css,
+					leave,
+				]);
+			} catch (err) {
+				if (navId === activeNav) {
+					finishProgress(true);
+					delete root.dataset.leaving;
+					setNavigating(false);
+				}
+				throw err;
+			}
 			// Aborted or fell back while loading: no swap follows, so clean up
 			if (e.signal.aborted || e.defaultPrevented) {
-				finishProgress(true);
-				delete root.dataset.leaving;
+				if (navId === activeNav) {
+					finishProgress(true);
+					delete root.dataset.leaving;
+					setNavigating(false);
+				}
 				return;
 			}
 			finishProgress(false);
@@ -402,6 +449,7 @@ export function initRouter(): void {
 		} else {
 			releaseNavbar();
 		}
+		setNavigating(false);
 		flip = undefined;
 	});
 }

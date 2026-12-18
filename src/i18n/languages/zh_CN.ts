@@ -24,6 +24,9 @@ export const zh_CN: Translation = {
 	[Key.cardBackgroundColor]: "亮色模式内容背景",
 	[Key.cardBackgroundWhite]: "纯白色",
 	[Key.cardBackgroundThemed]: "主题色",
+	[Key.sidebarLayout]: "侧边栏",
+	[Key.sidebarShow]: "显示",
+	[Key.sidebarHide]: "隐藏",
 
 	[Key.lightMode]: "亮色",
 	[Key.darkMode]: "暗色",

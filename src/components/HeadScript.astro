@@ -35,6 +35,7 @@ const fixedSettings = siteConfig.themeColor.fixed;
 				? "var(--card-bg-themed)"
 				: "var(--card-bg-original)",
 		);
+		root.toggleAttribute("data-reading-mode", localStorage.getItem("readingMode") === "1");
 	}
 	applySettings();
 

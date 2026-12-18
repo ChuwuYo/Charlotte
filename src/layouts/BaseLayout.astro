@@ -326,6 +326,25 @@ const warmupConfig = {
 		.is-home #sentinel-navbar {
 			top: calc(var(--banner-height-home) - var(--spacing-navbar) - var(--spacing) * 18);
 		}
+
+	}
+
+	/* Unified reading mode across all pages on desktop; unlayered to beat Tailwind grid utilities */
+	@media (width >= 1024px) {
+		html[data-reading-mode] #sidebar {
+			display: none;
+		}
+		html[data-reading-mode] #main-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		html[data-reading-mode] #main,
+		html[data-reading-mode] #main-after,
+		html[data-reading-mode] .footer {
+			grid-column: 1;
+			width: 100%;
+			max-width: 48rem;
+			margin-inline: auto;
+		}
 	}
 
 	/* Banner text loops pause while the text is hidden, offscreen, or the page is leaving; unlayered to beat component styles */

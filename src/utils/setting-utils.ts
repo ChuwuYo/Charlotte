@@ -170,6 +170,59 @@ export function applyCardBgType(type: number): void {
 	);
 }
 
+export function isNavigationBusy(): boolean {
+	const r = root();
+	return r.hasAttribute("data-navigating") || r.hasAttribute("data-frame-move");
+}
+
+export function getReadingMode(): boolean {
+	return localStorage.getItem("readingMode") === "1";
+}
+
+const ANCHOR_SELECTORS = [
+	"#main .custom-md > :not(section), #main .custom-md section > :not(section)",
+	"#post-container > *",
+	"#content-wrapper > * > *",
+	"#content-wrapper > *",
+];
+
+function captureReadingAnchor(): { el: Element; top: number } | null {
+	if (window.scrollY <= 0) return null;
+	for (const selector of ANCHOR_SELECTORS) {
+		for (const el of document.querySelectorAll(selector)) {
+			const rect = el.getBoundingClientRect();
+			if (rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight) {
+				return { el, top: rect.top };
+			}
+		}
+	}
+	return null;
+}
+
+export function applyReadingMode(enabled: boolean): void {
+	const r = root();
+	if (r.hasAttribute("data-reading-mode") === enabled) return;
+	const anchor = captureReadingAnchor();
+	withoutTransitions(() => {
+		r.toggleAttribute("data-reading-mode", enabled);
+		// Force layout so anchor delta is measured against the updated column width
+		if (anchor) {
+			const delta = anchor.el.getBoundingClientRect().top - anchor.top;
+			if (Math.abs(delta) > 0.5) {
+				window.scrollBy({ top: delta, behavior: "instant" });
+			}
+		}
+	});
+	document.dispatchEvent(new Event("router:scrolled"));
+}
+
+export function setReadingMode(enabled: boolean): boolean {
+	if (isNavigationBusy()) return false;
+	localStorage.setItem("readingMode", enabled ? "1" : "0");
+	applyReadingMode(enabled);
+	return true;
+}
+
 // Settings saved in another tab; key is null when storage was cleared
 export function onStoredSetting(key: string, apply: () => void): () => void {
 	const listener = (e: StorageEvent) => {

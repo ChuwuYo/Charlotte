@@ -3,75 +3,107 @@ import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
 import { CARD_BG_TYPE, getDefaultHue } from "@utils/setting-utils";
 import { Icon } from "astro-icon/components";
+import { siteConfig } from "@/config";
 
+const showColorSettings = !siteConfig.themeColor.fixed;
 const defaultHue = getDefaultHue();
 const cardBgOptions = [
 	{ label: i18n(I18nKey.cardBackgroundWhite), value: CARD_BG_TYPE.WHITE },
 	{ label: i18n(I18nKey.cardBackgroundThemed), value: CARD_BG_TYPE.THEMED },
 ];
+const sidebarOptions = [
+	{ label: i18n(I18nKey.sidebarShow), value: "0" },
+	{ label: i18n(I18nKey.sidebarHide), value: "1" },
+];
 ---
 
-<div id="display-setting" class="float-panel float-panel-closed absolute top-navbar-panel w-80 right-4 px-4 py-4">
-    <div class="flex flex-row gap-2 mb-3 items-center justify-between">
+<div id="display-setting" class:list={["float-panel float-panel-closed absolute top-navbar-panel w-80 right-4 px-4 py-4", !showColorSettings && "hidden lg:block"]}>
+    {showColorSettings && (
+        <>
+            <div class="flex flex-row gap-2 mb-3 items-center justify-between">
+                <div class="flex gap-2 font-bold text-lg text-90 relative ml-3
+                    before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
+                    before:absolute before:-left-3 before:top-1.25"
+                >
+                    {i18n(I18nKey.themeColor)}
+                    <!-- Faded out at the default hue; inert keeps it out of the tab order -->
+                    <button
+                        type="button"
+                        id="hue-reset"
+                        aria-label={i18n(I18nKey.resetToDefault)}
+                        class="btn-regular w-7 h-7 rounded-md opacity-0 pointer-events-none"
+                        inert
+                    >
+                        <span class="block text-[var(--btn-content)]">
+                            <Icon name="fa6-solid:arrow-rotate-left" class="icon-3.5" />
+                        </span>
+                    </button>
+                </div>
+                <div class="flex gap-1">
+                    <div
+                        id="hue-value"
+                        class="bg-[var(--btn-regular-bg)] w-10 h-7 rounded-md flex justify-center
+                        font-bold text-sm items-center text-[var(--btn-content)]"
+                    >
+                        {defaultHue}
+                    </div>
+                </div>
+            </div>
+            <div class="w-full h-6 px-1 bg-[oklch(0.80_0.10_0)] dark:bg-[oklch(0.70_0.10_0)] rounded-sm select-none">
+                <input
+                    id="hue-slider"
+                    aria-label={i18n(I18nKey.themeColor)}
+                    type="range"
+                    min="0"
+                    max="360"
+                    step="5"
+                    value={defaultHue}
+                    class="w-full"
+                />
+            </div>
+
+            <div class="flex gap-2 font-bold text-lg text-90 relative ml-3 mt-4
+                before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
+                before:absolute before:-left-3 before:top-1.25">
+                {i18n(I18nKey.cardBackgroundColor)}
+            </div>
+
+            <div class="radio-inputs mt-3" role="radiogroup" aria-label={i18n(I18nKey.cardBackgroundColor)}>
+                {cardBgOptions.map((option) => (
+                    <label class="radio">
+                        <input
+                            type="radio"
+                            name="card-bg-type"
+                            value={String(option.value)}
+                            checked={option.value === CARD_BG_TYPE.WHITE}
+                        />
+                        <span class="name">{option.label}</span>
+                    </label>
+                ))}
+            </div>
+        </>
+    )}
+
+    <div class:list={["hidden lg:block", showColorSettings && "mt-4"]}>
         <div class="flex gap-2 font-bold text-lg text-90 relative ml-3
             before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
-            before:absolute before:-left-3 before:top-1.25"
-        >
-            {i18n(I18nKey.themeColor)}
-            <!-- Faded out at the default hue; inert keeps it out of the tab order -->
-            <button
-                type="button"
-                id="hue-reset"
-                aria-label={i18n(I18nKey.resetToDefault)}
-                class="btn-regular w-7 h-7 rounded-md opacity-0 pointer-events-none"
-                inert
-            >
-                <span class="block text-[var(--btn-content)]">
-                    <Icon name="fa6-solid:arrow-rotate-left" class="icon-3.5" />
-                </span>
-            </button>
+            before:absolute before:-left-3 before:top-1.25">
+            {i18n(I18nKey.sidebarLayout)}
         </div>
-        <div class="flex gap-1">
-            <div
-                id="hue-value"
-                class="bg-[var(--btn-regular-bg)] w-10 h-7 rounded-md flex justify-center
-                font-bold text-sm items-center text-[var(--btn-content)]"
-            >
-                {defaultHue}
-            </div>
+
+        <div id="reading-mode-group" class="radio-inputs mt-3" role="radiogroup" aria-label={i18n(I18nKey.sidebarLayout)}>
+            {sidebarOptions.map((option) => (
+                <label class="radio">
+                    <input
+                        type="radio"
+                        name="reading-mode"
+                        value={option.value}
+                        checked={option.value === "0"}
+                    />
+                    <span class="name">{option.label}</span>
+                </label>
+            ))}
         </div>
-    </div>
-    <div class="w-full h-6 px-1 bg-[oklch(0.80_0.10_0)] dark:bg-[oklch(0.70_0.10_0)] rounded-sm select-none">
-        <input
-            id="hue-slider"
-            aria-label={i18n(I18nKey.themeColor)}
-            type="range"
-            min="0"
-            max="360"
-            step="5"
-            value={defaultHue}
-            class="w-full"
-        />
-    </div>
-
-    <div class="flex gap-2 font-bold text-lg text-90 relative ml-3 mt-4
-        before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
-        before:absolute before:-left-3 before:top-1.25">
-        {i18n(I18nKey.cardBackgroundColor)}
-    </div>
-
-    <div class="radio-inputs mt-3">
-        {cardBgOptions.map((option) => (
-            <label class="radio">
-                <input
-                    type="radio"
-                    name="card-bg-type"
-                    value={String(option.value)}
-                    checked={option.value === CARD_BG_TYPE.WHITE}
-                />
-                <span class="name">{option.label}</span>
-            </label>
-        ))}
     </div>
 </div>
 
@@ -155,6 +187,10 @@ const cardBgOptions = [
         user-select: none;
         -webkit-user-select: none;
     }
+    .radio-inputs .radio input:disabled + .name {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
     .radio-inputs .radio input:checked + .name {
         background-color: var(--primary);
         color: white;
@@ -162,7 +198,7 @@ const cardBgOptions = [
         position: relative;
     }
     @media (hover: hover) and (pointer: fine) {
-        .radio-inputs .radio:hover .name {
+        .radio-inputs .radio:hover input:not(:disabled):not(:checked) + .name {
             background-color: var(--btn-plain-bg-hover);
         }
     }
