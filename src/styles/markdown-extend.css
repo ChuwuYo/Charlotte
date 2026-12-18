@@ -137,7 +137,7 @@ a.card-github .gc-titlebar .gc-repo {
   font-weight: bold;
 }
 a.card-github .gc-titlebar .gc-owner {
-  font-weight: 300;
+  font-weight: 400;
   position: relative;
   display: flex;
   flex-flow: row nowrap;
@@ -157,7 +157,7 @@ a.card-github .gc-titlebar .gc-avatar {
 a.card-github .gc-description {
   margin-bottom: calc(var(--spacing) * 2.8);
   font-size: var(--text-base);
-  font-weight: 300;
+  font-weight: 400;
   line-height: calc(var(--spacing) * 6);
   color: var(--tw-prose-body);
 }

@@ -13,8 +13,8 @@ const {
 } = siteConfig.layout?.pageWidth ?? {};
 
 const {
-	meta = 0.703125,
-	ui = 0.796875,
+	meta = 0.75,
+	ui = 0.8125,
 	prose = 0.9375,
 	cardTitle = 1.5,
 	widgetTitle = 0.9375,

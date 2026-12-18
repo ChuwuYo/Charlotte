@@ -40,7 +40,7 @@ export const siteConfig: SiteConfig = {
 				author: "default",
 			},
 			quoteFloat: true, // 引号浮动动画
-			blend: "plus-lighter", // 副标题与作者混合模式：'normal' | 'plus-lighter'（半透明银色质感）
+			blend: "normal", // 副标题与作者混合模式：'normal' | 'plus-lighter'（半透明银色质感）
 		},
 	},
 	toc: {
@@ -53,8 +53,8 @@ export const siteConfig: SiteConfig = {
 		spacing: 0.1875,
 		// 各类文字的字号
 		fontSize: {
-			meta: 0.703125, // 日期、分类、标签、计数
-			ui: 0.796875, // 侧栏条目、摘要、导航链接
+			meta: 0.75, // 日期、分类、标签、计数
+			ui: 0.8125, // 侧栏条目、摘要、导航链接
 			prose: 0.9375, // 文章正文
 			cardTitle: 1.5, // 文章卡片标题
 			widgetTitle: 0.9375, // 侧栏组件标题

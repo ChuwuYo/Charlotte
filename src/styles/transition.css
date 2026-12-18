@@ -27,11 +27,6 @@
 		}
 	}
 
-	/* Same containing block with or without the entrance */
-	.onload-animation {
-		transform: translateY(0);
-	}
-
 	/* Swapped content starts without the first-load delay */
 	[data-enter] {
 		--content-delay: 0ms;
