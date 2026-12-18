@@ -80,8 +80,9 @@ const resolvedSizes =
 		? `(max-aspect-ratio: ${coverVh}/100) ${coverVh}vh, 100vw`
 		: undefined);
 
-// High-priority LCP images paint immediately without opacity-0 or a loading bar delaying first paint
+// High-priority LCP images paint immediately without opacity-0, loading bar, or async decode delay
 const isCritical = fetchpriority === "high";
+const decoding = isCritical ? "sync" : "async";
 const imageClass = isCritical
 	? "w-full h-full object-cover image-content"
 	: "w-full h-full object-cover image-content opacity-0";
@@ -101,6 +102,6 @@ const imageStyle = img
     <div class="error-icon absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-4xl text-30 z-10 opacity-0 transition-opacity duration-500 pointer-events-none">
         <Icon name="material-symbols:image-not-supported-outline-rounded" />
     </div>
-    {isLocal && img && <Image src={img} alt={alt || ""} widths={widths} sizes={resolvedSizes} class={imageClass} style={imageStyle} loading={loading} fetchpriority={fetchpriority} />}
-    {!isLocal && <img src={isPublic ? url(src) : src} alt={alt || ""} class={imageClass} style={imageStyle} loading={loading} fetchpriority={fetchpriority} />}
+    {isLocal && img && <Image src={img} alt={alt || ""} widths={widths} sizes={resolvedSizes} class={imageClass} style={imageStyle} loading={loading} decoding={decoding} fetchpriority={fetchpriority} />}
+    {!isLocal && <img src={isPublic ? url(src) : src} alt={alt || ""} class={imageClass} style={imageStyle} loading={loading} decoding={decoding} fetchpriority={fetchpriority} />}
 </div>
