@@ -278,6 +278,14 @@ const warmupConfig = {
 		.enable-banner.is-home .main-content-wrapper {
 			top: calc(var(--main-panel-top) + var(--banner-height-extend));
 		}
+		@supports (top: round(nearest, 1vh, 1px)) {
+			.main-content-wrapper {
+				top: round(nearest, var(--main-panel-top), 1px);
+			}
+			.enable-banner.is-home .main-content-wrapper {
+				top: round(nearest, calc(var(--main-panel-top) + var(--banner-height-extend)), 1px);
+			}
+		}
 		.enable-banner:not(.is-home) .banner-text-overlay {
 			visibility: hidden;
 			opacity: 0;

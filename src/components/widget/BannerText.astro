@@ -68,7 +68,7 @@ const authorColor = getColorOrDefault(
                 </span>
 
                 <!-- 打字机文本 -->
-                <div class="typewriter-line drop-shadow-md flex items-center justify-center text-lg sm:text-xl md:text-2xl font-medium min-h-8 px-2">
+                <div class="typewriter-line flex items-center justify-center text-lg sm:text-xl md:text-2xl font-medium min-h-8 px-2">
                     <Typewriter
                         typeSpeed={100}
                         deleteSpeed={50}
@@ -81,7 +81,7 @@ const authorColor = getColorOrDefault(
                 <!-- 作者显示区域（动态显示） -->
                 <div class="absolute -bottom-8 sm:-bottom-10 left-0 right-0 flex justify-center">
                     <div
-                        class="typewriter-author text-sm md:text-base font-light tracking-wide max-w-[90vw] px-2 whitespace-nowrap"
+                        class="typewriter-author text-ui font-normal tracking-wide max-w-[90vw] px-2 whitespace-nowrap"
                     ></div>
                 </div>
 
@@ -104,6 +104,7 @@ const authorColor = getColorOrDefault(
 
     .typewriter-line {
         color: var(--subtitle-color);
+        text-shadow: 0 2px 6px rgb(0 0 0 / 0.35), 0 1px 2px rgb(0 0 0 / 0.25);
     }
 
     .quote-bracket {
@@ -115,7 +116,7 @@ const authorColor = getColorOrDefault(
         .banner-blend-lighter .typewriter-line {
             mix-blend-mode: plus-lighter;
             color: color-mix(in oklch, var(--subtitle-color) 76%, transparent);
-            filter: none;
+            text-shadow: none;
         }
 
         .banner-blend-lighter .quote-bracket {
@@ -127,14 +128,16 @@ const authorColor = getColorOrDefault(
         .banner-blend-lighter .typewriter-author {
             mix-blend-mode: plus-lighter;
             color: color-mix(in oklch, var(--author-color) 68%, transparent);
+            text-shadow: none;
         }
     }
 
     @media (prefers-contrast: more) {
+        .typewriter-line,
         .banner-blend-lighter .typewriter-line {
             mix-blend-mode: normal;
             color: var(--subtitle-color);
-            filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.25));
+            text-shadow: 0 2px 6px rgb(0 0 0 / 0.55), 0 1px 2px rgb(0 0 0 / 0.45);
         }
 
         .banner-blend-lighter .quote-bracket {
@@ -143,9 +146,11 @@ const authorColor = getColorOrDefault(
             opacity: 0.9;
         }
 
+        .typewriter-author,
         .banner-blend-lighter .typewriter-author {
             mix-blend-mode: normal;
             color: var(--author-color);
+            text-shadow: 0 1px 4px rgb(0 0 0 / 0.55), 0 1px 2px rgb(0 0 0 / 0.45);
         }
     }
 
@@ -169,12 +174,11 @@ const authorColor = getColorOrDefault(
     .banner-title {
         color: var(--title-light);
         text-shadow:
+            0 2px 8px rgb(0 0 0 / 0.35),
             0 0 1px oklch(0.75 0.14 var(--hue) / 0.8),
             0 0 3px oklch(0.75 0.14 var(--hue) / 0.6),
             0 0 6px oklch(0.75 0.14 var(--hue) / 0.4),
             0 0 12px oklch(0.75 0.14 var(--hue) / 0.2);
-        -webkit-text-stroke: 0.3px rgba(0,0,0,0.15);
-        paint-order: stroke fill;
     }
 
     :global(.dark) .banner-title {
@@ -184,6 +188,7 @@ const authorColor = getColorOrDefault(
     /* 作者显示/隐藏动画 */
     .typewriter-author {
         color: var(--author-color);
+        text-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
         transition: opacity 1200ms ease;
         opacity: 0;
     }
