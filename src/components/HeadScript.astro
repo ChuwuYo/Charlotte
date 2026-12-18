@@ -1,7 +1,6 @@
 ---
 import { ClientRouter } from "astro:transitions";
 import { siteConfig } from "@/config";
-import { BANNER_HEIGHT_EXTEND } from "../constants/constants";
 
 const defaultTheme = siteConfig.defaultTheme;
 // Display settings hidden: stored hue and card background are ignored
@@ -11,15 +10,12 @@ const fixedSettings = siteConfig.themeColor.fixed;
 <ClientRouter />
 
 <!-- Classic blocking script: settings before first paint -->
-<script is:inline define:vars={{ defaultTheme, fixedSettings, BANNER_HEIGHT_EXTEND }}>
+<script is:inline define:vars={{ defaultTheme, fixedSettings }}>
 	const root = document.documentElement;
 
-	// Read media queries and viewport before mutating root styles to avoid a forced reflow
-	const touch = matchMedia("(pointer: coarse)");
+	// Read device media queries before mutating root styles
 	const finePointer = matchMedia("(hover: hover) and (pointer: fine)").matches;
 	const prefersDark = matchMedia("(prefers-color-scheme: dark)").matches;
-	const initWidth = innerWidth;
-	const initHeight = innerHeight;
 
 	// Theme, hue and card background from storage; invalid values fall back
 	// as in setting-utils (getStoredTheme, getHue, getCardBgType)
@@ -41,19 +37,6 @@ const fixedSettings = siteConfig.themeColor.fixed;
 		);
 	}
 	applySettings();
-
-	// Banner offset, a multiple of 4px to keep text crisp. On touch screens it is
-	// recomputed only when the width changes: mobile toolbars change innerHeight
-	// while scrolling.
-	let bannerWidth = 0;
-	function setBannerExtend(vw = innerWidth, vh = innerHeight) {
-		if (vw === bannerWidth && touch.matches) return;
-		bannerWidth = vw;
-		const px = Math.floor(vh * (BANNER_HEIGHT_EXTEND / 100));
-		root.style.setProperty("--banner-height-extend", `${px - (px % 4)}px`);
-	}
-	setBannerExtend(initWidth, initHeight);
-	addEventListener("resize", () => setBannerExtend());
 
 	// Overlay page scrollbar with a mouse
 	if (finePointer) root.dataset.overlayScrollbar = "";

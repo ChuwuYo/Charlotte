@@ -106,7 +106,7 @@ const warmupConfig = {
 	class:list={["bg-(--page-bg)", { "is-home": isHomePage, "is-post": isPostPage, "enable-banner": enableBanner }]}
 	data-theme={expressiveCodeConfig.theme}
 	transition:animate="none"
-	style={`--hue: ${siteConfig.themeColor.hue}; --banner-offset: ${bannerOffset}; --banner-height: ${BANNER_HEIGHT}vh; --banner-height-home: ${BANNER_HEIGHT_HOME}vh; ${SIZE_VARS}`}
+	style={`--hue: ${siteConfig.themeColor.hue}; --banner-offset: ${bannerOffset}; --banner-height: ${BANNER_HEIGHT}vh; --banner-height-home: ${BANNER_HEIGHT_HOME}vh; --banner-extend: ${BANNER_HEIGHT_EXTEND}svh; ${SIZE_VARS}`}
 >
 	<head>
 		<title>{pageTitle}</title>
@@ -249,6 +249,16 @@ const warmupConfig = {
 
 <style is:global>
 	@layer components {
+		/* Banner offset, rounded down to a multiple of 4px; svh stays stable when mobile toolbars toggle */
+		:root {
+			--banner-height-extend: var(--banner-extend);
+		}
+		@supports (top: round(down, 1svh, 4px)) {
+			:root {
+				--banner-height-extend: round(down, var(--banner-extend), 4px);
+			}
+		}
+
 		/* Banner: home is taller and shifted down; inner pages show its middle */
 		.enable-banner #banner-wrapper {
 			height: var(--banner-height-home);
