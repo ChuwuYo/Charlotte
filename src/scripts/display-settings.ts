@@ -14,6 +14,7 @@ import {
 	setCardBgType,
 	setReadingMode,
 } from "@utils/setting-utils";
+import { siteConfig } from "@/config";
 
 export function initDisplaySettings(): void {
 	const panel = document.getElementById("display-setting");
@@ -147,18 +148,20 @@ export function initDisplaySettings(): void {
 		syncReadingModeUI();
 	});
 
-	// Follow changes made in another tab
-	onStoredSetting("hue", () => {
-		hue = getHue();
-		savedHue = hue;
-		applyHue(hue);
-		syncHueUI();
-	});
-	onStoredSetting("cardBgType", () => {
-		cardBgType = getCardBgType();
-		applyCardBgType(cardBgType);
-		syncCardBgUI();
-	});
+	// Follow changes made in another tab (skip color keys when themeColor.fixed is enabled)
+	if (!siteConfig.themeColor.fixed) {
+		onStoredSetting("hue", () => {
+			hue = getHue();
+			savedHue = hue;
+			applyHue(hue);
+			syncHueUI();
+		});
+		onStoredSetting("cardBgType", () => {
+			cardBgType = getCardBgType();
+			applyCardBgType(cardBgType);
+			syncCardBgUI();
+		});
+	}
 	onStoredSetting("readingMode", () => {
 		readingMode = getReadingMode();
 		if (!isNavigationBusy()) {
