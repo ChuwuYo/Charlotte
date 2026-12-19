@@ -1,5 +1,11 @@
 // Floating TOC button and slide-in panel on narrow screens; document listeners end with the page
 
+import {
+	afterTransition,
+	prefersReducedMotion,
+	readCssMs,
+} from "@utils/motion-utils";
+
 // Button shown past the banner while the panel is closed
 function syncBtn() {
 	const btn = document.getElementById("collapsible-toc-btn");
@@ -36,27 +42,33 @@ export function initCollapsibleToc(signal: AbortSignal): void {
 	);
 
 	const isOpen = () => panel.classList.contains("open");
+	let cancelSettle: (() => void) | undefined;
 
-	// Single listener avoids stacking on rapid open/close interrupts
-	panel.addEventListener(
-		"transitionend",
-		(e) => {
-			if (e.target === panel && e.propertyName === "transform" && isOpen())
-				toc?.update?.();
-		},
-		{ signal },
-	);
+	signal.addEventListener("abort", () => {
+		cancelSettle?.();
+		cancelSettle = undefined;
+	});
 
 	const setOpen = (open: boolean, restoreFocus = false) => {
 		const hadFocus =
 			!open && restoreFocus && panel.contains(document.activeElement);
+		cancelSettle?.();
+		cancelSettle = undefined;
 		panel.classList.toggle("open", open);
 		trigger?.setAttribute("aria-expanded", String(open));
 		syncBtn();
-		if (open && matchMedia("(prefers-reduced-motion: reduce)").matches) {
-			requestAnimationFrame(() => {
-				if (isOpen()) toc?.update?.();
-			});
+		if (open) {
+			if (prefersReducedMotion()) {
+				requestAnimationFrame(() => {
+					if (isOpen()) toc?.update?.();
+				});
+			} else {
+				const fallbackMs = readCssMs("--duration-page", 300) + 60;
+				cancelSettle = afterTransition(panel, "transform", fallbackMs, () => {
+					cancelSettle = undefined;
+					if (isOpen()) toc?.update?.();
+				});
+			}
 		}
 		if (hadFocus && !btn.classList.contains("hide")) trigger?.focus();
 	};

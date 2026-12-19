@@ -63,7 +63,7 @@ const { remarkPluginFrontmatter } = await render(entry);
  ">
             {title}
             <Icon class="inline icon-8 text-(--primary-text) md:hidden translate-y-0.5 absolute" name="material-symbols:chevron-right-rounded" ></Icon>
-            <Icon class="text-(--primary-text) icon-8 transition-ui hidden md:inline absolute translate-y-0.5 opacity-0 group-hover:opacity-100 motion-safe:-translate-x-1 motion-safe:group-hover:translate-x-0" name="material-symbols:chevron-right-rounded"></Icon>
+            <Icon class="text-(--primary-text) icon-8 transition-ui hidden md:inline absolute translate-y-0.5 opacity-0 [@media(hover:hover)]:group-hover:opacity-100 motion-safe:-translate-x-1 [@media(hover:hover)]:motion-safe:group-hover:translate-x-0" name="material-symbols:chevron-right-rounded"></Icon>
         </a>
 
         <!-- metadata -->
@@ -102,11 +102,11 @@ const { remarkPluginFrontmatter } = await render(entry);
                         "md:w-[var(--coverWidth)] relative md:absolute md:top-3 md:bottom-3 md:right-3 rounded-xl overflow-hidden press"
                     ]} >
         <!-- 从左到右滑动的遮罩效果 -->
-        <div class="absolute pointer-events-none z-10 w-full h-full bg-black/20 transition-[translate,opacity] duration-300 ease-out -translate-x-full group-hover:translate-x-0
-                    motion-reduce:translate-x-0 motion-reduce:opacity-0 motion-reduce:group-hover:opacity-100"></div>
+        <div class="absolute pointer-events-none z-10 w-full h-full bg-black/20 transition-[translate,opacity] duration-(--duration-page) ease-standard -translate-x-full [@media(hover:hover)]:group-hover:translate-x-0
+                    motion-reduce:translate-x-0 motion-reduce:opacity-0 [@media(hover:hover)]:motion-reduce:group-hover:opacity-100"></div>
         <div class="absolute pointer-events-none z-20 w-full h-full flex items-center justify-center ">
             <Icon name="material-symbols:chevron-right-rounded"
-                  class="transition-ui opacity-0 group-hover:opacity-100 motion-safe:scale-50 motion-safe:group-hover:scale-100 text-white icon-12">
+                  class="transition-ui opacity-0 [@media(hover:hover)]:group-hover:opacity-100 motion-safe:scale-50 [@media(hover:hover)]:motion-safe:group-hover:scale-100 text-white icon-12">
             </Icon>
         </div>
         <ImageWrapper src={image} widths={COVER_WIDTHS} sizes={POST_CARD_COVER_SIZES} basePath={path.join("content/posts/", getDir(entry.filePath?.replace(/^(\.\/)?src\/content\/posts\//, "") ?? entry.id))} alt="" loading={eager ? "eager" : "lazy"} fetchpriority={isLcp ? "high" : "auto"}

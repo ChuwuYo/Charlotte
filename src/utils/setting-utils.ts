@@ -1,4 +1,5 @@
 import { AUTO_MODE, DARK_MODE, LIGHT_MODE } from "@constants/constants.ts";
+import { nextPaint, prefersReducedMotion } from "@utils/motion-utils";
 import { holdNavbar } from "@utils/navbar-utils";
 import { cancelSidebarTransition } from "@utils/sidebar-utils";
 import { siteConfig } from "@/config";
@@ -27,7 +28,7 @@ export function pauseTransitions(): () => void {
 function withoutTransitions(fn: () => void): void {
 	const resume = pauseTransitions();
 	fn();
-	requestAnimationFrame(() => requestAnimationFrame(resume));
+	nextPaint(resume);
 }
 
 export function getDefaultHue(): number {
@@ -91,7 +92,7 @@ export function setTheme(theme: LIGHT_DARK_MODE): void {
 	if (
 		activeTransition ||
 		typeof document.startViewTransition !== "function" ||
-		matchMedia("(prefers-reduced-motion: reduce)").matches ||
+		prefersReducedMotion() ||
 		r.hasAttribute("data-astro-transition") // ClientRouter navigating
 	) {
 		if (activeTransition) {

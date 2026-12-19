@@ -117,7 +117,7 @@ const loadingLabel = i18n(I18nKey.loading);
   }
   .search-container {
     border: 2px solid transparent;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
   }
   .search-container:focus-within {
     border-color: var(--primary);
@@ -157,7 +157,7 @@ const loadingLabel = i18n(I18nKey.loading);
     opacity: 0;
     transform: translateY(-8px);
     transition:
-      opacity var(--duration-fast) ease,
+      opacity var(--duration-fast) var(--ease-standard),
       transform var(--duration-fast) var(--ease-standard),
       overlay var(--duration-fast) allow-discrete,
       display var(--duration-fast) allow-discrete;
@@ -173,7 +173,7 @@ const loadingLabel = i18n(I18nKey.loading);
     -webkit-backdrop-filter: blur(4px);
     opacity: 0;
     transition:
-      opacity var(--duration-fast) ease,
+      opacity var(--duration-fast) var(--ease-standard),
       overlay var(--duration-fast) allow-discrete,
       display var(--duration-fast) allow-discrete;
   }

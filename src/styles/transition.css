@@ -36,10 +36,10 @@
 		html:not([data-no-enter]) .onload-animation,
 		[data-enter] .onload-animation,
 		[data-enter] #toc {
-			animation: 300ms backwards fade-in-up;
+			animation: var(--duration-page) var(--ease-standard) backwards fade-in-up;
 		}
 		html:not([data-no-enter]) #banner {
-			animation: 700ms var(--ease-standard) backwards banner-in;
+			animation: var(--duration-frame) var(--ease-standard) backwards banner-in;
 		}
 
 		/* List pages enter from the side they were paged towards */
@@ -136,7 +136,16 @@
 		opacity: 0;
 		transform: scaleX(1);
 		transition:
-			transform 180ms ease-out,
-			opacity 220ms ease-out 120ms;
+			transform 180ms var(--ease-out),
+			opacity 220ms var(--ease-out) 120ms;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		#nav-progress[data-state="loading"] {
+			transform: scaleX(1);
+			transition: opacity var(--duration-fast) var(--ease-standard);
+		}
+		#nav-progress[data-state="done"] {
+			transition: opacity var(--duration-fast) var(--ease-standard);
+		}
 	}
 }

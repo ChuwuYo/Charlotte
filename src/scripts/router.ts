@@ -1,6 +1,7 @@
 // ClientRouter navigation: the frame stays in place, only the content regions are swapped
 
 import { swapFunctions } from "astro:transitions/client";
+import { prefersReducedMotion, readCssMs } from "@utils/motion-utils";
 import {
 	holdNavbar,
 	NAVBAR,
@@ -59,15 +60,9 @@ function direction(from: URL, to: URL): string {
 	return b > a ? "forwards" : "backwards";
 }
 
-// CSS time token in ms ("700ms" or ".7s")
-function ms(name: string): number {
-	const v = getComputedStyle(root).getPropertyValue(name).trim();
-	const n = Number.parseFloat(v) || 0;
-	return v.endsWith("ms") ? n : n * 1000;
-}
+const ms = (name: string) => readCssMs(name);
 const wait = (t: number) => new Promise((r) => setTimeout(r, t));
-const reducedMotion = () =>
-	matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = prefersReducedMotion;
 
 let frameTimer = 0;
 let frameAnims: Animation[] = [];

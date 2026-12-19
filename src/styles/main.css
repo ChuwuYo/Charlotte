@@ -4,15 +4,20 @@
 
 /* Image fade-in and cover zoom */
 .image-content {
-	transition:
-		opacity 200ms var(--ease-standard),
-		scale 300ms var(--ease-out);
+	transition: opacity var(--duration-fast) var(--ease-standard);
 }
 #post-cover img {
 	cursor: zoom-in;
 }
+@media (prefers-reduced-motion: no-preference) {
+	.image-content {
+		transition:
+			opacity var(--duration-fast) var(--ease-standard),
+			scale var(--duration-page) var(--ease-out);
+	}
+}
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-	/* Keep the zoomable image on its own layer so it doesn't snap by a pixel when the zoom ends */
+	/* Keep zoomable covers on their own layer on hover-capable devices so they don't snap by a pixel when zoom ends */
 	.post-card-cover img,
 	#post-cover img {
 		will-change: scale;

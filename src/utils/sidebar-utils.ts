@@ -1,14 +1,14 @@
 // Desktop sidebar visibility mode (show / home / hide), transition choreography,
 // scroll anchoring, and inert focus rescue
 
+import { prefersReducedMotion, readCssMs } from "@utils/motion-utils";
 import { navbarHidden } from "@utils/navbar-utils";
 
 const root = () => document.documentElement;
 
 export const DESKTOP_MQ = "(width >= 1024px)";
-const REDUCED_MOTION_MQ = "(prefers-reduced-motion: reduce)";
-// Generous fallback timeout in case transitionend does not fire (e.g. unsupported grid interpolation or heavy frame)
-const SIDEBAR_TRANSITION_FALLBACK_MS = 480;
+// Extra buffer above --duration-page in case transitionend does not fire
+const SIDEBAR_TRANSITION_BUFFER_MS = 180;
 
 export const SIDEBAR_MODE = {
 	SHOW: "show",
@@ -270,7 +270,7 @@ export function applySidebarMode(
 	const shouldAnimate =
 		Boolean(options?.animate) &&
 		matchMedia(DESKTOP_MQ).matches &&
-		!matchMedia(REDUCED_MOTION_MQ).matches &&
+		!prefersReducedMotion() &&
 		!r.hasAttribute("data-no-transition");
 	// Reuse the pinned anchor on mid-flight reversals so the same paragraph stays put
 	const anchor = scrollAnchor.current() ?? captureAnchor();
@@ -322,12 +322,16 @@ export function applySidebarMode(
 		}
 	};
 	mainGrid?.addEventListener("transitionend", onGridEnd);
-	if (!sidebarDone) sidebar?.addEventListener("transitionend", onSidebarEnd);
+	if (!sidebarDone) {
+		sidebar?.addEventListener("transitionend", onSidebarEnd);
+	}
 	detachTransitionEnd = () => {
 		mainGrid?.removeEventListener("transitionend", onGridEnd);
 		sidebar?.removeEventListener("transitionend", onSidebarEnd);
 	};
-	transitionTimer = window.setTimeout(finish, SIDEBAR_TRANSITION_FALLBACK_MS);
+	const fallbackMs =
+		readCssMs("--duration-page", 300) + SIDEBAR_TRANSITION_BUFFER_MS;
+	transitionTimer = window.setTimeout(finish, fallbackMs);
 }
 
 export function setSidebarMode(mode: SidebarMode): boolean {

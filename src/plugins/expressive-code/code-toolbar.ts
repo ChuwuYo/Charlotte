@@ -256,11 +256,11 @@ export function pluginCodeToolbar() {
 				color: var(--codeblock-toolbar-error);
 			}
 			.copy-icon-wrapper { position: relative; width: calc(var(--spacing) * 4); height: calc(var(--spacing) * 4); }
-			.toolbar-icon { position: absolute; top: 0; left: 0; width: 100%; height: 100%; fill: currentColor; transition: opacity 0.15s ease, transform 0.15s ease; }
-			.copy-icon { opacity: 1; transform: scale(1); }
-			.success-icon { opacity: 0; transform: scale(0.8); }
-			.code-toolbar-copy.success .copy-icon { opacity: 0; transform: scale(0.8); }
-			.code-toolbar-copy.success .success-icon { opacity: 1; transform: scale(1); }
+			.toolbar-icon { position: absolute; top: 0; left: 0; width: 100%; height: 100%; fill: currentColor; transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
+			.copy-icon { opacity: 1; scale: 1; }
+			.success-icon { opacity: 0; scale: 0.8; }
+			.code-toolbar-copy.success .copy-icon { opacity: 0; scale: 0.8; }
+			.code-toolbar-copy.success .success-icon { opacity: 1; scale: 1; }
 			.frame.is-terminal .code-toolbar { background: var(--codeblock-topbar-bg); }
 			@media (width < 640px) {
 				.code-toolbar { padding: calc(var(--spacing) * 1.5) calc(var(--spacing) * 2); }

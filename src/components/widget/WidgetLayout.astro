@@ -29,11 +29,10 @@ const className = Astro.props.class;
                 aria-expanded="false"
                 aria-controls={id}
             >
-                <span class="label-more text-[var(--primary-text)] flex items-center justify-center gap-2 -translate-x-2">
-                    <Icon name="material-symbols:more-horiz" class="icon-7" aria-hidden="true"></Icon> {i18n(I18nKey.more)}
-                </span>
-                <span class="label-less text-[var(--primary-text)] hidden items-center justify-center gap-2 -translate-x-2">
-                    <Icon name="material-symbols:keyboard-arrow-up-rounded" class="icon-7" aria-hidden="true"></Icon> {i18n(I18nKey.less)}
+                <span class="text-[var(--primary-text)] flex items-center justify-center gap-1.5 -translate-x-1">
+                    <Icon name="material-symbols:keyboard-arrow-down-rounded" class="collapse-chevron icon-6" aria-hidden="true"></Icon>
+                    <span class="label-more">{i18n(I18nKey.more)}</span>
+                    <span class="label-less hidden">{i18n(I18nKey.less)}</span>
                 </span>
             </button>
         </div>
@@ -52,8 +51,15 @@ const className = Astro.props.class;
     @media (prefers-reduced-motion: no-preference) {
         .collapse-wrapper {
             interpolate-size: allow-keywords;
-            transition: height 220ms var(--ease-standard);
+            transition: height var(--duration-page) var(--ease-standard);
         }
+        .collapse-chevron {
+            transition: rotate var(--duration-fast) var(--ease-standard);
+        }
+    }
+
+    .collapse-toggle[aria-expanded="true"] .collapse-chevron {
+        rotate: 180deg;
     }
 
     .collapse-toggle[aria-expanded="true"] .label-more {
@@ -61,6 +67,6 @@ const className = Astro.props.class;
     }
 
     .collapse-toggle[aria-expanded="true"] .label-less {
-        display: flex;
+        display: inline;
     }
 </style>

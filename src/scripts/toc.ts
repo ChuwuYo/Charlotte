@@ -1,5 +1,7 @@
 // <table-of-contents>: highlights headings in view and keeps them scrolled into the TOC
 
+import { nextPaint, prefersReducedMotion } from "@utils/motion-utils";
+
 class TableOfContents extends HTMLElement {
 	private tocEl: HTMLElement | null = null;
 	private indicator: HTMLElement | null = null;
@@ -12,6 +14,7 @@ class TableOfContents extends HTMLElement {
 	// Ends the wait for anchorTarget when the scroll stops or is taken over
 	private anchorWait: AbortController | null = null;
 	private frame = 0;
+	private cancelPlacement: (() => void) | undefined;
 	private bound = false;
 	private observer = new IntersectionObserver((records) => {
 		for (const r of records) {
@@ -67,6 +70,10 @@ class TableOfContents extends HTMLElement {
 
 	disconnectedCallback() {
 		this.bound = false;
+		cancelAnimationFrame(this.frame);
+		this.cancelPlacement?.();
+		this.cancelPlacement = undefined;
+		this.indicator?.style.removeProperty("transition-property");
 		this.setAnchor(null);
 		this.observer.disconnect();
 		this.resize.disconnect();
@@ -128,61 +135,74 @@ class TableOfContents extends HTMLElement {
 	};
 
 	private render = () => {
+		const tocEl = this.tocEl;
 		// Not rendered (display: none): nothing to measure or scroll
-		if (!this.tocEl?.getClientRects().length) return;
-		this.paint();
-		this.scrollToActive();
-	};
+		if (!tocEl?.getClientRects().length) return;
 
-	private paint() {
+		// Phase 1: compute active range and batch all geometry reads before mutating the DOM
 		let min = -1;
 		let max = -1;
-		this.entries.forEach((a, i) => {
-			a.classList.toggle("visible", this.active[i]);
+		for (let i = 0; i < this.entries.length; i++) {
 			if (this.active[i]) {
 				if (min < 0) min = i;
 				max = i;
 			}
-		});
-		if (!this.indicator) return;
-		if (min < 0) {
-			this.indicator.style.opacity = "0";
-			return;
 		}
-		// Indicator is positioned against the TOC scroller
-		const base =
-			(this.tocEl?.getBoundingClientRect().top ?? 0) -
-			(this.tocEl?.scrollTop ?? 0);
-		const top = this.entries[min].getBoundingClientRect().top - base;
-		const bottom = this.entries[max].getBoundingClientRect().bottom - base;
-		const positioned = Boolean(this.indicator.style.translate);
-		this.indicator.style.translate = `0 ${top}px`;
-		this.indicator.style.height = `${bottom - top}px`;
-		this.indicator.style.opacity = "";
-		// First placement fades in at the target heading instead of sliding from top: 0
-		if (!positioned) {
-			this.indicator.style.transitionProperty = "opacity";
-			requestAnimationFrame(() => {
-				this.indicator?.style.removeProperty("transition-property");
+
+		let indicatorTop = 0;
+		let indicatorHeight = 0;
+		let scrollTarget: number | undefined;
+
+		if (min >= 0) {
+			const first = this.entries[min];
+			const last = this.entries[max];
+			const tocRect = tocEl.getBoundingClientRect();
+			const firstRect = first.getBoundingClientRect();
+			const lastRect = last.getBoundingClientRect();
+			const base = tocRect.top - tocEl.scrollTop;
+			indicatorTop = firstRect.top - base;
+			indicatorHeight = lastRect.bottom - base - indicatorTop;
+
+			if (!this.anchorTarget) {
+				const h = tocEl.clientHeight;
+				const span = lastRect.bottom - firstRect.top;
+				scrollTarget =
+					span < 0.9 * h ? first.offsetTop - 32 : last.offsetTop - h * 0.8;
+			}
+		}
+
+		// Phase 2: apply all class/style writes and scroll
+		for (let i = 0; i < this.entries.length; i++) {
+			this.entries[i].classList.toggle("visible", this.active[i]);
+		}
+
+		if (this.indicator) {
+			if (min < 0) {
+				this.indicator.style.opacity = "0";
+			} else {
+				const positioned = Boolean(this.indicator.style.translate);
+				this.indicator.style.translate = `0 ${indicatorTop}px`;
+				this.indicator.style.height = `${indicatorHeight}px`;
+				this.indicator.style.opacity = "";
+				// First placement fades in at the target heading instead of sliding from top: 0
+				if (!positioned) {
+					this.cancelPlacement?.();
+					this.indicator.style.transitionProperty = "opacity";
+					this.cancelPlacement = nextPaint(() => {
+						this.cancelPlacement = undefined;
+						this.indicator?.style.removeProperty("transition-property");
+					});
+				}
+			}
+		}
+
+		if (scrollTarget !== undefined) {
+			tocEl.scrollTo({
+				top: scrollTarget,
+				behavior: prefersReducedMotion() ? "instant" : "smooth",
 			});
 		}
-	}
-
-	// Keep the active range visible inside the TOC scroller
-	private scrollToActive() {
-		if (this.anchorTarget || !this.tocEl) return;
-		const visible = this.querySelectorAll<HTMLElement>(".visible");
-		if (!visible.length) return;
-		const first = visible[0];
-		const last = visible[visible.length - 1];
-		const h = this.tocEl.clientHeight;
-		const span =
-			last.getBoundingClientRect().bottom - first.getBoundingClientRect().top;
-		const top =
-			span < 0.9 * h ? first.offsetTop - 32 : last.offsetTop - h * 0.8;
-		const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-		this.tocEl.scrollTo({ top, behavior: reduce ? "instant" : "smooth" });
-	}
+	};
 }
 
 export function initToc(): void {

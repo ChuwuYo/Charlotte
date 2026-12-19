@@ -91,11 +91,11 @@ let links: NavBarLink[] = navBarConfig.links.map(
 }
 
 .buttons-container {
-    transition: opacity 0.1s ease-out 0.1s, transform 0.3s ease-out;
+    transition: opacity var(--duration-fast) var(--ease-standard) 100ms, translate var(--duration-page) var(--ease-standard);
 }
 
 .search-container {
-    transition: transform 0.3s ease-out;
+    transition: translate var(--duration-page) var(--ease-standard);
 }
 
 /* Post page (html.is-post): hide setting buttons, shift search */
@@ -104,23 +104,28 @@ let links: NavBarLink[] = navBarConfig.links.map(
     pointer-events: none;
     /* Unfocusable once faded out */
     visibility: hidden;
-    transform: translateX(0);
-    transition: opacity 0.1s ease-out, transform 0.3s ease-out, visibility 0s linear 0.1s;
+    translate: 0 0;
+    transition:
+        opacity var(--duration-fast) var(--ease-standard),
+        translate var(--duration-page) var(--ease-standard),
+        visibility 0s linear var(--duration-fast);
 }
 
 :global(.is-post) .navbar-controls[data-post-mode] > .search-container {
-    transform: translateX(var(--buttons-offset, calc(var(--spacing) * 24)));
+    translate: var(--buttons-offset, calc(var(--spacing) * 24)) 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
     .buttons-container {
-        transition: opacity 0.1s ease-out;
+        transition: opacity var(--duration-fast) var(--ease-standard);
     }
     .search-container {
         transition: none;
     }
     :global(.is-post) .navbar-controls[data-post-mode] .buttons-container {
-        transition: opacity 0.1s ease-out, visibility 0s linear 0.1s;
+        transition:
+            opacity var(--duration-fast) var(--ease-standard),
+            visibility 0s linear var(--duration-fast);
     }
 }
 </style>
