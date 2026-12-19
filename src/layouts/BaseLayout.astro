@@ -193,7 +193,7 @@ const warmupConfig = {
 					<!-- lg: size containment keeps the sidebar out of row sizing, so the footer follows the content; ::after keeps its bottom gap -->
 					<SideBar class="mb-4 row-start-3 col-span-2 lg:row-start-1 lg:col-span-1 lg:max-w-sidebar lg:[contain:size] lg:after:block lg:after:h-4 onload-animation" />
 
-					<main id="main" class:list={["row-start-1 col-span-2 lg:col-span-1 overflow-hidden", { "mb-4 lg:mb-0": !hasAfter }]}>
+					<main id="main" class:list={["row-start-1 col-span-2 lg:col-span-1 overflow-hidden focus:outline-none focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-(--primary) focus-visible:-outline-offset-2", { "mb-4 lg:mb-0": !hasAfter }]}>
 						<div id="content-wrapper" class="onload-animation">
 							<slot />
 						</div>
@@ -325,6 +325,72 @@ const warmupConfig = {
 		}
 		.is-home #sentinel-navbar {
 			top: calc(var(--banner-height-home) - var(--spacing-navbar) - var(--spacing) * 18);
+		}
+
+	}
+
+	/* Sidebar layout mode (show / home / hide) on desktop; unlayered to beat Tailwind grid utilities */
+	@media (width >= 1024px) {
+		/* Explicit length + flex tracks and gap enable smooth Grid track interpolation to full Navbar width */
+		#main-grid {
+			grid-template-columns: var(--spacing-sidebar) minmax(0, 1fr);
+			column-gap: calc(var(--spacing) * 4);
+		}
+		html:is([data-sidebar-mode="hide"], [data-sidebar-mode="home"]:not(.is-home)) #main-grid {
+			grid-template-columns: 0px minmax(0, 1fr);
+			column-gap: 0px;
+		}
+		/* Keep sidebar children at full sidebar width while the track collapses so cards never squish/reflow */
+		html:is([data-sidebar-mode="hide"], [data-sidebar-mode="home"]:not(.is-home), [data-sidebar-transition]) #sidebar {
+			min-width: 0;
+			overflow-x: clip;
+			overflow-y: visible;
+		}
+		html:is([data-sidebar-mode="hide"], [data-sidebar-mode="home"]:not(.is-home), [data-sidebar-transition]) #sidebar > * {
+			width: var(--spacing-sidebar);
+			min-width: var(--spacing-sidebar);
+		}
+		/* Once hidden and settled, clip vertical overflow too so hidden sidebar cards never inflate short-page scrollHeight */
+		html:is([data-sidebar-mode="hide"], [data-sidebar-mode="home"]:not(.is-home)):not([data-sidebar-transition]) #sidebar {
+			overflow: clip;
+		}
+		/* Hide without display:none so .onload-animation never replays when showing the sidebar again */
+		html:is([data-sidebar-mode="hide"], [data-sidebar-mode="home"]:not(.is-home)) #sidebar {
+			opacity: 0;
+			visibility: hidden;
+			pointer-events: none;
+			translate: calc(var(--spacing) * -4) 0;
+		}
+		@media (prefers-reduced-motion: no-preference) {
+			html[data-sidebar-transition] #main-grid {
+				transition:
+					grid-template-columns var(--duration-page) var(--ease-standard),
+					column-gap var(--duration-page) var(--ease-standard);
+			}
+			html[data-sidebar-transition] #sidebar {
+				will-change: opacity, translate;
+			}
+			/* Hide: sidebar exits quickly as main expands leftward to Navbar width */
+			html[data-sidebar-transition]:is([data-sidebar-mode="hide"], [data-sidebar-mode="home"]:not(.is-home)) #sidebar {
+				transition:
+					opacity var(--duration-fast) var(--ease-standard),
+					translate 180ms var(--ease-standard),
+					visibility 0s linear 180ms;
+			}
+			/* Show: main opens space on the left first, then sidebar glides in cleanly */
+			html[data-sidebar-transition=""]:is([data-sidebar-mode="show"], [data-sidebar-mode="home"].is-home) #sidebar {
+				transition:
+					opacity 200ms var(--ease-standard) 90ms,
+					translate 220ms var(--ease-standard) 90ms,
+					visibility 0s linear 0s;
+			}
+			/* Mid-flight Hide -> Show reversal skips the 90ms stagger so it reverses immediately */
+			html[data-sidebar-transition="reverse"]:is([data-sidebar-mode="show"], [data-sidebar-mode="home"].is-home) #sidebar {
+				transition:
+					opacity 200ms var(--ease-standard),
+					translate 220ms var(--ease-standard),
+					visibility 0s linear 0s;
+			}
 		}
 	}
 

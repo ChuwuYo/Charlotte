@@ -1,5 +1,6 @@
 import { AUTO_MODE, DARK_MODE, LIGHT_MODE } from "@constants/constants.ts";
 import { holdNavbar } from "@utils/navbar-utils";
+import { cancelSidebarTransition } from "@utils/sidebar-utils";
 import { siteConfig } from "@/config";
 import type { LIGHT_DARK_MODE } from "@/types/config";
 
@@ -10,8 +11,10 @@ const root = () => document.documentElement;
 // and transitions return when the last one does
 let pauses = 0;
 export function pauseTransitions(): () => void {
+	const cancelled = pauses === 0 && cancelSidebarTransition();
 	pauses++;
 	root().dataset.noTransition = "";
+	if (cancelled) document.dispatchEvent(new Event("router:scrolled"));
 	let paused = true;
 	return () => {
 		if (!paused) return;

@@ -8,6 +8,13 @@ import {
 	navbarHidden,
 	navbarTop,
 } from "@utils/navbar-utils";
+import {
+	cancelSidebarTransition,
+	DESKTOP_MQ,
+	isNavigationBusy,
+	isSidebarHidden,
+	syncSidebarInert,
+} from "@utils/sidebar-utils";
 import { routeAssets, sameOrigin } from "./asset-manifest";
 import { syncImages } from "./image-loader";
 import { closePanels } from "./panels";
@@ -27,6 +34,8 @@ const KEEP_ATTRS = [
 	"data-past-banner",
 	"data-no-transition",
 	"data-theme-mode",
+	"data-sidebar-mode",
+	"data-navigating",
 ];
 // Set by the router on the live root during a navigation
 const ASTRO_ATTRS = ["data-astro-transition", "data-astro-transition-fallback"];
@@ -105,22 +114,40 @@ function finishProgress(aborted = false) {
 	bar.dataset.state = aborted ? "" : "done";
 }
 
+let navBusy = false;
+
+function syncNavBusy() {
+	const busy = isNavigationBusy();
+	if (busy === navBusy) return;
+	navBusy = busy;
+	document.dispatchEvent(new Event(busy ? "router:busy" : "router:idle"));
+}
+
+function setNavigating(busy: boolean) {
+	root.toggleAttribute("data-navigating", busy);
+	syncNavBusy();
+}
+
 function cancelFrameMove() {
 	clearTimeout(frameTimer);
 	frameTimer = 0;
 	delete root.dataset.frameMove;
 	for (const anim of frameAnims) anim.cancel();
 	frameAnims = [];
+	syncNavBusy();
 }
 
 // Banner transitions run while the attribute is set (copied onto the new root);
 // the timer releases the hold of the navigation that started it
 function markFrameMove(duration: number, release: () => void) {
 	if (!root.hasAttribute("data-frame-move")) root.dataset.frameMove = "";
+	syncNavBusy();
 	clearTimeout(frameTimer);
 	frameTimer = window.setTimeout(() => {
+		frameTimer = 0;
 		delete root.dataset.frameMove;
 		release();
+		syncNavBusy();
 	}, duration);
 }
 
@@ -145,6 +172,7 @@ function moveFrame(
 	scrolled: number,
 	travel: number,
 	duration: number,
+	sidebarWasHidden: boolean,
 ) {
 	const after = measure();
 	const easing = getComputedStyle(root).getPropertyValue("--ease-standard");
@@ -156,8 +184,11 @@ function moveFrame(
 	};
 	const moves: [string, number][] = FRAME.map((id) => [id, offset(id)]);
 	// A stuck sidebar keeps its screen position without ever sliding up into <Profile />
+	const sidebarHiddenDesktop =
+		matchMedia(DESKTOP_MQ).matches && (sidebarWasHidden || isSidebarHidden());
 	const stickyBy = offset(STICKY) - skip - offset("main-grid");
-	if (travel && stickyBy > 0) moves.push([STICKY, stickyBy]);
+	if (!sidebarHiddenDesktop && travel && stickyBy > 0)
+		moves.push([STICKY, stickyBy]);
 	// Navbar: a stuck one stays put; a hidden one shows at once and enters with the page
 	const from = before[NAVBAR];
 	const to = after[NAVBAR];
@@ -280,7 +311,7 @@ function preloadFromDocument(doc: Document | undefined) {
 // Scroll travel animated on push: the frame's on-screen extent, at least one viewport
 function travelFor(scrolled: number) {
 	const ids = ["top-row", "banner-wrapper"];
-	if (matchMedia("(width >= 1024px)").matches) ids.push("sidebar");
+	if (matchMedia(DESKTOP_MQ).matches && !isSidebarHidden()) ids.push("sidebar");
 	const bottom = Math.max(
 		...ids.map(
 			(id) => document.getElementById(id)?.getBoundingClientRect().bottom ?? 0,
@@ -292,17 +323,26 @@ function travelFor(scrolled: number) {
 export function initRouter(): void {
 	let enter = "";
 	let traverse = false;
+	let navSeq = 0;
+	let activeNav = 0;
 	let flip:
 		| {
 				before: ReturnType<typeof measure>;
 				from: number;
 				travel: number;
 				duration: number;
+				sidebarWasHidden: boolean;
 		  }
 		| undefined;
 
 	document.addEventListener("astro:before-preparation", (e) => {
+		if (e.defaultPrevented) return;
+		const navId = ++navSeq;
+		activeNav = navId;
 		closePanels();
+		if (cancelSidebarTransition()) {
+			document.dispatchEvent(new Event("router:scrolled"));
+		}
 		traverse = e.navigationType === "traverse";
 		enter = traverse ? "" : direction(e.from, e.to);
 		const motion = !reducedMotion();
@@ -318,9 +358,11 @@ export function initRouter(): void {
 		e.signal.addEventListener(
 			"abort",
 			() => {
+				release?.();
+				if (navId !== activeNav) return;
 				finishProgress(true);
 				delete root.dataset.leaving;
-				release?.();
+				setNavigating(false);
 			},
 			{ once: true },
 		);
@@ -333,18 +375,32 @@ export function initRouter(): void {
 		for (const src of scripts) preloadModule(src);
 		const load = e.loader;
 		e.loader = async () => {
-			await Promise.all([
-				load().then(() => {
-					if (e.signal.aborted || e.defaultPrevented) return;
-					return preloadFromDocument(e.newDocument);
-				}),
-				css,
-				leave,
-			]);
+			if (e.signal.aborted || e.defaultPrevented) return;
+			if (navId === activeNav) setNavigating(true);
+			try {
+				await Promise.all([
+					load().then(() => {
+						if (e.signal.aborted || e.defaultPrevented) return;
+						return preloadFromDocument(e.newDocument);
+					}),
+					css,
+					leave,
+				]);
+			} catch (err) {
+				if (navId === activeNav) {
+					finishProgress(true);
+					delete root.dataset.leaving;
+					setNavigating(false);
+				}
+				throw err;
+			}
 			// Aborted or fell back while loading: no swap follows, so clean up
 			if (e.signal.aborted || e.defaultPrevented) {
-				finishProgress(true);
-				delete root.dataset.leaving;
+				if (navId === activeNav) {
+					finishProgress(true);
+					delete root.dataset.leaving;
+					setNavigating(false);
+				}
 				return;
 			}
 			finishProgress(false);
@@ -357,6 +413,7 @@ export function initRouter(): void {
 	document.addEventListener("astro:before-swap", (e) => {
 		flip = undefined;
 		cancelFrameMove();
+		cancelSidebarTransition({ settleScroll: false });
 		const next = e.newDocument.documentElement;
 		next.classList.toggle("dark", root.classList.contains("dark"));
 		next.setAttribute("style", root.getAttribute("style") ?? "");
@@ -385,6 +442,7 @@ export function initRouter(): void {
 				from: scrollY,
 				travel: travelFor(scrollY),
 				duration: ms(banner ? "--duration-frame" : "--duration-page"),
+				sidebarWasHidden: isSidebarHidden(),
 			};
 			next.setAttribute("data-frame-move", "");
 			// A sliding frame carries the motion; content without a direction swaps in solid
@@ -394,14 +452,22 @@ export function initRouter(): void {
 	});
 
 	document.addEventListener("astro:after-swap", () => {
-		// Scroll-driven states settle before the frame is measured
+		// Scroll-driven states (including .navbar-hidden) settle before focus rescue and frame measurement
 		document.dispatchEvent(new Event("router:scrolled"));
+		syncSidebarInert();
 		if (flip) {
-			moveFrame(flip.before, flip.from - scrollY, flip.travel, flip.duration);
+			moveFrame(
+				flip.before,
+				flip.from - scrollY,
+				flip.travel,
+				flip.duration,
+				flip.sidebarWasHidden,
+			);
 			markFrameMove(flip.duration, releaseNavbar);
 		} else {
 			releaseNavbar();
 		}
+		setNavigating(false);
 		flip = undefined;
 	});
 }

@@ -1,4 +1,4 @@
-// Display settings panel: theme hue slider, reset button, and card background radio
+// Display settings panel: theme hue slider, card background, and sidebar mode
 import {
 	applyCardBgType,
 	applyHue,
@@ -10,8 +10,28 @@ import {
 	saveHue,
 	setCardBgType,
 } from "@utils/setting-utils";
+import {
+	applySidebarMode,
+	cancelSidebarTransition,
+	DESKTOP_MQ,
+	getSidebarMode,
+	isNavigationBusy,
+	isSidebarMode,
+	setSidebarMode,
+	syncSidebarInert,
+} from "@utils/sidebar-utils";
+import { siteConfig } from "@/config";
 
 export function initDisplaySettings(): void {
+	syncSidebarInert();
+	const desktopMq = matchMedia(DESKTOP_MQ);
+	desktopMq.addEventListener("change", () => {
+		if (!desktopMq.matches && cancelSidebarTransition()) {
+			document.dispatchEvent(new Event("router:scrolled"));
+		}
+		syncSidebarInert();
+	});
+
 	const panel = document.getElementById("display-setting");
 	if (!panel) return;
 
@@ -21,12 +41,17 @@ export function initDisplaySettings(): void {
 	const radios = Array.from(
 		panel.querySelectorAll<HTMLInputElement>('input[name="card-bg-type"]'),
 	);
+	const sidebarGroup = panel.querySelector<HTMLElement>("#sidebar-mode-group");
+	const sidebarRadios = Array.from(
+		panel.querySelectorAll<HTMLInputElement>('input[name="sidebar-mode"]'),
+	);
 
 	const defaultHue = getDefaultHue();
 	let hue = getHue();
 	// Last committed hue; the reset button follows it, not the value mid-drag
 	let savedHue = hue;
 	let cardBgType = getCardBgType();
+	let sidebarMode = getSidebarMode();
 
 	const syncResetButton = () => {
 		if (!resetBtn) return;
@@ -48,8 +73,21 @@ export function initDisplaySettings(): void {
 		}
 	};
 
+	const syncSidebarModeUI = () => {
+		const busy = isNavigationBusy();
+		if (sidebarGroup) {
+			if (busy) sidebarGroup.setAttribute("aria-busy", "true");
+			else sidebarGroup.removeAttribute("aria-busy");
+		}
+		for (const radio of sidebarRadios) {
+			radio.checked = radio.value === sidebarMode;
+			radio.disabled = busy;
+		}
+	};
+
 	syncHueUI();
 	syncCardBgUI();
+	syncSidebarModeUI();
 
 	// No transitions while dragging
 	let resumeTransitions: (() => void) | undefined;
@@ -104,16 +142,46 @@ export function initDisplaySettings(): void {
 		});
 	}
 
-	// Follow changes made in another tab
-	onStoredSetting("hue", () => {
-		hue = getHue();
-		savedHue = hue;
-		applyHue(hue);
-		syncHueUI();
+	for (const radio of sidebarRadios) {
+		radio.addEventListener("change", () => {
+			if (!radio.checked || !isSidebarMode(radio.value)) return;
+			const next = radio.value;
+			if (!setSidebarMode(next)) {
+				syncSidebarModeUI();
+				return;
+			}
+			sidebarMode = next;
+			syncSidebarModeUI();
+		});
+	}
+
+	document.addEventListener("router:busy", syncSidebarModeUI);
+	document.addEventListener("router:idle", () => {
+		if (!isNavigationBusy()) {
+			applySidebarMode(sidebarMode);
+		}
+		syncSidebarModeUI();
 	});
-	onStoredSetting("cardBgType", () => {
-		cardBgType = getCardBgType();
-		applyCardBgType(cardBgType);
-		syncCardBgUI();
+
+	// Follow changes made in another tab (skip color keys when themeColor.fixed is enabled)
+	if (!siteConfig.themeColor.fixed) {
+		onStoredSetting("hue", () => {
+			hue = getHue();
+			savedHue = hue;
+			applyHue(hue);
+			syncHueUI();
+		});
+		onStoredSetting("cardBgType", () => {
+			cardBgType = getCardBgType();
+			applyCardBgType(cardBgType);
+			syncCardBgUI();
+		});
+	}
+	onStoredSetting("sidebarMode", () => {
+		sidebarMode = getSidebarMode();
+		if (!isNavigationBusy()) {
+			applySidebarMode(sidebarMode);
+		}
+		syncSidebarModeUI();
 	});
 }

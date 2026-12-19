@@ -20,7 +20,12 @@ const TOGGLE_PANELS: TogglePanelConfig[] = [
 		id: "display-setting",
 		toggle: "display-settings-switch",
 		keep: ["display-setting", "display-settings-switch"],
-		focusReturn: () => document.getElementById("display-settings-switch"),
+		focusReturn: () => {
+			const btn = document.getElementById("display-settings-switch");
+			return isVisible(btn)
+				? btn
+				: document.querySelector<HTMLElement>("#navbar a");
+		},
 	},
 	{
 		id: "nav-menu-panel",
@@ -107,6 +112,17 @@ export function initPanels(): void {
 	if (navMenu) {
 		matchMedia("(min-width: 768px)").addEventListener("change", (e) => {
 			if (e.matches) closeTogglePanel(navMenu, true);
+		});
+	}
+	// Close display settings when crossing below lg if its trigger is desktop-only (fixed themeColor)
+	const displaySetting = TOGGLE_PANELS.find((p) => p.id === "display-setting");
+	if (displaySetting) {
+		matchMedia("(min-width: 1024px)").addEventListener("change", (e) => {
+			if (e.matches) return;
+			const trigger = document.getElementById(displaySetting.toggle);
+			if (!isVisible(trigger)) {
+				closeTogglePanel(displaySetting, true);
+			}
 		});
 	}
 

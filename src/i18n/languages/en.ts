@@ -24,6 +24,10 @@ export const en: Translation = {
 	[Key.cardBackgroundColor]: "Light Mode Surface",
 	[Key.cardBackgroundWhite]: "White",
 	[Key.cardBackgroundThemed]: "Themed",
+	[Key.sidebarLayout]: "Sidebar",
+	[Key.sidebarShow]: "Show",
+	[Key.sidebarHomeOnly]: "Home only",
+	[Key.sidebarHide]: "Hide",
 
 	[Key.lightMode]: "Light",
 	[Key.darkMode]: "Dark",

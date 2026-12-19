@@ -24,6 +24,10 @@ export const zh_TW: Translation = {
 	[Key.cardBackgroundColor]: "亮色模式內容背景",
 	[Key.cardBackgroundWhite]: "純白色",
 	[Key.cardBackgroundThemed]: "主題色",
+	[Key.sidebarLayout]: "側邊欄",
+	[Key.sidebarShow]: "顯示",
+	[Key.sidebarHomeOnly]: "僅首頁",
+	[Key.sidebarHide]: "隱藏",
 
 	[Key.lightMode]: "亮色",
 	[Key.darkMode]: "暗色",

@@ -21,6 +21,10 @@ enum I18nKey {
 	cardBackgroundColor = "cardBackgroundColor",
 	cardBackgroundWhite = "cardBackgroundWhite",
 	cardBackgroundThemed = "cardBackgroundThemed",
+	sidebarLayout = "sidebarLayout",
+	sidebarShow = "sidebarShow",
+	sidebarHomeOnly = "sidebarHomeOnly",
+	sidebarHide = "sidebarHide",
 
 	lightMode = "lightMode",
 	darkMode = "darkMode",
