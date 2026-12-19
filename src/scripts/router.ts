@@ -11,9 +11,10 @@ import {
 import {
 	cancelSidebarTransition,
 	DESKTOP_MQ,
+	isNavigationBusy,
 	isSidebarHidden,
 	syncSidebarInert,
-} from "@utils/setting-utils";
+} from "@utils/sidebar-utils";
 import { routeAssets, sameOrigin } from "./asset-manifest";
 import { syncImages } from "./image-loader";
 import { closePanels } from "./panels";
@@ -116,9 +117,7 @@ function finishProgress(aborted = false) {
 let navBusy = false;
 
 function syncNavBusy() {
-	const busy =
-		root.hasAttribute("data-navigating") ||
-		root.hasAttribute("data-frame-move");
+	const busy = isNavigationBusy();
 	if (busy === navBusy) return;
 	navBusy = busy;
 	document.dispatchEvent(new Event(busy ? "router:busy" : "router:idle"));
@@ -453,9 +452,9 @@ export function initRouter(): void {
 	});
 
 	document.addEventListener("astro:after-swap", () => {
-		syncSidebarInert();
-		// Scroll-driven states settle before the frame is measured
+		// Scroll-driven states (including .navbar-hidden) settle before focus rescue and frame measurement
 		document.dispatchEvent(new Event("router:scrolled"));
+		syncSidebarInert();
 		if (flip) {
 			moveFrame(
 				flip.before,

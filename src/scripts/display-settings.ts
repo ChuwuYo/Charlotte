@@ -2,22 +2,24 @@
 import {
 	applyCardBgType,
 	applyHue,
-	applySidebarMode,
-	cancelSidebarTransition,
-	DESKTOP_MQ,
 	getCardBgType,
 	getDefaultHue,
 	getHue,
-	getSidebarMode,
-	isNavigationBusy,
-	isSidebarMode,
 	onStoredSetting,
 	pauseTransitions,
 	saveHue,
 	setCardBgType,
+} from "@utils/setting-utils";
+import {
+	applySidebarMode,
+	cancelSidebarTransition,
+	DESKTOP_MQ,
+	getSidebarMode,
+	isNavigationBusy,
+	isSidebarMode,
 	setSidebarMode,
 	syncSidebarInert,
-} from "@utils/setting-utils";
+} from "@utils/sidebar-utils";
 import { siteConfig } from "@/config";
 
 export function initDisplaySettings(): void {
