@@ -297,14 +297,6 @@ const warmupConfig = {
 			opacity: 0;
 			translate: 0 calc(var(--spacing) * -16);
 		}
-		@media (hover: hover) {
-			.banner-credit-link {
-				transition-property: color, background-color, opacity, padding-right;
-			}
-			.banner-credit-link:hover {
-				padding-right: calc(var(--spacing) * 9);
-			}
-		}
 		#navbar-wrapper {
 			transition-property: opacity, translate;
 			transition-duration: var(--duration-fast);
@@ -335,6 +327,18 @@ const warmupConfig = {
 			top: calc(var(--banner-height-home) - var(--spacing-navbar) - var(--spacing) * 18);
 		}
 
+	}
+
+	/* Banner credit hover expansion; unlayered to beat Tailwind px-3 and transition-ui utilities */
+	@media (hover: hover) {
+		.banner-credit-link:hover {
+			padding-right: calc(var(--spacing) * 9);
+		}
+	}
+	@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+		.banner-credit-link {
+			transition-property: color, background-color, opacity, padding-right;
+		}
 	}
 
 	/* Sidebar layout mode (show / home / hide) on desktop; unlayered to beat Tailwind grid utilities */

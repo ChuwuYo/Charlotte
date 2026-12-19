@@ -73,6 +73,7 @@ class TableOfContents extends HTMLElement {
 		cancelAnimationFrame(this.frame);
 		this.cancelPlacement?.();
 		this.cancelPlacement = undefined;
+		this.indicator?.style.removeProperty("transition-property");
 		this.setAnchor(null);
 		this.observer.disconnect();
 		this.resize.disconnect();

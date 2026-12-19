@@ -322,16 +322,12 @@ export function applySidebarMode(
 		}
 	};
 	mainGrid?.addEventListener("transitionend", onGridEnd);
-	mainGrid?.addEventListener("transitioncancel", onGridEnd);
 	if (!sidebarDone) {
 		sidebar?.addEventListener("transitionend", onSidebarEnd);
-		sidebar?.addEventListener("transitioncancel", onSidebarEnd);
 	}
 	detachTransitionEnd = () => {
 		mainGrid?.removeEventListener("transitionend", onGridEnd);
-		mainGrid?.removeEventListener("transitioncancel", onGridEnd);
 		sidebar?.removeEventListener("transitionend", onSidebarEnd);
-		sidebar?.removeEventListener("transitioncancel", onSidebarEnd);
 	};
 	const fallbackMs =
 		readCssMs("--duration-page", 300) + SIDEBAR_TRANSITION_BUFFER_MS;

@@ -40,8 +40,9 @@ export function nextPaint(callback: () => void): () => void {
 	};
 }
 
-// Invoke onDone once when el finishes (or cancels) transitioning propertyName,
-// with a timeout fallback if the transition never starts or fires.
+// Invoke onDone once when el finishes transitioning propertyName, with a timeout
+// fallback if the transition never starts or completes. Ignores transitioncancel
+// so a superseded transition's cancel event cannot settle a newly started one early.
 export function afterTransition(
 	el: HTMLElement,
 	propertyName: string,
@@ -55,7 +56,6 @@ export function afterTransition(
 		clearTimeout(timer);
 		timer = 0;
 		el.removeEventListener("transitionend", onEvent);
-		el.removeEventListener("transitioncancel", onEvent);
 	};
 
 	const finish = () => {
@@ -71,7 +71,6 @@ export function afterTransition(
 	};
 
 	el.addEventListener("transitionend", onEvent);
-	el.addEventListener("transitioncancel", onEvent);
 	timer = window.setTimeout(finish, fallbackMs);
 
 	return () => {

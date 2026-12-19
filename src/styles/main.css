@@ -17,7 +17,8 @@
 	}
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-	/* Keep the single hero cover on its own layer so it doesn't snap by a pixel when zoom ends */
+	/* Keep zoomable covers on their own layer on hover-capable devices so they don't snap by a pixel when zoom ends */
+	.post-card-cover img,
 	#post-cover img {
 		will-change: scale;
 	}
