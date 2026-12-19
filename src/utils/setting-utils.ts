@@ -10,8 +10,10 @@ const root = () => document.documentElement;
 // and transitions return when the last one does
 let pauses = 0;
 export function pauseTransitions(): () => void {
+	const cancelled = pauses === 0 && cancelReadingTransition();
 	pauses++;
 	root().dataset.noTransition = "";
+	if (cancelled) document.dispatchEvent(new Event("router:scrolled"));
 	let paused = true;
 	return () => {
 		if (!paused) return;
@@ -199,27 +201,216 @@ function captureReadingAnchor(): { el: Element; top: number } | null {
 	return null;
 }
 
-export function applyReadingMode(enabled: boolean): void {
+export const DESKTOP_MQ = "(width >= 1024px)";
+const REDUCED_MOTION_MQ = "(prefers-reduced-motion: reduce)";
+// Generous fallback timeout in case transitionend does not fire (e.g. unsupported grid interpolation or heavy frame)
+const READING_TRANSITION_FALLBACK_MS = 480;
+
+let readingTimer = 0;
+let readingRaf = 0;
+let readingAnchor: { el: Element; top: number } | null = null;
+let detachUserScroll: (() => void) | undefined;
+let detachTransitionEnd: (() => void) | undefined;
+
+function stopReadingAnchor(): void {
+	cancelAnimationFrame(readingRaf);
+	readingRaf = 0;
+	detachUserScroll?.();
+	detachUserScroll = undefined;
+	readingAnchor = null;
+}
+
+export function syncSidebarInert(): void {
+	const sidebar = document.getElementById("sidebar");
+	if (!sidebar) return;
+	const shouldBeInert =
+		root().hasAttribute("data-reading-mode") && matchMedia(DESKTOP_MQ).matches;
+	if (shouldBeInert && sidebar.contains(document.activeElement)) {
+		const displayBtn = document.getElementById("display-settings-switch");
+		const fallback =
+			displayBtn && getComputedStyle(displayBtn).visibility === "visible"
+				? displayBtn
+				: document.querySelector<HTMLElement>("#navbar a");
+		fallback?.focus({ preventScroll: true });
+	}
+	sidebar.inert = shouldBeInert;
+}
+
+export function cancelReadingTransition(): boolean {
+	const wasActive =
+		readingTimer !== 0 ||
+		readingRaf !== 0 ||
+		detachTransitionEnd !== undefined ||
+		root().hasAttribute("data-reading-transition");
+	clearTimeout(readingTimer);
+	readingTimer = 0;
+	detachTransitionEnd?.();
+	detachTransitionEnd = undefined;
+	stopReadingAnchor();
+	delete root().dataset.readingTransition;
+	return wasActive;
+}
+
+export function applyReadingMode(
+	enabled: boolean,
+	options?: { animate?: boolean },
+): void {
 	const r = root();
-	if (r.hasAttribute("data-reading-mode") === enabled) return;
-	const anchor = captureReadingAnchor();
-	withoutTransitions(() => {
+	if (r.hasAttribute("data-reading-mode") === enabled) {
+		syncSidebarInert();
+		return;
+	}
+	const shouldAnimate =
+		Boolean(options?.animate) &&
+		matchMedia(DESKTOP_MQ).matches &&
+		!matchMedia(REDUCED_MOTION_MQ).matches &&
+		!r.hasAttribute("data-no-transition");
+	// Reuse the pinned anchor on mid-flight reversals so the same paragraph stays put
+	const anchor = readingAnchor?.el.isConnected
+		? readingAnchor
+		: captureReadingAnchor();
+
+	if (!shouldAnimate) {
+		cancelReadingTransition();
 		r.toggleAttribute("data-reading-mode", enabled);
-		// Force layout so anchor delta is measured against the updated column width
+		syncSidebarInert();
 		if (anchor) {
 			const delta = anchor.el.getBoundingClientRect().top - anchor.top;
 			if (Math.abs(delta) > 0.5) {
 				window.scrollBy({ top: delta, behavior: "instant" });
 			}
 		}
-	});
-	document.dispatchEvent(new Event("router:scrolled"));
+		document.dispatchEvent(new Event("router:scrolled"));
+		return;
+	}
+
+	const reversing = r.hasAttribute("data-reading-transition");
+	clearTimeout(readingTimer);
+	readingTimer = 0;
+	detachTransitionEnd?.();
+	detachTransitionEnd = undefined;
+	stopReadingAnchor();
+	readingAnchor = anchor;
+
+	r.dataset.readingTransition = reversing ? "reverse" : "";
+	r.toggleAttribute("data-reading-mode", enabled);
+	syncSidebarInert();
+
+	let expectedScrollY = window.scrollY;
+	if (readingAnchor) {
+		const cancelOnUserScroll = () => stopReadingAnchor();
+		const onKey = (e: KeyboardEvent) => {
+			if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
+			const target = e.target instanceof Element ? e.target : null;
+			if (
+				target?.closest(
+					"input, textarea, select, button, [contenteditable], [role='radio']",
+				)
+			)
+				return;
+			if (
+				e.key === "ArrowDown" ||
+				e.key === "ArrowUp" ||
+				e.key === "PageDown" ||
+				e.key === "PageUp" ||
+				e.key === "Home" ||
+				e.key === "End" ||
+				e.key === " "
+			) {
+				stopReadingAnchor();
+			}
+		};
+		const scrollbar = document.getElementById("page-scrollbar");
+		addEventListener("wheel", cancelOnUserScroll, {
+			passive: true,
+			once: true,
+		});
+		addEventListener("touchstart", cancelOnUserScroll, {
+			passive: true,
+			once: true,
+		});
+		scrollbar?.addEventListener("pointerdown", cancelOnUserScroll, {
+			passive: true,
+			once: true,
+		});
+		addEventListener("keydown", onKey, { passive: true });
+		detachUserScroll = () => {
+			removeEventListener("wheel", cancelOnUserScroll);
+			removeEventListener("touchstart", cancelOnUserScroll);
+			scrollbar?.removeEventListener("pointerdown", cancelOnUserScroll);
+			removeEventListener("keydown", onKey);
+		};
+		const tick = () => {
+			if (!readingAnchor?.el.isConnected) {
+				stopReadingAnchor();
+				return;
+			}
+			// Detect native scrollbar drag or any external scroll change
+			if (Math.abs(window.scrollY - expectedScrollY) > 1.5) {
+				stopReadingAnchor();
+				return;
+			}
+			const delta =
+				readingAnchor.el.getBoundingClientRect().top - readingAnchor.top;
+			if (Math.abs(delta) > 0.5) {
+				window.scrollBy({ top: delta, behavior: "instant" });
+				expectedScrollY = window.scrollY;
+			}
+			readingRaf = requestAnimationFrame(tick);
+		};
+		readingRaf = requestAnimationFrame(tick);
+	}
+
+	const finish = () => {
+		clearTimeout(readingTimer);
+		readingTimer = 0;
+		detachTransitionEnd?.();
+		detachTransitionEnd = undefined;
+		if (
+			readingAnchor?.el.isConnected &&
+			Math.abs(window.scrollY - expectedScrollY) <= 1.5
+		) {
+			const delta =
+				readingAnchor.el.getBoundingClientRect().top - readingAnchor.top;
+			if (Math.abs(delta) > 0.5) {
+				window.scrollBy({ top: delta, behavior: "instant" });
+			}
+		}
+		stopReadingAnchor();
+		delete r.dataset.readingTransition;
+		document.dispatchEvent(new Event("router:scrolled"));
+	};
+
+	const mainGrid = document.getElementById("main-grid");
+	const sidebar = document.getElementById("sidebar");
+	let gridDone = !mainGrid;
+	// On Show (including mid-flight Hide -> Show reversals), wait for both grid and sidebar translate
+	let sidebarDone = enabled || !sidebar;
+	const onGridEnd = (e: TransitionEvent) => {
+		if (e.target === mainGrid && e.propertyName === "grid-template-columns") {
+			gridDone = true;
+			if (sidebarDone) finish();
+		}
+	};
+	const onSidebarEnd = (e: TransitionEvent) => {
+		if (e.target === sidebar && e.propertyName === "translate") {
+			sidebarDone = true;
+			if (gridDone) finish();
+		}
+	};
+	mainGrid?.addEventListener("transitionend", onGridEnd);
+	if (!sidebarDone) sidebar?.addEventListener("transitionend", onSidebarEnd);
+	detachTransitionEnd = () => {
+		mainGrid?.removeEventListener("transitionend", onGridEnd);
+		sidebar?.removeEventListener("transitionend", onSidebarEnd);
+	};
+	readingTimer = window.setTimeout(finish, READING_TRANSITION_FALLBACK_MS);
 }
 
 export function setReadingMode(enabled: boolean): boolean {
 	if (isNavigationBusy()) return false;
 	localStorage.setItem("readingMode", enabled ? "1" : "0");
-	applyReadingMode(enabled);
+	applyReadingMode(enabled, { animate: true });
 	return true;
 }
 

@@ -8,6 +8,11 @@ import {
 	navbarHidden,
 	navbarTop,
 } from "@utils/navbar-utils";
+import {
+	cancelReadingTransition,
+	DESKTOP_MQ,
+	syncSidebarInert,
+} from "@utils/setting-utils";
 import { routeAssets, sameOrigin } from "./asset-manifest";
 import { syncImages } from "./image-loader";
 import { closePanels } from "./panels";
@@ -178,8 +183,10 @@ function moveFrame(
 	};
 	const moves: [string, number][] = FRAME.map((id) => [id, offset(id)]);
 	// A stuck sidebar keeps its screen position without ever sliding up into <Profile />
+	const readingDesktop =
+		matchMedia(DESKTOP_MQ).matches && root.hasAttribute("data-reading-mode");
 	const stickyBy = offset(STICKY) - skip - offset("main-grid");
-	if (travel && stickyBy > 0) moves.push([STICKY, stickyBy]);
+	if (!readingDesktop && travel && stickyBy > 0) moves.push([STICKY, stickyBy]);
 	// Navbar: a stuck one stays put; a hidden one shows at once and enters with the page
 	const from = before[NAVBAR];
 	const to = after[NAVBAR];
@@ -302,10 +309,7 @@ function preloadFromDocument(doc: Document | undefined) {
 // Scroll travel animated on push: the frame's on-screen extent, at least one viewport
 function travelFor(scrolled: number) {
 	const ids = ["top-row", "banner-wrapper"];
-	if (
-		matchMedia("(width >= 1024px)").matches &&
-		!root.hasAttribute("data-reading-mode")
-	)
+	if (matchMedia(DESKTOP_MQ).matches && !root.hasAttribute("data-reading-mode"))
 		ids.push("sidebar");
 	const bottom = Math.max(
 		...ids.map(
@@ -334,6 +338,9 @@ export function initRouter(): void {
 		const navId = ++navSeq;
 		activeNav = navId;
 		closePanels();
+		if (cancelReadingTransition()) {
+			document.dispatchEvent(new Event("router:scrolled"));
+		}
 		traverse = e.navigationType === "traverse";
 		enter = traverse ? "" : direction(e.from, e.to);
 		const motion = !reducedMotion();
@@ -404,6 +411,7 @@ export function initRouter(): void {
 	document.addEventListener("astro:before-swap", (e) => {
 		flip = undefined;
 		cancelFrameMove();
+		cancelReadingTransition();
 		const next = e.newDocument.documentElement;
 		next.classList.toggle("dark", root.classList.contains("dark"));
 		next.setAttribute("style", root.getAttribute("style") ?? "");
@@ -441,6 +449,7 @@ export function initRouter(): void {
 	});
 
 	document.addEventListener("astro:after-swap", () => {
+		syncSidebarInert();
 		// Scroll-driven states settle before the frame is measured
 		document.dispatchEvent(new Event("router:scrolled"));
 		if (flip) {

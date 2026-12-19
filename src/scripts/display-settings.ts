@@ -3,6 +3,8 @@ import {
 	applyCardBgType,
 	applyHue,
 	applyReadingMode,
+	cancelReadingTransition,
+	DESKTOP_MQ,
 	getCardBgType,
 	getDefaultHue,
 	getHue,
@@ -13,10 +15,20 @@ import {
 	saveHue,
 	setCardBgType,
 	setReadingMode,
+	syncSidebarInert,
 } from "@utils/setting-utils";
 import { siteConfig } from "@/config";
 
 export function initDisplaySettings(): void {
+	syncSidebarInert();
+	const desktopMq = matchMedia(DESKTOP_MQ);
+	desktopMq.addEventListener("change", () => {
+		if (!desktopMq.matches && cancelReadingTransition()) {
+			document.dispatchEvent(new Event("router:scrolled"));
+		}
+		syncSidebarInert();
+	});
+
 	const panel = document.getElementById("display-setting");
 	if (!panel) return;
 

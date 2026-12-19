@@ -331,19 +331,66 @@ const warmupConfig = {
 
 	/* Unified reading mode across all pages on desktop; unlayered to beat Tailwind grid utilities */
 	@media (width >= 1024px) {
-		html[data-reading-mode] #sidebar {
-			display: none;
+		/* Explicit length + flex tracks and gap enable smooth Grid track interpolation to full Navbar width */
+		#main-grid {
+			grid-template-columns: var(--spacing-sidebar) minmax(0, 1fr);
+			column-gap: calc(var(--spacing) * 4);
 		}
 		html[data-reading-mode] #main-grid {
-			grid-template-columns: minmax(0, 1fr);
+			grid-template-columns: 0px minmax(0, 1fr);
+			column-gap: 0px;
 		}
-		html[data-reading-mode] #main,
-		html[data-reading-mode] #main-after,
-		html[data-reading-mode] .footer {
-			grid-column: 1;
-			width: 100%;
-			max-width: 48rem;
-			margin-inline: auto;
+		/* Keep sidebar children at full sidebar width while the track collapses so cards never squish/reflow */
+		html:is([data-reading-mode], [data-reading-transition]) #sidebar {
+			min-width: 0;
+			overflow-x: clip;
+			overflow-y: visible;
+		}
+		html:is([data-reading-mode], [data-reading-transition]) #sidebar > * {
+			width: var(--spacing-sidebar);
+			min-width: var(--spacing-sidebar);
+		}
+		/* Once hidden and settled, clip vertical overflow too so hidden sidebar cards never inflate short-page scrollHeight */
+		html[data-reading-mode]:not([data-reading-transition]) #sidebar {
+			overflow: clip;
+		}
+		/* Hide without display:none so .onload-animation never replays when showing the sidebar again */
+		html[data-reading-mode] #sidebar {
+			opacity: 0;
+			visibility: hidden;
+			pointer-events: none;
+			translate: calc(var(--spacing) * -4) 0;
+		}
+		@media (prefers-reduced-motion: no-preference) {
+			html[data-reading-transition] #main-grid {
+				transition:
+					grid-template-columns var(--duration-page) var(--ease-standard),
+					column-gap var(--duration-page) var(--ease-standard);
+			}
+			html[data-reading-transition] #sidebar {
+				will-change: opacity, translate;
+			}
+			/* Hide: sidebar exits quickly as main expands leftward to Navbar width */
+			html[data-reading-transition][data-reading-mode] #sidebar {
+				transition:
+					opacity var(--duration-fast) var(--ease-standard),
+					translate 180ms var(--ease-standard),
+					visibility 0s linear 180ms;
+			}
+			/* Show: main opens space on the left first, then sidebar glides in cleanly */
+			html[data-reading-transition]:not([data-reading-mode]) #sidebar {
+				transition:
+					opacity 200ms var(--ease-standard) 90ms,
+					translate 220ms var(--ease-standard) 90ms,
+					visibility 0s linear 0s;
+			}
+			/* Mid-flight Hide -> Show reversal skips the 90ms stagger so it reverses immediately */
+			html[data-reading-transition="reverse"]:not([data-reading-mode]) #sidebar {
+				transition:
+					opacity 200ms var(--ease-standard),
+					translate 220ms var(--ease-standard),
+					visibility 0s linear 0s;
+			}
 		}
 	}
 
