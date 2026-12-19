@@ -66,8 +66,8 @@ html[data-overlay-scrollbar] {
 @media (prefers-reduced-motion: no-preference) {
 	.page-scrollbar-thumb {
 		transition:
-			opacity 150ms,
-			scale 150ms var(--ease-standard);
+			opacity var(--duration-fast) var(--ease-standard),
+			scale var(--duration-fast) var(--ease-standard);
 	}
 }
 
