@@ -148,20 +148,61 @@ const sidebarOptions = [
     }
 
     .radio-inputs {
+        --segments: 2;
+        --active: 0;
         position: relative;
         display: flex;
-        flex-wrap: wrap;
+        flex-wrap: nowrap;
         border-radius: var(--radius-large);
         background-color: var(--btn-regular-bg);
         box-sizing: border-box;
         padding: var(--spacing);
         width: 100%;
         font-size: var(--text-sm);
+        isolation: isolate;
+    }
+    .radio-inputs:has(.radio:nth-child(3)) {
+        --segments: 3;
+    }
+    .radio-inputs:has(.radio:nth-child(2) input:checked) {
+        --active: 1;
+    }
+    .radio-inputs:has(.radio:nth-child(3) input:checked) {
+        --active: 2;
+    }
+    .radio-inputs::before {
+        content: "";
+        position: absolute;
+        top: var(--spacing);
+        bottom: var(--spacing);
+        left: var(--spacing);
+        width: calc((100% - var(--spacing) * 2) / var(--segments));
+        border-radius: calc(var(--radius-large) - var(--spacing));
+        background-color: var(--primary);
+        translate: calc(var(--active) * 100%) 0;
+        pointer-events: none;
+        z-index: 0;
+        transition: opacity var(--duration-fast) var(--ease-standard);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        .radio-inputs::before {
+            transition:
+                translate var(--duration-fast) var(--ease-standard),
+                opacity var(--duration-fast) var(--ease-standard);
+        }
+    }
+    .radio-inputs:has(input:checked:disabled)::before {
+        opacity: 0.5;
     }
     .radio-inputs .radio {
+        position: relative;
+        z-index: 1;
         flex: 1 1 0%;
         text-align: center;
         min-width: 0;
+    }
+    .radio-inputs .radio:has(input:focus-visible) {
+        z-index: 2;
     }
     /* Visually hidden but still focusable */
     .radio-inputs .radio input {
@@ -186,7 +227,9 @@ const sidebarOptions = [
         text-overflow: ellipsis;
         white-space: nowrap;
         color: var(--btn-content);
-        transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
+        transition:
+            background-color var(--duration-fast) var(--ease-standard),
+            color var(--duration-fast) var(--ease-standard);
         font-weight: 400;
         user-select: none;
         -webkit-user-select: none;
@@ -196,10 +239,8 @@ const sidebarOptions = [
         cursor: not-allowed;
     }
     .radio-inputs .radio input:checked + .name {
-        background-color: var(--primary);
         color: white;
         font-weight: 500;
-        position: relative;
     }
     @media (hover: hover) and (pointer: fine) {
         .radio-inputs .radio:hover input:not(:disabled):not(:checked) + .name {

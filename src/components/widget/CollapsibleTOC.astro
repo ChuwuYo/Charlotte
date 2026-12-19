@@ -17,7 +17,7 @@ const closeIcon = "material-symbols:close-rounded";
 
 <div class="collapsible-toc-wrapper toc-narrow-only">
     <!-- Trigger Button -->
-    <div id="collapsible-toc-btn" class="collapsible-toc-btn hide flex items-center rounded-full overflow-hidden transition-opacity motion-safe:transition-[opacity,transform] shadow-xl border border-black/10 dark:border-white/10 bg-[var(--card-bg)]">
+    <div id="collapsible-toc-btn" class="collapsible-toc-btn hide flex items-center rounded-full overflow-hidden transition-[opacity,visibility] motion-safe:transition-[opacity,transform,visibility] duration-(--duration-fast) ease-standard shadow-xl border border-black/10 dark:border-white/10 bg-[var(--card-bg)]">
         <button aria-label={i18n(I18nKey.tableOfContents)} aria-controls="collapsible-toc-panel" aria-expanded="false" class="h-12 w-12 md:h-15 md:w-15 flex items-center justify-center active:bg-[var(--btn-plain-bg-active)] transition-ui">
             <Icon name={tocIcon} class="icon-5 md:icon-7 text-(--primary-text)"></Icon>
         </button>
@@ -54,6 +54,7 @@ const closeIcon = "material-symbols:close-rounded";
 			transform: translateX(calc(var(--spacing) * 20)) scale(0.9);
 			opacity: 0;
 			pointer-events: none;
+			visibility: hidden;
 		}
 	}
 
@@ -63,28 +64,36 @@ const closeIcon = "material-symbols:close-rounded";
 		}
 	}
 
-	/* Slides in from the right; display flips after the slide-out ends */
+	/* Slides and fades in from the right; display flips after the exit transition ends */
 	.collapsible-toc-panel {
 		display: none;
 		width: min(var(--spacing) * 72, 75vw);
-		transform: translateX(calc(100% + var(--spacing) * 4));
-		@media (prefers-reduced-motion: no-preference) {
-			transition:
-				transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-				display 0.3s allow-discrete;
-		}
 		background: var(--card-bg);
-		opacity: 0.9;
+		opacity: 0;
+		transition:
+			opacity var(--duration-fast) var(--ease-standard),
+			display var(--duration-fast) allow-discrete;
+		@media (prefers-reduced-motion: no-preference) {
+			transform: translateX(calc(100% + var(--spacing) * 4));
+			transition:
+				transform var(--duration-page) var(--ease-standard),
+				opacity var(--duration-page) var(--ease-standard),
+				display var(--duration-page) allow-discrete;
+		}
 
 		&.open {
 			display: flex;
+			opacity: 0.9;
 			transform: translateX(0);
 		}
 	}
 
 	@starting-style {
 		.collapsible-toc-panel.open {
-			transform: translateX(calc(100% + var(--spacing) * 4));
+			opacity: 0;
+			@media (prefers-reduced-motion: no-preference) {
+				transform: translateX(calc(100% + var(--spacing) * 4));
+			}
 		}
 	}
 

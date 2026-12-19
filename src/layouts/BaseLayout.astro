@@ -183,10 +183,10 @@ const warmupConfig = {
 				<div id="main-grid" class="w-full grid grid-cols-[var(--spacing-sidebar)_auto] gap-x-4 mx-auto px-0 md:px-4">
 					{hasBannerCredit && (
 						<a href={siteConfig.banner.credit.url} id="banner-credit" target="_blank" rel="noopener" aria-label={i18n(I18nKey.visitImageSource)}
-							class:list={["group onload-animation transition-ui absolute flex justify-center items-center rounded-full px-3 right-4 -top-13 bg-black/60 hover:bg-black/70 h-9", { "hover:pr-9 active:bg-black/80": hasBannerLink }]}>
+							class:list={["group onload-animation transition-ui absolute flex justify-center items-center rounded-full px-3 right-4 -top-13 bg-black/60 hover:bg-black/70 h-9", { "banner-credit-link active:bg-black/80": hasBannerLink }]}>
 							<Icon class="text-white/75 icon-5 mr-1" name="material-symbols:copyright-outline-rounded" />
 							<div class="text-white/75 text-sm">{siteConfig.banner.credit.text}</div>
-							<Icon class:list={["transition-opacity absolute text-[oklch(0.75_0.14_var(--hue))] right-4 icon-3 opacity-0", { "group-hover:opacity-100": hasBannerLink }]} name="fa6-solid:arrow-up-right-from-square" />
+							<Icon class:list={["transition-ui absolute text-[oklch(0.75_0.14_var(--hue))] right-4 icon-3 opacity-0 motion-safe:-translate-x-1", { "[@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:motion-safe:group-hover:translate-x-0": hasBannerLink }]} name="fa6-solid:arrow-up-right-from-square" />
 						</a>
 					)}
 
@@ -297,10 +297,18 @@ const warmupConfig = {
 			opacity: 0;
 			translate: 0 calc(var(--spacing) * -16);
 		}
+		@media (hover: hover) {
+			.banner-credit-link {
+				transition-property: color, background-color, opacity, padding-right;
+			}
+			.banner-credit-link:hover {
+				padding-right: calc(var(--spacing) * 9);
+			}
+		}
 		#navbar-wrapper {
 			transition-property: opacity, translate;
-			transition-duration: var(--default-transition-duration);
-			transition-timing-function: var(--default-transition-timing-function);
+			transition-duration: var(--duration-fast);
+			transition-timing-function: var(--ease-standard);
 		}
 		/* While the frame moves, the navbar shows and hides without its own transition */
 		html[data-frame-move] #navbar-wrapper {
