@@ -86,13 +86,16 @@ const groups = Object.keys(grouped)
                         </div>
 
                         <!-- dot and line -->
-                        <div class="w-[15%] md:w-[10%] relative dash-line h-full flex items-center">
+                        <div class="w-[15%] md:w-[10%] relative dash-line h-full flex items-center justify-center">
                             <div
-                                class="transition-[height,background-color,outline-color] mx-auto w-1 h-1 rounded-sm group-hover:h-5
+                                class="w-1 h-1 rounded-sm z-40 transition-[outline-color] duration-(--duration-fast) ease-standard outline outline-4 outline-[var(--card-bg)] [@media(hover:hover)]:group-hover:outline-[var(--btn-plain-bg-hover)] group-active:outline-[var(--btn-plain-bg-active)]"
+                            ></div>
+                            <div
+                                class="absolute transition-[background-color,outline-color] motion-safe:transition-[scale,background-color,outline-color] duration-(--duration-fast) ease-standard w-1 h-5 rounded-sm scale-y-[0.2] origin-center [@media(hover:hover)]:group-hover:scale-y-100
                        bg-[oklch(0.5_0.05_var(--hue))] group-hover:bg-[var(--primary)]
                        outline outline-4 z-50
-                       outline-[var(--card-bg)]
-                       group-hover:outline-[var(--btn-plain-bg-hover)]
+                       outline-transparent
+                       [@media(hover:hover)]:group-hover:outline-[var(--btn-plain-bg-hover)]
                        group-active:outline-[var(--btn-plain-bg-active)]"
                             ></div>
                         </div>
@@ -100,7 +103,7 @@ const groups = Object.keys(grouped)
                         <!-- post title -->
                         <div
                             class="w-[70%] md:max-w-[65%] md:w-[65%] text-left text-ui font-bold
-                     motion-safe:group-hover:translate-x-1 transition-ui group-hover:text-[var(--primary-text)]
+                     [@media(hover:hover)]:motion-safe:group-hover:translate-x-1 transition-ui group-hover:text-[var(--primary-text)]
                      text-75 pr-8 whitespace-nowrap text-ellipsis overflow-hidden"
                         >
                             {post.data.title}
