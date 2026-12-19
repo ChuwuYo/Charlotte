@@ -411,7 +411,7 @@ export function initRouter(): void {
 	document.addEventListener("astro:before-swap", (e) => {
 		flip = undefined;
 		cancelFrameMove();
-		cancelReadingTransition();
+		cancelReadingTransition({ settleScroll: false });
 		const next = e.newDocument.documentElement;
 		next.classList.toggle("dark", root.classList.contains("dark"));
 		next.setAttribute("style", root.getAttribute("style") ?? "");

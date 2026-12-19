@@ -209,6 +209,7 @@ const READING_TRANSITION_FALLBACK_MS = 480;
 let readingTimer = 0;
 let readingRaf = 0;
 let readingAnchor: { el: Element; top: number } | null = null;
+let readingExpectedScrollY = 0;
 let detachUserScroll: (() => void) | undefined;
 let detachTransitionEnd: (() => void) | undefined;
 
@@ -218,6 +219,21 @@ function stopReadingAnchor(): void {
 	detachUserScroll?.();
 	detachUserScroll = undefined;
 	readingAnchor = null;
+}
+
+function settleReadingAnchor(): void {
+	if (
+		!readingAnchor?.el.isConnected ||
+		Math.abs(window.scrollY - readingExpectedScrollY) > 1.5
+	) {
+		return;
+	}
+	const delta =
+		readingAnchor.el.getBoundingClientRect().top - readingAnchor.top;
+	if (Math.abs(delta) > 0.5) {
+		window.scrollBy({ top: delta, behavior: "instant" });
+		readingExpectedScrollY = window.scrollY;
+	}
 }
 
 export function syncSidebarInert(): void {
@@ -236,7 +252,9 @@ export function syncSidebarInert(): void {
 	sidebar.inert = shouldBeInert;
 }
 
-export function cancelReadingTransition(): boolean {
+export function cancelReadingTransition(options?: {
+	settleScroll?: boolean;
+}): boolean {
 	const wasActive =
 		readingTimer !== 0 ||
 		readingRaf !== 0 ||
@@ -246,8 +264,12 @@ export function cancelReadingTransition(): boolean {
 	readingTimer = 0;
 	detachTransitionEnd?.();
 	detachTransitionEnd = undefined;
-	stopReadingAnchor();
 	delete root().dataset.readingTransition;
+	// Align scroll against the snapped final column width before dropping the anchor
+	if (wasActive && options?.settleScroll !== false) {
+		settleReadingAnchor();
+	}
+	stopReadingAnchor();
 	return wasActive;
 }
 
@@ -271,7 +293,7 @@ export function applyReadingMode(
 		: captureReadingAnchor();
 
 	if (!shouldAnimate) {
-		cancelReadingTransition();
+		cancelReadingTransition({ settleScroll: false });
 		r.toggleAttribute("data-reading-mode", enabled);
 		syncSidebarInert();
 		if (anchor) {
@@ -296,7 +318,7 @@ export function applyReadingMode(
 	r.toggleAttribute("data-reading-mode", enabled);
 	syncSidebarInert();
 
-	let expectedScrollY = window.scrollY;
+	readingExpectedScrollY = window.scrollY;
 	if (readingAnchor) {
 		const cancelOnUserScroll = () => stopReadingAnchor();
 		const onKey = (e: KeyboardEvent) => {
@@ -346,16 +368,11 @@ export function applyReadingMode(
 				return;
 			}
 			// Detect native scrollbar drag or any external scroll change
-			if (Math.abs(window.scrollY - expectedScrollY) > 1.5) {
+			if (Math.abs(window.scrollY - readingExpectedScrollY) > 1.5) {
 				stopReadingAnchor();
 				return;
 			}
-			const delta =
-				readingAnchor.el.getBoundingClientRect().top - readingAnchor.top;
-			if (Math.abs(delta) > 0.5) {
-				window.scrollBy({ top: delta, behavior: "instant" });
-				expectedScrollY = window.scrollY;
-			}
+			settleReadingAnchor();
 			readingRaf = requestAnimationFrame(tick);
 		};
 		readingRaf = requestAnimationFrame(tick);
@@ -366,18 +383,9 @@ export function applyReadingMode(
 		readingTimer = 0;
 		detachTransitionEnd?.();
 		detachTransitionEnd = undefined;
-		if (
-			readingAnchor?.el.isConnected &&
-			Math.abs(window.scrollY - expectedScrollY) <= 1.5
-		) {
-			const delta =
-				readingAnchor.el.getBoundingClientRect().top - readingAnchor.top;
-			if (Math.abs(delta) > 0.5) {
-				window.scrollBy({ top: delta, behavior: "instant" });
-			}
-		}
-		stopReadingAnchor();
 		delete r.dataset.readingTransition;
+		settleReadingAnchor();
+		stopReadingAnchor();
 		document.dispatchEvent(new Event("router:scrolled"));
 	};
 
