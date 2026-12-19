@@ -1,5 +1,6 @@
 // Theme switcher: click cycle, hover/focus panel, ViewTransition click routing, and cross-tab sync
 import { AUTO_MODE, DARK_MODE, LIGHT_MODE } from "@constants/constants";
+import { nextPaint } from "@utils/motion-utils";
 import {
 	applyThemeToDocument,
 	getStoredTheme,
@@ -28,7 +29,7 @@ export function initThemeSwitch(): void {
 	);
 
 	let mode: LIGHT_DARK_MODE = getStoredTheme();
-	let releaseFrame = 0;
+	let cancelSettle: (() => void) | undefined;
 
 	const syncUI = () => {
 		for (const btn of radioBtns) {
@@ -50,9 +51,9 @@ export function initThemeSwitch(): void {
 		syncUI();
 		setTheme(newMode);
 		if (document.documentElement.hasAttribute("data-theme-fade")) {
-			cancelAnimationFrame(releaseFrame);
+			cancelSettle?.();
 		} else if (!hadFade && hovered) {
-			cancelAnimationFrame(releaseFrame);
+			cancelSettle?.();
 			delete wrapper.dataset.keepOpen;
 		}
 	};
@@ -91,15 +92,13 @@ export function initThemeSwitch(): void {
 	// After ::view-transition teardown settles (2 frames), release keepOpen and
 	// drop any mid-fade data-dismissed if pointer/focus has already left
 	const scheduleSettle = () => {
-		cancelAnimationFrame(releaseFrame);
-		releaseFrame = requestAnimationFrame(() => {
-			releaseFrame = requestAnimationFrame(() => {
-				if (!document.documentElement.hasAttribute("data-theme-fade")) {
-					delete wrapper.dataset.keepOpen;
-					if (!wrapper.matches(":has(:focus-visible), :hover"))
-						delete wrapper.dataset.dismissed;
-				}
-			});
+		cancelSettle?.();
+		cancelSettle = nextPaint(() => {
+			if (!document.documentElement.hasAttribute("data-theme-fade")) {
+				delete wrapper.dataset.keepOpen;
+				if (!wrapper.matches(":has(:focus-visible), :hover"))
+					delete wrapper.dataset.dismissed;
+			}
 		});
 	};
 	document.addEventListener("theme-fade:end", scheduleSettle);
@@ -157,7 +156,7 @@ export function initThemeSwitch(): void {
 	const controller = registerPanel({
 		contains: (target) => wrapper.contains(target),
 		close: (restoreFocus = false) => {
-			cancelAnimationFrame(releaseFrame);
+			cancelSettle?.();
 			const hadKeepOpen = wrapper.hasAttribute("data-keep-open");
 			const matched = wrapper.matches(":has(:focus-visible), :hover");
 			const activeReveal = matched || hadKeepOpen;

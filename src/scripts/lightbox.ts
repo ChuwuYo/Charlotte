@@ -1,5 +1,6 @@
 // PhotoSwipe lightbox for post images; loaded as one chunk on hover/press/click intent
 
+import { prefersReducedMotion } from "@utils/motion-utils";
 import PhotoSwipe from "photoswipe";
 import PhotoSwipeLightbox from "photoswipe/lightbox";
 import photoswipeCss from "photoswipe/style.css?inline";
@@ -80,11 +81,7 @@ export function openLightbox(
 	if (lb.pswp || lb.shouldOpen) return;
 	// PhotoSwipe mutates zoomAnimationDuration to 0 under reduced motion; clear before open
 	delete lb.options.zoomAnimationDuration;
-	lb.options.showHideAnimationType = matchMedia(
-		"(prefers-reduced-motion: reduce)",
-	).matches
-		? "none"
-		: "zoom";
+	lb.options.showHideAnimationType = prefersReducedMotion() ? "none" : "zoom";
 	lb.loadAndOpen(0, { gallery: img }, point);
 }
 

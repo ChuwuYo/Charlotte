@@ -1,6 +1,8 @@
 // Fast smooth scroll (after Telegram tweb fastSmoothScroll):
 // jump to within maxDistance of the target, then animate the rest.
 
+import { prefersReducedMotion } from "@utils/motion-utils";
+
 let frame = 0;
 const CANCEL_EVENTS = [
 	"wheel",
@@ -8,9 +10,6 @@ const CANCEL_EVENTS = [
 	"pointerdown",
 	"keydown",
 ] as const;
-
-const reducedMotion = () =>
-	window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const easeOutCubic = (t: number) => 1 - (1 - t) ** 3;
 
@@ -61,7 +60,7 @@ function abandon(e: Event) {
 
 export function fastScrollTo(top: number, maxDistance = 1200): void {
 	stop();
-	if (reducedMotion()) {
+	if (prefersReducedMotion() || Math.abs(top - window.scrollY) < 2) {
 		window.scrollTo({ top, behavior: "instant" });
 		return;
 	}
@@ -71,7 +70,7 @@ export function fastScrollTo(top: number, maxDistance = 1200): void {
 		window.scrollTo({ top: from, behavior: "instant" });
 	}
 	const path = top - from;
-	const duration = 250 + (Math.abs(path) / 1500) * 350;
+	const duration = Math.min(600, 180 + (Math.abs(path) / 1500) * 350);
 	const start = performance.now();
 	// User input cancels the animation
 	for (const type of CANCEL_EVENTS)

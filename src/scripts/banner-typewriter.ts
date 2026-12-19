@@ -1,5 +1,7 @@
 // Banner typewriter and synced author caption
 
+import { afterTransition, nextPaint } from "@utils/motion-utils";
+
 type SubtitleEntry = {
 	text: string;
 	author?: string;
@@ -8,7 +10,7 @@ type SubtitleEntry = {
 const COMPLETE_EXTRA_DELAY = 2000;
 const DELETE_PAUSE_DELAY = 2000;
 const AUTHOR_DISPLAY_TIME = 4000;
-const AUTHOR_CLEAR_DELAY = 1200;
+const AUTHOR_CLEAR_FALLBACK_MS = 1300;
 
 // Split by grapheme so flags and ZWJ emoji appear whole; code points without Intl.Segmenter
 const segmenter =
@@ -47,13 +49,17 @@ class BannerTypewriter {
 	private deleteSpeed: number;
 	private delay: number;
 	private startDelay: number;
-	private currentText = "";
+	private activeEntryIndex = -1;
+	private activeChars: string[] = [];
+	private charCount = 0;
 	private wordIndex = 0;
 	private isDeleting = false;
 	private waiting = false;
 	private offscreen = false;
+	private tickTimer = 0;
 	private hideAuthorTimeout = 0;
-	private clearAuthorTimeout = 0;
+	private cancelAuthorReveal: (() => void) | undefined;
+	private cancelAuthorClear: (() => void) | undefined;
 	private authorToken = 0;
 
 	constructor(
@@ -84,10 +90,18 @@ class BannerTypewriter {
 		}).observe(element.parentElement ?? element);
 
 		if (this.startDelay > 0) {
-			window.setTimeout(() => this.tick(), this.startDelay);
+			this.scheduleTick(this.startDelay);
 		} else {
 			this.tick();
 		}
+	}
+
+	private scheduleTick(delayMs: number) {
+		clearTimeout(this.tickTimer);
+		this.tickTimer = window.setTimeout(() => {
+			this.tickTimer = 0;
+			this.tick();
+		}, delayMs);
 	}
 
 	private shuffleWords() {
@@ -127,7 +141,7 @@ class BannerTypewriter {
 	}
 
 	private resume() {
-		if (!this.waiting || this.hidden()) return;
+		if (!this.waiting || this.tickTimer !== 0 || this.hidden()) return;
 		this.waiting = false;
 		this.tick();
 	}
@@ -138,14 +152,15 @@ class BannerTypewriter {
 
 		const token = ++this.authorToken;
 		clearTimeout(this.hideAuthorTimeout);
-		clearTimeout(this.clearAuthorTimeout);
+		this.cancelAuthorReveal?.();
+		this.cancelAuthorClear?.();
+		this.cancelAuthorClear = undefined;
 		this.authorElement.textContent = `—— 「 ${author} 」`;
 
-		requestAnimationFrame(() => {
-			requestAnimationFrame(() => {
-				if (token !== this.authorToken) return;
-				this.authorElement?.classList.add("show-author");
-			});
+		this.cancelAuthorReveal = nextPaint(() => {
+			this.cancelAuthorReveal = undefined;
+			if (token !== this.authorToken) return;
+			this.authorElement?.classList.add("show-author");
 		});
 
 		this.hideAuthorTimeout = window.setTimeout(
@@ -156,18 +171,32 @@ class BannerTypewriter {
 
 	private hideAuthor() {
 		if (!this.authorElement) return;
+		const authorEl = this.authorElement;
 		++this.authorToken;
 		clearTimeout(this.hideAuthorTimeout);
-		clearTimeout(this.clearAuthorTimeout);
-		this.authorElement.classList.remove("show-author");
-		this.clearAuthorTimeout = window.setTimeout(() => {
-			if (
-				this.authorElement &&
-				!this.authorElement.classList.contains("show-author")
-			) {
-				this.authorElement.textContent = "";
-			}
-		}, AUTHOR_CLEAR_DELAY);
+		this.cancelAuthorReveal?.();
+		this.cancelAuthorReveal = undefined;
+		this.cancelAuthorClear?.();
+		authorEl.classList.remove("show-author");
+		this.cancelAuthorClear = afterTransition(
+			authorEl,
+			"opacity",
+			AUTHOR_CLEAR_FALLBACK_MS,
+			() => {
+				this.cancelAuthorClear = undefined;
+				if (!authorEl.classList.contains("show-author")) {
+					authorEl.textContent = "";
+				}
+			},
+		);
+	}
+
+	private getChars(actualIndex: number): string[] {
+		if (this.activeEntryIndex !== actualIndex) {
+			this.activeEntryIndex = actualIndex;
+			this.activeChars = graphemes(this.entries[actualIndex].text);
+		}
+		return this.activeChars;
 	}
 
 	private tick() {
@@ -178,39 +207,36 @@ class BannerTypewriter {
 		}
 		const pos = this.wordIndex % this.shuffledIndices.length;
 		const actualIndex = this.shuffledIndices[pos];
-		const fullText = this.entries[actualIndex].text;
-		const chars = graphemes(fullText);
-		const typed = graphemes(this.currentText).length;
+		const chars = this.getChars(actualIndex);
 
-		if (!this.isDeleting && typed < chars.length) {
-			this.currentText = chars.slice(0, typed + 1).join("");
-			this.element.textContent = this.currentText;
-			const speed = isCJKCharacter(chars[typed])
+		if (!this.isDeleting && this.charCount < chars.length) {
+			const nextChar = chars[this.charCount];
+			this.charCount++;
+			this.element.textContent = chars.slice(0, this.charCount).join("");
+			const speed = isCJKCharacter(nextChar)
 				? this.typeSpeed * 2
 				: this.typeSpeed;
-			requestAnimationFrame(() => {
-				window.setTimeout(() => this.tick(), speed);
-			});
-		} else if (!this.isDeleting && this.currentText === fullText) {
+			this.scheduleTick(speed);
+		} else if (!this.isDeleting && this.charCount === chars.length) {
 			this.showAuthor(actualIndex);
 			this.isDeleting = true;
-			window.setTimeout(() => this.tick(), this.delay + COMPLETE_EXTRA_DELAY);
-		} else if (this.isDeleting && typed > 0) {
-			const charToDelete = chars[typed - 1];
-			this.currentText = chars.slice(0, typed - 1).join("");
-			this.element.textContent = this.currentText;
+			this.scheduleTick(this.delay + COMPLETE_EXTRA_DELAY);
+		} else if (this.isDeleting && this.charCount > 0) {
+			const charToDelete = chars[this.charCount - 1];
+			this.charCount--;
+			this.element.textContent = chars.slice(0, this.charCount).join("");
 			const speed = isCJKCharacter(charToDelete)
 				? this.deleteSpeed * 2
 				: this.deleteSpeed;
-			window.setTimeout(() => this.tick(), speed);
-		} else if (this.isDeleting && this.currentText === "") {
+			this.scheduleTick(speed);
+		} else if (this.isDeleting && this.charCount === 0) {
 			this.isDeleting = false;
 			this.wordIndex++;
 			if (this.wordIndex % this.shuffledIndices.length === 0) {
 				this.shuffleWords();
 			}
 			this.hideAuthor();
-			window.setTimeout(() => this.tick(), DELETE_PAUSE_DELAY);
+			this.scheduleTick(DELETE_PAUSE_DELAY);
 		}
 	}
 }
