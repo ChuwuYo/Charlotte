@@ -1,20 +1,21 @@
-// Display settings panel: theme hue slider, card background, and sidebar reading mode
+// Display settings panel: theme hue slider, card background, and sidebar mode
 import {
 	applyCardBgType,
 	applyHue,
-	applyReadingMode,
-	cancelReadingTransition,
+	applySidebarMode,
+	cancelSidebarTransition,
 	DESKTOP_MQ,
 	getCardBgType,
 	getDefaultHue,
 	getHue,
-	getReadingMode,
+	getSidebarMode,
 	isNavigationBusy,
+	isSidebarMode,
 	onStoredSetting,
 	pauseTransitions,
 	saveHue,
 	setCardBgType,
-	setReadingMode,
+	setSidebarMode,
 	syncSidebarInert,
 } from "@utils/setting-utils";
 import { siteConfig } from "@/config";
@@ -23,7 +24,7 @@ export function initDisplaySettings(): void {
 	syncSidebarInert();
 	const desktopMq = matchMedia(DESKTOP_MQ);
 	desktopMq.addEventListener("change", () => {
-		if (!desktopMq.matches && cancelReadingTransition()) {
+		if (!desktopMq.matches && cancelSidebarTransition()) {
 			document.dispatchEvent(new Event("router:scrolled"));
 		}
 		syncSidebarInert();
@@ -38,9 +39,9 @@ export function initDisplaySettings(): void {
 	const radios = Array.from(
 		panel.querySelectorAll<HTMLInputElement>('input[name="card-bg-type"]'),
 	);
-	const readingGroup = panel.querySelector<HTMLElement>("#reading-mode-group");
-	const readingRadios = Array.from(
-		panel.querySelectorAll<HTMLInputElement>('input[name="reading-mode"]'),
+	const sidebarGroup = panel.querySelector<HTMLElement>("#sidebar-mode-group");
+	const sidebarRadios = Array.from(
+		panel.querySelectorAll<HTMLInputElement>('input[name="sidebar-mode"]'),
 	);
 
 	const defaultHue = getDefaultHue();
@@ -48,7 +49,7 @@ export function initDisplaySettings(): void {
 	// Last committed hue; the reset button follows it, not the value mid-drag
 	let savedHue = hue;
 	let cardBgType = getCardBgType();
-	let readingMode = getReadingMode();
+	let sidebarMode = getSidebarMode();
 
 	const syncResetButton = () => {
 		if (!resetBtn) return;
@@ -70,21 +71,21 @@ export function initDisplaySettings(): void {
 		}
 	};
 
-	const syncReadingModeUI = () => {
+	const syncSidebarModeUI = () => {
 		const busy = isNavigationBusy();
-		if (readingGroup) {
-			if (busy) readingGroup.setAttribute("aria-busy", "true");
-			else readingGroup.removeAttribute("aria-busy");
+		if (sidebarGroup) {
+			if (busy) sidebarGroup.setAttribute("aria-busy", "true");
+			else sidebarGroup.removeAttribute("aria-busy");
 		}
-		for (const radio of readingRadios) {
-			radio.checked = (radio.value === "1") === readingMode;
+		for (const radio of sidebarRadios) {
+			radio.checked = radio.value === sidebarMode;
 			radio.disabled = busy;
 		}
 	};
 
 	syncHueUI();
 	syncCardBgUI();
-	syncReadingModeUI();
+	syncSidebarModeUI();
 
 	// No transitions while dragging
 	let resumeTransitions: (() => void) | undefined;
@@ -139,25 +140,25 @@ export function initDisplaySettings(): void {
 		});
 	}
 
-	for (const radio of readingRadios) {
+	for (const radio of sidebarRadios) {
 		radio.addEventListener("change", () => {
-			if (!radio.checked) return;
-			const next = radio.value === "1";
-			if (!setReadingMode(next)) {
-				syncReadingModeUI();
+			if (!radio.checked || !isSidebarMode(radio.value)) return;
+			const next = radio.value;
+			if (!setSidebarMode(next)) {
+				syncSidebarModeUI();
 				return;
 			}
-			readingMode = next;
-			syncReadingModeUI();
+			sidebarMode = next;
+			syncSidebarModeUI();
 		});
 	}
 
-	document.addEventListener("router:busy", syncReadingModeUI);
+	document.addEventListener("router:busy", syncSidebarModeUI);
 	document.addEventListener("router:idle", () => {
 		if (!isNavigationBusy()) {
-			applyReadingMode(readingMode);
+			applySidebarMode(sidebarMode);
 		}
-		syncReadingModeUI();
+		syncSidebarModeUI();
 	});
 
 	// Follow changes made in another tab (skip color keys when themeColor.fixed is enabled)
@@ -174,11 +175,11 @@ export function initDisplaySettings(): void {
 			syncCardBgUI();
 		});
 	}
-	onStoredSetting("readingMode", () => {
-		readingMode = getReadingMode();
+	onStoredSetting("sidebarMode", () => {
+		sidebarMode = getSidebarMode();
 		if (!isNavigationBusy()) {
-			applyReadingMode(readingMode);
+			applySidebarMode(sidebarMode);
 		}
-		syncReadingModeUI();
+		syncSidebarModeUI();
 	});
 }

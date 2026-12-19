@@ -23,6 +23,7 @@ enum I18nKey {
 	cardBackgroundThemed = "cardBackgroundThemed",
 	sidebarLayout = "sidebarLayout",
 	sidebarShow = "sidebarShow",
+	sidebarHomeOnly = "sidebarHomeOnly",
 	sidebarHide = "sidebarHide",
 
 	lightMode = "lightMode",

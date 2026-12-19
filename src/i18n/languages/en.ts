@@ -26,6 +26,7 @@ export const en: Translation = {
 	[Key.cardBackgroundThemed]: "Themed",
 	[Key.sidebarLayout]: "Sidebar",
 	[Key.sidebarShow]: "Show",
+	[Key.sidebarHomeOnly]: "Home only",
 	[Key.sidebarHide]: "Hide",
 
 	[Key.lightMode]: "Light",

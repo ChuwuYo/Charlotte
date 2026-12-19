@@ -1,7 +1,11 @@
 ---
 import I18nKey from "@i18n/i18nKey";
 import { i18n } from "@i18n/translation";
-import { CARD_BG_TYPE, getDefaultHue } from "@utils/setting-utils";
+import {
+	CARD_BG_TYPE,
+	getDefaultHue,
+	SIDEBAR_MODE,
+} from "@utils/setting-utils";
 import { Icon } from "astro-icon/components";
 import { siteConfig } from "@/config";
 
@@ -12,8 +16,9 @@ const cardBgOptions = [
 	{ label: i18n(I18nKey.cardBackgroundThemed), value: CARD_BG_TYPE.THEMED },
 ];
 const sidebarOptions = [
-	{ label: i18n(I18nKey.sidebarShow), value: "0" },
-	{ label: i18n(I18nKey.sidebarHide), value: "1" },
+	{ label: i18n(I18nKey.sidebarShow), value: SIDEBAR_MODE.SHOW },
+	{ label: i18n(I18nKey.sidebarHomeOnly), value: SIDEBAR_MODE.HOME },
+	{ label: i18n(I18nKey.sidebarHide), value: SIDEBAR_MODE.HIDE },
 ];
 ---
 
@@ -85,20 +90,20 @@ const sidebarOptions = [
     )}
 
     <div class:list={["hidden lg:block", showColorSettings && "mt-4"]}>
-        <div class="flex gap-2 font-bold text-lg text-90 relative ml-3
+        <div id="sidebar-mode-heading" class="flex gap-2 font-bold text-lg text-90 relative ml-3
             before:w-1 before:h-4 before:rounded-md before:bg-[var(--primary)]
             before:absolute before:-left-3 before:top-1.25">
             {i18n(I18nKey.sidebarLayout)}
         </div>
 
-        <div id="reading-mode-group" class="radio-inputs mt-3" role="radiogroup" aria-label={i18n(I18nKey.sidebarLayout)}>
+        <div id="sidebar-mode-group" class="radio-inputs mt-3" role="radiogroup" aria-labelledby="sidebar-mode-heading">
             {sidebarOptions.map((option) => (
                 <label class="radio">
                     <input
                         type="radio"
-                        name="reading-mode"
+                        name="sidebar-mode"
                         value={option.value}
-                        checked={option.value === "0"}
+                        checked={option.value === SIDEBAR_MODE.SHOW}
                     />
                     <span class="name">{option.label}</span>
                 </label>
@@ -174,13 +179,15 @@ const sidebarOptions = [
         outline-offset: 2px;
     }
     .radio-inputs .radio .name {
-        display: flex;
+        display: block;
         cursor: pointer;
-        align-items: center;
-        justify-content: center;
+        text-align: center;
         border-radius: calc(var(--radius-large) - var(--spacing));
         border: none;
-        padding: calc(var(--spacing) * 2) 0;
+        padding: calc(var(--spacing) * 2) var(--spacing);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
         color: var(--btn-content);
         transition: background-color 0.15s ease-in-out, color 0.15s ease-in-out;
         font-weight: 400;

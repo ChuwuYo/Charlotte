@@ -9,8 +9,9 @@ import {
 	navbarTop,
 } from "@utils/navbar-utils";
 import {
-	cancelReadingTransition,
+	cancelSidebarTransition,
 	DESKTOP_MQ,
+	isSidebarHidden,
 	syncSidebarInert,
 } from "@utils/setting-utils";
 import { routeAssets, sameOrigin } from "./asset-manifest";
@@ -32,7 +33,7 @@ const KEEP_ATTRS = [
 	"data-past-banner",
 	"data-no-transition",
 	"data-theme-mode",
-	"data-reading-mode",
+	"data-sidebar-mode",
 	"data-navigating",
 ];
 // Set by the router on the live root during a navigation
@@ -172,6 +173,7 @@ function moveFrame(
 	scrolled: number,
 	travel: number,
 	duration: number,
+	sidebarWasHidden: boolean,
 ) {
 	const after = measure();
 	const easing = getComputedStyle(root).getPropertyValue("--ease-standard");
@@ -183,10 +185,11 @@ function moveFrame(
 	};
 	const moves: [string, number][] = FRAME.map((id) => [id, offset(id)]);
 	// A stuck sidebar keeps its screen position without ever sliding up into <Profile />
-	const readingDesktop =
-		matchMedia(DESKTOP_MQ).matches && root.hasAttribute("data-reading-mode");
+	const sidebarHiddenDesktop =
+		matchMedia(DESKTOP_MQ).matches && (sidebarWasHidden || isSidebarHidden());
 	const stickyBy = offset(STICKY) - skip - offset("main-grid");
-	if (!readingDesktop && travel && stickyBy > 0) moves.push([STICKY, stickyBy]);
+	if (!sidebarHiddenDesktop && travel && stickyBy > 0)
+		moves.push([STICKY, stickyBy]);
 	// Navbar: a stuck one stays put; a hidden one shows at once and enters with the page
 	const from = before[NAVBAR];
 	const to = after[NAVBAR];
@@ -309,8 +312,7 @@ function preloadFromDocument(doc: Document | undefined) {
 // Scroll travel animated on push: the frame's on-screen extent, at least one viewport
 function travelFor(scrolled: number) {
 	const ids = ["top-row", "banner-wrapper"];
-	if (matchMedia(DESKTOP_MQ).matches && !root.hasAttribute("data-reading-mode"))
-		ids.push("sidebar");
+	if (matchMedia(DESKTOP_MQ).matches && !isSidebarHidden()) ids.push("sidebar");
 	const bottom = Math.max(
 		...ids.map(
 			(id) => document.getElementById(id)?.getBoundingClientRect().bottom ?? 0,
@@ -330,6 +332,7 @@ export function initRouter(): void {
 				from: number;
 				travel: number;
 				duration: number;
+				sidebarWasHidden: boolean;
 		  }
 		| undefined;
 
@@ -338,7 +341,7 @@ export function initRouter(): void {
 		const navId = ++navSeq;
 		activeNav = navId;
 		closePanels();
-		if (cancelReadingTransition()) {
+		if (cancelSidebarTransition()) {
 			document.dispatchEvent(new Event("router:scrolled"));
 		}
 		traverse = e.navigationType === "traverse";
@@ -411,7 +414,7 @@ export function initRouter(): void {
 	document.addEventListener("astro:before-swap", (e) => {
 		flip = undefined;
 		cancelFrameMove();
-		cancelReadingTransition({ settleScroll: false });
+		cancelSidebarTransition({ settleScroll: false });
 		const next = e.newDocument.documentElement;
 		next.classList.toggle("dark", root.classList.contains("dark"));
 		next.setAttribute("style", root.getAttribute("style") ?? "");
@@ -440,6 +443,7 @@ export function initRouter(): void {
 				from: scrollY,
 				travel: travelFor(scrollY),
 				duration: ms(banner ? "--duration-frame" : "--duration-page"),
+				sidebarWasHidden: isSidebarHidden(),
 			};
 			next.setAttribute("data-frame-move", "");
 			// A sliding frame carries the motion; content without a direction swaps in solid
@@ -453,7 +457,13 @@ export function initRouter(): void {
 		// Scroll-driven states settle before the frame is measured
 		document.dispatchEvent(new Event("router:scrolled"));
 		if (flip) {
-			moveFrame(flip.before, flip.from - scrollY, flip.travel, flip.duration);
+			moveFrame(
+				flip.before,
+				flip.from - scrollY,
+				flip.travel,
+				flip.duration,
+				flip.sidebarWasHidden,
+			);
 			markFrameMove(flip.duration, releaseNavbar);
 		} else {
 			releaseNavbar();

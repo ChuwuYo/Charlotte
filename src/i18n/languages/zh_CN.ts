@@ -26,6 +26,7 @@ export const zh_CN: Translation = {
 	[Key.cardBackgroundThemed]: "主题色",
 	[Key.sidebarLayout]: "侧边栏",
 	[Key.sidebarShow]: "显示",
+	[Key.sidebarHomeOnly]: "仅主页",
 	[Key.sidebarHide]: "隐藏",
 
 	[Key.lightMode]: "亮色",

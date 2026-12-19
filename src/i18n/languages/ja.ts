@@ -26,6 +26,7 @@ export const ja: Translation = {
 	[Key.cardBackgroundThemed]: "テーマ風",
 	[Key.sidebarLayout]: "サイドバー",
 	[Key.sidebarShow]: "表示",
+	[Key.sidebarHomeOnly]: "ホームのみ",
 	[Key.sidebarHide]: "非表示",
 
 	[Key.lightMode]: "ライト",

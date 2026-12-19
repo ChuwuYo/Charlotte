@@ -19,23 +19,34 @@ const fixedSettings = siteConfig.themeColor.fixed;
 
 	// Theme, hue and card background from storage; invalid values fall back
 	// as in setting-utils (getStoredTheme, getHue, getCardBgType)
+	function getStored(key) {
+		try {
+			return localStorage.getItem(key);
+		} catch {
+			return null;
+		}
+	}
+
 	function applySettings() {
-		let theme = localStorage.getItem("theme");
+		let theme = getStored("theme");
 		if (theme !== "light" && theme !== "dark" && theme !== "auto")
 			theme = defaultTheme;
 		const dark = theme === "dark" || (theme === "auto" && prefersDark);
 		root.classList.toggle("dark", dark);
 		root.dataset.themeMode = theme;
-		const hue = localStorage.getItem("hue") ?? "";
+		const hue = getStored("hue") ?? "";
 		if (!fixedSettings && /^\d{1,3}$/.test(hue) && Number(hue) <= 360)
 			root.style.setProperty("--hue", hue);
 		root.style.setProperty(
 			"--card-bg",
-			!fixedSettings && localStorage.getItem("cardBgType") === "1"
+			!fixedSettings && getStored("cardBgType") === "1"
 				? "var(--card-bg-themed)"
 				: "var(--card-bg-original)",
 		);
-		root.toggleAttribute("data-reading-mode", localStorage.getItem("readingMode") === "1");
+		let sidebarMode = getStored("sidebarMode");
+		if (sidebarMode !== "show" && sidebarMode !== "home" && sidebarMode !== "hide")
+			sidebarMode = "show";
+		root.dataset.sidebarMode = sidebarMode;
 	}
 	applySettings();
 
