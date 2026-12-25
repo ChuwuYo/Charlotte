@@ -154,7 +154,7 @@ const authorColor = getColorOrDefault(
 
     .banner-blend-lighter :global(.typewriter-anchor),
     .banner-blend-lighter .author-anchor {
-        display: none;
+        visibility: hidden;
     }
 
     .banner-blend-lighter .author-vibrancy {
@@ -169,7 +169,7 @@ const authorColor = getColorOrDefault(
         }
 
         .banner-blend-lighter :global(.typewriter-anchor) {
-            display: inline;
+            visibility: visible;
             mix-blend-mode: normal;
             color: color-mix(in oklab, var(--subtitle-color) 36%, transparent);
             text-shadow:
@@ -194,7 +194,7 @@ const authorColor = getColorOrDefault(
         }
 
         .banner-blend-lighter .author-anchor {
-            display: inline;
+            visibility: visible;
             mix-blend-mode: normal;
             color: color-mix(in oklab, var(--author-color) 40%, transparent);
             text-shadow:
@@ -213,7 +213,7 @@ const authorColor = getColorOrDefault(
     @media (prefers-contrast: more) {
         .banner-blend-lighter :global(.typewriter-anchor),
         .banner-blend-lighter .author-anchor {
-            display: none;
+            visibility: hidden;
         }
 
         .typewriter-line,
