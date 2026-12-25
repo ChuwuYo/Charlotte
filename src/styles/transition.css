@@ -78,9 +78,6 @@
 		html[data-frame-move] :is(#banner-wrapper, #banner, #main-grid, #sidebar-sticky) {
 			will-change: translate;
 		}
-		html[data-frame-move] .banner-text-overlay {
-			will-change: opacity;
-		}
 
 		/* Banner image and text follow the home/inner offset while navigating */
 		html[data-frame-move] :is(#banner, .banner-text-overlay) {

@@ -42,7 +42,9 @@ function parseIntAttr(value: string | undefined, fallback: number): number {
 
 class BannerTypewriter {
 	private element: HTMLElement;
+	private mirrorElement: HTMLElement | null;
 	private authorElement: HTMLElement | null;
+	private authorLayers: HTMLElement[];
 	private entries: SubtitleEntry[];
 	private shuffledIndices: number[] = [];
 	private typeSpeed: number;
@@ -66,9 +68,14 @@ class BannerTypewriter {
 		element: HTMLElement,
 		entries: SubtitleEntry[],
 		authorElement: HTMLElement | null,
+		mirrorElement: HTMLElement | null = null,
 	) {
 		this.element = element;
+		this.mirrorElement = mirrorElement;
 		this.authorElement = authorElement;
+		this.authorLayers = authorElement
+			? Array.from(authorElement.querySelectorAll<HTMLElement>(".author-layer"))
+			: [];
 		this.entries = entries;
 		this.typeSpeed = parseIntAttr(element.dataset.typeSpeed, 100);
 		this.deleteSpeed = parseIntAttr(element.dataset.deleteSpeed, 50);
@@ -146,6 +153,23 @@ class BannerTypewriter {
 		this.tick();
 	}
 
+	private setQuoteText(value: string) {
+		this.element.textContent = value;
+		if (this.mirrorElement) {
+			this.mirrorElement.textContent = value;
+		}
+	}
+
+	private setAuthorText(value: string) {
+		if (this.authorLayers.length > 0) {
+			for (const layer of this.authorLayers) {
+				layer.textContent = value;
+			}
+		} else if (this.authorElement) {
+			this.authorElement.textContent = value;
+		}
+	}
+
 	private showAuthor(index: number) {
 		const author = this.entries[index]?.author?.trim();
 		if (!this.authorElement || !author) return;
@@ -155,7 +179,7 @@ class BannerTypewriter {
 		this.cancelAuthorReveal?.();
 		this.cancelAuthorClear?.();
 		this.cancelAuthorClear = undefined;
-		this.authorElement.textContent = `—— 「 ${author} 」`;
+		this.setAuthorText(`—— 「 ${author} 」`);
 
 		this.cancelAuthorReveal = nextPaint(() => {
 			this.cancelAuthorReveal = undefined;
@@ -179,13 +203,13 @@ class BannerTypewriter {
 		this.cancelAuthorClear?.();
 		authorEl.classList.remove("show-author");
 		this.cancelAuthorClear = afterTransition(
-			authorEl,
+			this.authorLayers[0] ?? authorEl,
 			"opacity",
 			AUTHOR_CLEAR_FALLBACK_MS,
 			() => {
 				this.cancelAuthorClear = undefined;
 				if (!authorEl.classList.contains("show-author")) {
-					authorEl.textContent = "";
+					this.setAuthorText("");
 				}
 			},
 		);
@@ -212,7 +236,7 @@ class BannerTypewriter {
 		if (!this.isDeleting && this.charCount < chars.length) {
 			const nextChar = chars[this.charCount];
 			this.charCount++;
-			this.element.textContent = chars.slice(0, this.charCount).join("");
+			this.setQuoteText(chars.slice(0, this.charCount).join(""));
 			const speed = isCJKCharacter(nextChar)
 				? this.typeSpeed * 2
 				: this.typeSpeed;
@@ -224,7 +248,7 @@ class BannerTypewriter {
 		} else if (this.isDeleting && this.charCount > 0) {
 			const charToDelete = chars[this.charCount - 1];
 			this.charCount--;
-			this.element.textContent = chars.slice(0, this.charCount).join("");
+			this.setQuoteText(chars.slice(0, this.charCount).join(""));
 			const speed = isCJKCharacter(charToDelete)
 				? this.deleteSpeed * 2
 				: this.deleteSpeed;
@@ -260,5 +284,8 @@ export function initBannerTypewriter(): void {
 	}
 
 	const authorEl = container.querySelector<HTMLElement>(".typewriter-author");
-	new BannerTypewriter(textEl, entries, authorEl);
+	const mirrorEl = container.querySelector<HTMLElement>(
+		".typewriter-text-mirror",
+	);
+	new BannerTypewriter(textEl, entries, authorEl, mirrorEl);
 }

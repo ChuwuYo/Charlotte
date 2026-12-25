@@ -40,7 +40,7 @@ export const siteConfig: SiteConfig = {
 				author: "default",
 			},
 			quoteFloat: true, // 引号浮动动画
-			blend: "normal", // 副标题与作者混合模式：'normal' | 'plus-lighter'（半透明银色质感）
+			blend: "normal", // 副标题与作者混合模式：'normal' | 'plus-lighter'
 		},
 	},
 	toc: {
