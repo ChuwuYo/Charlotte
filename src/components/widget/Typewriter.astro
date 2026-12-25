@@ -7,6 +7,7 @@ interface Props {
 	cursor?: string;
 	showCursor?: boolean;
 	startDelay?: number; // 开始打字前的延迟（用于光标闪烁预热）
+	dualLayer?: boolean; // 透光融合模式下启用双层叠放（底层阴影锚定 + 顶层 screen 透光）
 }
 
 const {
@@ -17,20 +18,50 @@ const {
 	cursor = "|",
 	showCursor = true,
 	startDelay = 0,
+	dualLayer = false,
 } = Astro.props;
 ---
 
-<span class:list={["typewriter-wrapper", className]}>
-	<span
-		class="typewriter-text"
-		data-type-speed={typeSpeed}
-		data-delete-speed={deleteSpeed}
-		data-delay={delay}
-		data-start-delay={startDelay}
-	></span>{showCursor && <span class="typewriter-cursor" aria-hidden="true">{cursor}</span>}
-</span>
+{dualLayer ? (
+	<span class:list={["typewriter-stack", className]}>
+		<span class="typewriter-wrapper typewriter-layer typewriter-anchor" aria-hidden="true">
+			<span class="typewriter-text-mirror"></span>{showCursor && <span class="typewriter-cursor" aria-hidden="true">{cursor}</span>}
+		</span>
+		<span class="typewriter-wrapper typewriter-layer typewriter-vibrancy">
+			<span
+				class="typewriter-text"
+				data-type-speed={typeSpeed}
+				data-delete-speed={deleteSpeed}
+				data-delay={delay}
+				data-start-delay={startDelay}
+			></span>{showCursor && <span class="typewriter-cursor" aria-hidden="true">{cursor}</span>}
+		</span>
+	</span>
+) : (
+	<span class:list={["typewriter-wrapper", className]}>
+		<span
+			class="typewriter-text"
+			data-type-speed={typeSpeed}
+			data-delete-speed={deleteSpeed}
+			data-delay={delay}
+			data-start-delay={startDelay}
+		></span>{showCursor && <span class="typewriter-cursor" aria-hidden="true">{cursor}</span>}
+	</span>
+)}
 
 <style>
+	.typewriter-stack {
+		display: inline-grid;
+		max-width: 100%;
+	}
+
+	.typewriter-layer {
+		grid-area: 1 / 1;
+	}
+
+	.typewriter-text-mirror {
+		display: inline;
+	}
 	.typewriter-wrapper {
 		display: inline;
 		word-wrap: break-word;

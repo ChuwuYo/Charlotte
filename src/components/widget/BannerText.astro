@@ -18,7 +18,7 @@ function getColorOrDefault(
 		: colorValue;
 }
 
-const blendSilver = "oklch(0.86 0.012 240)";
+const blendSilver = "oklch(0.92 0.01 240)";
 const titleColor = getColorOrDefault(color?.title);
 const subtitleColor = getColorOrDefault(
 	color?.subtitle,
@@ -74,15 +74,25 @@ const authorColor = getColorOrDefault(
                         deleteSpeed={50}
                         delay={3000}
                         startDelay={2000}
+                        dualLayer={usePlusLighter}
                         class="break-words"
                     />
                 </div>
 
                 <!-- 作者显示区域（动态显示） -->
                 <div class="absolute -bottom-8 sm:-bottom-10 left-0 right-0 flex justify-center">
-                    <div
-                        class="typewriter-author text-ui font-normal tracking-wide max-w-[90vw] px-2 whitespace-nowrap"
-                    ></div>
+                    {usePlusLighter ? (
+                        <div
+                            class="typewriter-author typewriter-author-stack text-ui font-medium tracking-wider max-w-[90vw] px-2 whitespace-nowrap"
+                        >
+                            <span class="author-layer author-anchor" aria-hidden="true"></span>
+                            <span class="author-layer author-vibrancy"></span>
+                        </div>
+                    ) : (
+                        <div
+                            class="typewriter-author text-ui font-normal tracking-wide max-w-[90vw] px-2 whitespace-nowrap"
+                        ></div>
+                    )}
                 </div>
 
                 <script type="application/json" class="banner-subtitles-data" set:html={subtitlesJson} />
@@ -124,29 +134,90 @@ const authorColor = getColorOrDefault(
         opacity: 1;
     }
 
-    @supports (mix-blend-mode: plus-lighter) and (color: color-mix(in oklch, white 50%, transparent)) {
+    /* 双层透光融合栈（渐进增强：不支持 screen + oklab 时隐藏底层锚定，退化为单层清晰阴影） */
+    .typewriter-author-stack {
+        display: inline-grid;
+        opacity: 1;
+        transition: none;
+        text-shadow: none;
+    }
+
+    .author-layer {
+        grid-area: 1 / 1;
+        transition: opacity 1200ms ease;
+        opacity: 0;
+    }
+
+    .typewriter-author-stack.show-author .author-layer {
+        opacity: 1;
+    }
+
+    .banner-blend-lighter :global(.typewriter-anchor),
+    .banner-blend-lighter .author-anchor {
+        display: none;
+    }
+
+    .banner-blend-lighter .author-vibrancy {
+        color: var(--author-color);
+        text-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+    }
+
+    @supports (mix-blend-mode: screen) and (color: color-mix(in oklab, white 50%, transparent)) {
         .banner-blend-lighter .typewriter-line {
-            mix-blend-mode: plus-lighter;
-            color: color-mix(in oklch, var(--subtitle-color) 76%, transparent);
+            text-shadow: none;
+            letter-spacing: 0.02em;
+        }
+
+        .banner-blend-lighter :global(.typewriter-anchor) {
+            display: inline;
+            mix-blend-mode: normal;
+            color: color-mix(in oklab, var(--subtitle-color) 36%, transparent);
+            text-shadow:
+                0 1px 2px rgb(0 0 0 / 0.36),
+                0 2px 10px rgb(0 0 0 / 0.22),
+                0 0 12px rgb(255 255 255 / 0.16);
+        }
+
+        .banner-blend-lighter :global(.typewriter-vibrancy) {
+            mix-blend-mode: screen;
+            color: color-mix(in oklab, var(--subtitle-color) 76%, transparent);
             text-shadow: none;
         }
 
         .banner-blend-lighter .quote-bracket {
-            mix-blend-mode: plus-lighter;
-            color: color-mix(in oklch, var(--subtitle-color) 66%, transparent);
+            mix-blend-mode: normal;
+            color: color-mix(in oklab, var(--subtitle-color) 82%, transparent);
             opacity: 1;
+            filter:
+                drop-shadow(0 1px 2px rgb(0 0 0 / 0.32))
+                drop-shadow(0 0 6px rgb(255 255 255 / 0.2));
         }
 
-        .banner-blend-lighter .typewriter-author {
-            mix-blend-mode: plus-lighter;
-            color: color-mix(in oklch, var(--author-color) 68%, transparent);
+        .banner-blend-lighter .author-anchor {
+            display: inline;
+            mix-blend-mode: normal;
+            color: color-mix(in oklab, var(--author-color) 40%, transparent);
+            text-shadow:
+                0 1px 2px rgb(0 0 0 / 0.38),
+                0 2px 8px rgb(0 0 0 / 0.22),
+                0 0 10px rgb(255 255 255 / 0.14);
+        }
+
+        .banner-blend-lighter .author-vibrancy {
+            mix-blend-mode: screen;
+            color: color-mix(in oklab, var(--author-color) 76%, transparent);
             text-shadow: none;
         }
     }
 
     @media (prefers-contrast: more) {
+        .banner-blend-lighter :global(.typewriter-anchor),
+        .banner-blend-lighter .author-anchor {
+            display: none;
+        }
+
         .typewriter-line,
-        .banner-blend-lighter .typewriter-line {
+        .banner-blend-lighter :global(.typewriter-vibrancy) {
             mix-blend-mode: normal;
             color: var(--subtitle-color);
             text-shadow: 0 2px 6px rgb(0 0 0 / 0.55), 0 1px 2px rgb(0 0 0 / 0.45);
@@ -156,10 +227,11 @@ const authorColor = getColorOrDefault(
             mix-blend-mode: normal;
             color: var(--subtitle-color);
             opacity: 0.9;
+            filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.55));
         }
 
         .typewriter-author,
-        .banner-blend-lighter .typewriter-author {
+        .banner-blend-lighter .author-vibrancy {
             mix-blend-mode: normal;
             color: var(--author-color);
             text-shadow: 0 1px 4px rgb(0 0 0 / 0.55), 0 1px 2px rgb(0 0 0 / 0.45);
