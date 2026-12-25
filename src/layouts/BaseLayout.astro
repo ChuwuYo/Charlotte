@@ -166,7 +166,7 @@ const warmupConfig = {
 
 		<!-- Banner -->
 		{enableBanner && (
-			<div id="banner-wrapper" class="absolute z-10 w-full overflow-hidden">
+			<div id="banner-wrapper" class="absolute z-10 w-full overflow-clip">
 				<ImageWrapper id="banner" alt="" class="object-cover h-full" loading="eager" fetchpriority={bannerPriority} src={siteConfig.banner.src} position={siteConfig.banner.position} widths={BANNER_WIDTHS} coverHeightVh={BANNER_HEIGHT_HOME} />
 				{hasBannerText && (
 					<div class="banner-text-overlay absolute top-0 left-0 w-full h-full flex items-center justify-center">
@@ -261,11 +261,12 @@ const warmupConfig = {
 
 		/* Banner: home is taller and shifted down; inner pages show its middle */
 		.enable-banner #banner-wrapper {
-			top: calc(-1 * var(--banner-height-extend));
+			top: 0;
+			translate: 0 calc(-1 * var(--banner-height-extend));
 			height: var(--banner-height-home);
 		}
 		.enable-banner.is-home #banner-wrapper {
-			translate: 0 var(--banner-height-extend);
+			translate: none;
 		}
 		.enable-banner #banner {
 			translate: 0 var(--banner-offset);
